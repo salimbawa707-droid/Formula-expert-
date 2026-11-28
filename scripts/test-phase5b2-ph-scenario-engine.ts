@@ -104,6 +104,36 @@ assert.equal(invalidCategory.envelope, null);
 assert(invalidCategory.scenarios.every(s => s.status === 'INVALID_FORMULA'));
 assert(invalidCategory.scenarios.every(s => s.warnings.some(w => /Unrecognized product category/.test(w))));
 
+// A numerical non-convergence in any seed must suppress the entire scenario envelope.
+const nonConverged = evaluatePHScenarios([
+  { ...common, scenarioId: 'nonconverged-low', label: 'Low loading, forced solver stop', options: { ...common.options, maxIterations: 0 }, ingredients: scenarios[0].ingredients },
+  { ...common, scenarioId: 'nonconverged-high', label: 'High loading, forced solver stop', options: { ...common.options, maxIterations: 0 }, ingredients: scenarios[1].ingredients }
+]);
+assert.equal(nonConverged.status, 'INCOMPLETE_SCENARIOS');
+assert.equal(nonConverged.envelope, null);
+assert(nonConverged.scenarios.every(s => s.status === 'NON_CONVERGED' && s.pH === null));
+assert(nonConverged.scenarios.every(s => s.runs.every(r => !r.converged && r.pH === null)));
+
+// Repeated ingredient rows are intentionally retained as additive mass inputs;
+// this evaluator has no process-stage semantics that would justify deduplication.
+// The mass-balance gate must count both rows, not silently collapse identity labels.
+const duplicateRows = evaluatePHScenarios([
+  { ...common, scenarioId: 'duplicate-row-low', label: 'Same material split across two additions', ingredients: [
+    { name: 'Water', rawPercent: 97.8, activePercent: 0 },
+    { name: 'Citric Acid Anhydrous', rawPercent: 0.1, activePercent: 100 },
+    { name: 'Citric Acid Anhydrous', rawPercent: 0.1, activePercent: 100 },
+    { name: 'Sodium Citrate', rawPercent: 2, activePercent: 100 }
+  ] },
+  { ...common, scenarioId: 'duplicate-row-high', label: 'Higher acid split across two additions', ingredients: [
+    { name: 'Water', rawPercent: 97.7, activePercent: 0 },
+    { name: 'Citric Acid Anhydrous', rawPercent: 0.15, activePercent: 100 },
+    { name: 'Citric Acid Anhydrous', rawPercent: 0.15, activePercent: 100 },
+    { name: 'Sodium Citrate', rawPercent: 2, activePercent: 100 }
+  ] }
+]);
+assert.equal(duplicateRows.status, 'SAMPLED_ENVELOPE_READY');
+assert(duplicateRows.scenarios.every(s => s.status === 'CONVERGED'));
+
 const merged = mergePHWarnings(
   ['No identified acid/base or secondary buffer chemistry is present; solvent-water equilibrium is not accepted as a formulation pH result.'],
   ['PH_ACTIVE_SPECIES_UNAVAILABLE: No recognized acid/base/buffer contributor is present; neutral pH is not inferred.']
