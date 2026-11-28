@@ -85,4 +85,21 @@ assert.match(
   'scientific DAG must use the shared chelator declaration detector instead of a narrower local name heuristic'
 );
 
+// Generic builder classification is not proof of chelation/sequestration.
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Sodium Carbonate', category: 'Builder' }),
+  false,
+  'carbonate alkalinity builder must not be routed into chelator capacity accounting'
+);
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Unspecified Builder', role: 'Builder' }),
+  false,
+  'generic builder role alone must not imply a chelation mechanism'
+);
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Uncharacterized Sequestering Agent', role: 'Sequestering Agent' }),
+  true,
+  'explicit sequestering declaration remains detectable'
+);
+
 console.log('FUNCTIONAL ROUTING ENGINE INTEGRATION PASS');
