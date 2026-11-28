@@ -67,6 +67,30 @@ export function runPHEngineV2TestSuite(): { passed: number; failed: number; tota
     'INVALID_FORMULA / null'
   );
 
+  const conflictingMassBasesPH = PHEngineV2.calculatePH([
+    { name: 'Sodium Hydroxide', rawKg: 1, rawPercent: 1, activePercent: 100 } as any
+  ], 100);
+  assert(
+    'Phase 2 Input Integrity',
+    'Simultaneous rawKg and rawPercent are rejected instead of silently choosing one',
+    conflictingMassBasesPH.status === 'INVALID_FORMULA' && conflictingMassBasesPH.pH === null &&
+      conflictingMassBasesPH.warnings.some(w => /exactly one mass basis/.test(w)),
+    { status: conflictingMassBasesPH.status, pH: conflictingMassBasesPH.pH, warnings: conflictingMassBasesPH.warnings },
+    'INVALID_FORMULA with exactly-one-mass-basis warning'
+  );
+
+  const dualMassFieldsPH = PHEngineV2.calculatePH([
+    { name: 'Sodium Hydroxide', rawKg: 1, weightKg: 1, activePercent: 100 } as any
+  ], 100);
+  assert(
+    'Phase 2 Input Integrity',
+    'Simultaneous rawKg and weightKg are rejected as an ambiguous mass basis',
+    dualMassFieldsPH.status === 'INVALID_FORMULA' && dualMassFieldsPH.pH === null,
+    { status: dualMassFieldsPH.status, pH: dualMassFieldsPH.pH },
+    'INVALID_FORMULA / null'
+  );
+
+
   const aboveRangePctPH = PHEngineV2.calculatePH([{ name: 'Sodium Hydroxide', rawPercent: 101, activePercent: 100 } as any], 100);
   assert(
     'Phase 2 Input Integrity',
