@@ -67,7 +67,7 @@ export function validateChelatorCapacity(
 
 /**
  * Shared declaration detector for the chelation engine and its consumers.
- * This detects that an ingredient claims a chelation/builder/sequestration role;
+ * This detects that an ingredient claims an explicit chelation/sequestration role;
  * it does NOT resolve identity or assign a binding capacity.
  */
 export function isDeclaredChelatorIngredient(input: {
@@ -82,7 +82,7 @@ export function isDeclaredChelatorIngredient(input: {
     .join(' ');
 
   return (
-    /chelat|builder|sequest/i.test(declaredRoles) ||
+    /chelat|sequest/i.test(declaredRoles) ||
     /chelat|sequest|citrate|glda|mgda|edta|dtpa|stpp|tripolyphosphate|phosphonate|hedp|zeolite|polyacrylate|polycarboxylate|phosphate|gluconate/i.test(rawName)
   );
 }
