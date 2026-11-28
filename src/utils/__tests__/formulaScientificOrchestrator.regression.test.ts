@@ -111,6 +111,30 @@ export function runFormulaScientificOrchestratorTestSuite() {
     'diagnostic assessment present and releaseEligible=false'
   );
 
+  // End-to-end warning preservation: an unregistered ingredient must remain
+  // visible as a pH diagnostic through PHEngineV2 -> DAG -> orchestrator output.
+  const unknownPHWarningFormula: CanonicalFormulaInput = {
+    ...standardLaundryLiquidFormula,
+    formulaId: 'F-UNKNOWN-PH-WARNING-001',
+    formulaName: 'Unknown Ingredient pH Warning Propagation Case',
+    ingredients: [
+      { name: 'Water', percentage: 84.68, activeMatterPct: 0, role: 'Solvent', costPerKg: 0 },
+      { name: 'LABSA 90%', percentage: 12.0, activeMatterPct: 90, role: 'Anionic Surfactant', costPerKg: 130 },
+      { name: 'Sodium Hydroxide', percentage: 1.32, activeMatterPct: 100, role: 'pH Adjuster', costPerKg: 45 },
+      { name: 'Sodium Citrate Dihydrate', percentage: 1.0, activeMatterPct: 100, role: 'Chelator', costPerKg: 90 },
+      { name: 'Unregistered Proprietary Additive', percentage: 1.0, activeMatterPct: 100, role: 'Unknown additive' }
+    ]
+  };
+  const unknownPHWarningResult = FormulaScientificOrchestrator.evaluate(unknownPHWarningFormula);
+  assert(
+    'Group A: Orchestrator Pipeline',
+    'PHEngineV2 unrecognized-mass warning survives DAG and public orchestrator projection',
+    unknownPHWarningResult.pHResult.ph === null &&
+      unknownPHWarningResult.pHResult.warnings.some((warning: string) => warning.includes('PH_UNRECOGNIZED_INGREDIENTS_PRESENT')),
+    unknownPHWarningResult.pHResult,
+    'pH withheld and PH_UNRECOGNIZED_INGREDIENTS_PRESENT warning retained'
+  );
+
   assert(
     'Group A: Orchestrator Pipeline',
     'Commercial LABSA does not receive an inferred primary-equivalent interval',
