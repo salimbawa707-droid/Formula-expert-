@@ -44,11 +44,15 @@ export class PHEngineV2 {
         }
         const hasRawMass = ingredient.rawKg !== undefined && ingredient.rawKg !== null;
         const hasWeightMass = ingredient.weightKg !== undefined && ingredient.weightKg !== null;
-        if (hasRawMass && (!Number.isFinite(Number(ingredient.rawKg)) || Number(ingredient.rawKg) < 0)) {
+        const hasRawPercent = ingredient.rawPercent !== undefined && ingredient.rawPercent !== null;
+        const suppliedMassBases = Number(hasRawMass) + Number(hasWeightMass) + Number(hasRawPercent);
+        if (suppliedMassBases !== 1) {
+          inputErrors.push(`Ingredient ${ingredient.name} must specify exactly one mass basis: rawKg, weightKg, or rawPercent.`);
+        } else if (hasRawMass && (!Number.isFinite(Number(ingredient.rawKg)) || Number(ingredient.rawKg) < 0)) {
           inputErrors.push(`Ingredient ${ingredient.name} has invalid rawKg.`);
-        } else if (!hasRawMass && hasWeightMass && (!Number.isFinite(Number(ingredient.weightKg)) || Number(ingredient.weightKg) < 0)) {
+        } else if (hasWeightMass && (!Number.isFinite(Number(ingredient.weightKg)) || Number(ingredient.weightKg) < 0)) {
           inputErrors.push(`Ingredient ${ingredient.name} has invalid weightKg.`);
-        } else if (!hasRawMass && !hasWeightMass) {
+        } else if (hasRawPercent) {
           const rawPct: string | number | undefined = ingredient.rawPercent;
           const pct = rawPct === undefined || rawPct === null || String(rawPct).trim() === ''
             ? Number.NaN
