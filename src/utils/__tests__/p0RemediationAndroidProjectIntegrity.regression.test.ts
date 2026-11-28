@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * P0 REMEDIATION #9 DEDICATED REGRESSION TEST SUITE —
- * REPAIR INCOMPLETE ANDROID CAPACITOR PROJECT INTEGRITY (30 TESTS)
+ * REPAIR INCOMPLETE ANDROID CAPACITOR PROJECT INTEGRITY (31 TESTS)
  * ============================================================================
  */
 
@@ -132,32 +132,42 @@ export function runP0RemediationAndroidProjectIntegrityTestSuite(): TestSuiteSum
   try { capObj = JSON.parse(capConfigContent); } catch {}
   assert('6. Capacitor Configuration', '23. webDir is valid', capObj.webDir === 'dist');
 
-  // 24. No cleartext HTTP configuration is introduced
+  // 24. Android SystemBars uses native insets to avoid document-start CSS injection races.
+  const systemBarsInsetsHandling = capObj.plugins?.SystemBars?.insetsHandling;
+  assert(
+    '6. Capacitor Configuration',
+    '24. Android SystemBars uses native insets handling',
+    systemBarsInsetsHandling === 'native',
+    systemBarsInsetsHandling,
+    'native'
+  );
+
+  // 25. No cleartext HTTP configuration is introduced
   const hasCleartext = manifestContent.includes('usesCleartextTraffic="true"');
-  assert('7. Security Governance', '24. No cleartext HTTP configuration is introduced', !hasCleartext);
+  assert('7. Security Governance', '25. No cleartext HTTP configuration is introduced', !hasCleartext);
 
-  // 25. No signing password exists in source
+  // 26. No signing password exists in source
   const hasHardcodedStorePass = appGradleContent.includes('storePassword "') || appGradleContent.includes("storePassword '");
-  assert('7. Security Governance', '25. No signing password exists in source', !hasHardcodedStorePass);
+  assert('7. Security Governance', '26. No signing password exists in source', !hasHardcodedStorePass);
 
-  // 26. No private key exists in source
+  // 27. No private key exists in source
   const keystoreInAndroid = fs.readdirSync(androidDir).filter(f => f.endsWith('.jks') || f.endsWith('.keystore'));
-  assert('7. Security Governance', '26. No private key exists in source', keystoreInAndroid.length === 0);
+  assert('7. Security Governance', '27. No private key exists in source', keystoreInAndroid.length === 0);
 
-  // 27. No fake APK generation exists
+  // 28. No fake APK generation exists
   const buildPyPath = path.join(rootDir, 'scripts', 'build_release_apk.py');
   const buildPyContent = fs.existsSync(buildPyPath) ? fs.readFileSync(buildPyPath, 'utf8') : '';
   const createsFakeApk = buildPyContent.includes('open(') && buildPyContent.includes('.apk') && buildPyContent.includes('wb');
-  assert('8. Build Pipeline Integrity', '27. No fake APK generation exists', !createsFakeApk);
+  assert('8. Build Pipeline Integrity', '28. No fake APK generation exists', !createsFakeApk);
 
-  // 28. Release build script invokes the real Gradle wrapper
-  assert('8. Build Pipeline Integrity', '28. Release build script invokes the real Gradle wrapper', buildPyContent.includes('./gradlew') || buildPyContent.includes('gradle'));
+  // 29. Release build script invokes the real Gradle wrapper
+  assert('8. Build Pipeline Integrity', '29. Release build script invokes the real Gradle wrapper', buildPyContent.includes('./gradlew') || buildPyContent.includes('gradle'));
 
-  // 29. Release artifact path is correct
-  assert('8. Build Pipeline Integrity', '29. Release artifact path is correct', buildPyContent.includes('release-artifacts/detergent-formula-expert-release.apk') || buildPyContent.includes('detergent-formula-expert-release.apk'));
+  // 30. Release artifact path is correct
+  assert('8. Build Pipeline Integrity', '30. Release artifact path is correct', buildPyContent.includes('release-artifacts/detergent-formula-expert-release.apk') || buildPyContent.includes('detergent-formula-expert-release.apk'));
 
-  // 30. APK verification is fail-closed
-  assert('8. Build Pipeline Integrity', '30. APK verification is fail-closed', buildPyContent.includes('check_environment') && buildPyContent.includes('RELEASE BUILD BLOCKED'));
+  // 31. APK verification is fail-closed
+  assert('8. Build Pipeline Integrity', '31. APK verification is fail-closed', buildPyContent.includes('check_environment') && buildPyContent.includes('RELEASE BUILD BLOCKED'));
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;
