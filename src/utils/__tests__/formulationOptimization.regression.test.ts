@@ -236,9 +236,10 @@ export async function executeOptimizationTestsAsync(): Promise<TestResultSummary
     !Number.isFinite(candEval.metrics.pH) &&
     candEval.metrics.activeSurfactantPercentage > 0 &&
     !Number.isFinite(candEval.metrics.cpi) &&
-    candEval.qualityGateStatus === 'INSUFFICIENT_DATA' &&
+    candEval.qualityGateStatus === 'SCIENTIFICALLY_INVALID' &&
+    candEval.qualityGateReport.blockingIssues.length > 0 &&
     candEval.objectives.sustainabilityStatus === 'UNAVAILABLE',
-    'Test 12: Candidate evaluator preserves unavailable pH/CPI and reports insufficient data',
+    'Test 12: Candidate evaluator preserves unavailable pH/CPI and fails closed on authoritative blocking issues',
     `pH: ${candEval.metrics.pH}, Active: ${candEval.metrics.activeSurfactantPercentage}%, CPI: ${candEval.metrics.cpi}, Gate: ${candEval.qualityGateStatus}`
   );
 
