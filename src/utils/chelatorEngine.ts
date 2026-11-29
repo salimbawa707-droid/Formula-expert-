@@ -1,6 +1,7 @@
 import { FormulationIngredient } from '../types';
 import { normalizeProductCategory } from '../domain/productTaxonomy';
 import { validateActiveMatterInput } from './activeMatterInputGuard';
+import { lookupScientificEvidenceRecord } from '../data/scientificEvidenceRegistry';
 
 export type ChelationMechanism = 
   | 'CHELATION' 
@@ -32,7 +33,15 @@ export function validateChelatorCapacity(
   const registeredSpecies = evidenceId
     ? AUTHORITATIVE_CHELATOR_DATABASE.find(species => species.evidenceId === evidenceId)
     : undefined;
-  const expectedCapacity = registeredSpecies
+  const evidenceRecord = lookupScientificEvidenceRecord(evidenceId);
+  const identityMatches =
+    !!registeredSpecies &&
+    !!evidenceRecord &&
+    evidenceRecord.ingredientId === registeredSpecies.id &&
+    evidenceRecord.commercialGradeId === registeredSpecies.commercialGradeId &&
+    evidenceRecord.capacityBasis === registeredSpecies.capacityBasis &&
+    Math.abs(evidenceRecord.capacityValue - registeredSpecies.effectiveCommercialCapacityMgPerG) <= 0.02;
+  const expectedCapacity = registeredSpecies && identityMatches
     ? (
         expectedActiveMatterPct === undefined || expectedActiveMatterPct === registeredSpecies.activeDefault
           ? registeredSpecies.effectiveCommercialCapacityMgPerG
@@ -54,7 +63,7 @@ export function validateChelatorCapacity(
     return {
       capacityMgCaCO3PerGram: null,
       status: 'INSUFFICIENT_DATA',
-      reason: 'CHELATOR_CAPACITY_OR_EVIDENCE_UNAVAILABLE'
+      reason: !identityMatches ? 'CHELATOR_EVIDENCE_IDENTITY_OR_BASIS_MISMATCH' : 'CHELATOR_CAPACITY_OR_EVIDENCE_UNAVAILABLE'
     };
   }
 
