@@ -12,7 +12,7 @@ const validGLDA = validateActiveMatter({
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'COMMERCIAL_PRODUCT'
 });
-assert(validGLDA.status === 'VALID' && validGLDA.verified, 'Exact ingredient/grade/basis evidence should validate');
+assert(validGLDA.status === 'INSUFFICIENT_DATA' && !validGLDA.verified && validGLDA.blockingReasons.includes('SCIENTIFIC_EVIDENCE_NOT_APPROVED_FOR_QUANTITATIVE_USE'), 'Exact identity must still fail closed while evidence has AI-only review');
 
 const wrongIngredient = validateActiveMatter({
   value: 94,
@@ -74,4 +74,4 @@ const unregistered = validateActiveMatter({
 assert(unregistered.status === 'INSUFFICIENT_DATA', 'Unregistered evidence must fail closed');
 
 console.log('ACTIVE MATTER EVIDENCE IDENTITY BINDING TEST PASS');
-console.log(JSON.stringify({ cases: 7, exactMatchAccepted: 1, ingredientGradeBasisMismatchesBlocked: 5, unregisteredEvidenceBlocked: 1 }, null, 2));
+console.log(JSON.stringify({ cases: 7, exactIdentityStillBlockedPendingSourceVerification: 1, ingredientGradeBasisMismatchesBlocked: 5, unregisteredEvidenceBlocked: 1 }, null, 2));
