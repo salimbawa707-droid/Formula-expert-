@@ -60,7 +60,7 @@ const glycolicRow = rows.find(row => row[0] === 'MICG-096')!;
 const pineRow = rows.find(row => row[0] === 'MICG-097')!;
 assert(stppRow[15].includes('phosphate-free'), 'STPP phosphate-free incompatibility must be recorded');
 assert(glycolicRow[15].includes('70%') && glycolicRow[15].includes('lot'), 'glycolic acid assay/lot uncertainty must be explicit');
-assert(pineRow[15].includes('variable') && pineRow[15].includes('85%'), 'pine-oil UVCB and 85% uncertainty must be explicit');
+assert(pineRow[15].includes('varying') && pineRow[15].includes('85%'), 'pine-oil UVCB composition variability and 85% uncertainty must be explicit');
 
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 8 PASS');
 console.log(JSON.stringify({ candidateGroups: 3, catalogVariants: 6, supplierLotGradesVerified: 0, concentrationClaimsVerified: 0, surfactantRoutingDecisionsAdded: 0, activeSurfactantEligible: 0, stppEvidenceCrosswalkMismatchDetected: true }, null, 2));
