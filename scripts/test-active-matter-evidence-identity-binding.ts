@@ -1,4 +1,4 @@
-import { validateActiveMatter } from '../activeMatterValidation';
+import { validateActiveMatter } from '../src/utils/activeMatterValidation';
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
