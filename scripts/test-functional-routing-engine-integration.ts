@@ -132,6 +132,11 @@ assert.deepEqual(
   ['Sodium Gluconate'],
   'DAG must retain the declared gluconate candidate while excluding Sodium Carbonate and an unspecified Builder'
 );
+assert.equal(
+  dagMixedBuilderAndChelator.state.chelationResult.chelatorActivePct,
+  2,
+  'only the 2% explicitly declared Sodium Gluconate input may contribute; generic Builder percentages must not inflate the result'
+);
 
 const dagOnlyGenericBuilders = dag.executeDAG({
   formulaId: 'PR145-DAG-GENERIC-BUILDER-NEGATIVE-REGRESSION',
