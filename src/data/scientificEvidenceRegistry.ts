@@ -211,9 +211,13 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
   }
 };
 
-export function lookupScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
+export function getScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
   if (!evidenceId || typeof evidenceId !== 'string') return null;
-  const record = AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId.trim()];
+  return AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId.trim()] ?? null;
+}
+
+export function lookupScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
+  const record = getScientificEvidenceRecord(evidenceId);
   if (!record) return null;
   // AI metadata review is not source-document, supplier-grade, or lot verification.
   // Only separately evidenced approvals may enter quantitative consumers.
