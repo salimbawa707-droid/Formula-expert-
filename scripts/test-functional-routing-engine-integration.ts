@@ -3,6 +3,7 @@ import { ActiveMatterEngine } from '../src/utils/activeMatterEngine';
 import { HLBEngine } from '../src/utils/hlbEngine';
 import { resolveEng002PureComponent } from '../src/utils/eng002InputProvenance';
 import { isDeclaredChelatorIngredient } from '../src/utils/chelatorEngine';
+import { ScientificExecutionDAG } from '../src/utils/orchestrator/scientificExecutionDAG';
 import { readFileSync } from 'node:fs';
 
 const ingredient = (id: string, name: string, category: string, casNumber: string, extra: Record<string, unknown> = {}) => ({
@@ -83,6 +84,84 @@ assert.match(
   dagSource,
   /isDeclaredChelatorIngredient\(/,
   'scientific DAG must use the shared chelator declaration detector instead of a narrower local name heuristic'
+);
+
+// Generic builder classification is not proof of chelation/sequestration.
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Sodium Carbonate', category: 'Builder' }),
+  false,
+  'carbonate alkalinity builder must not be routed into chelator capacity accounting'
+);
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Unspecified Builder', role: 'Builder' }),
+  false,
+  'generic builder role alone must not imply a chelation mechanism'
+);
+assert.equal(
+  isDeclaredChelatorIngredient({ name: 'Uncharacterized Sequestering Agent', role: 'Sequestering Agent' }),
+  true,
+  'explicit sequestering declaration remains detectable'
+);
+
+
+/**
+ * Execute the real scientific DAG, not just the shared detector in isolation.
+ * Generic builder labels must not inflate the chelator list or active fraction.
+ */
+const dag = new ScientificExecutionDAG();
+const dagMixedBuilderAndChelator = dag.executeDAG({
+  formulaId: 'PR145-DAG-CHELATOR-MIXED-REGRESSION',
+  formulaName: 'Chelator routing mixed positive/negative controls',
+  formulaVersion: '1.0.0',
+  productCategory: 'LAUNDRY_POWDER',
+  batchSizeKg: 100,
+  waterHardnessPpm: 120,
+  washVolumeL: 10,
+  washDoseGrams: 50,
+  ingredients: [
+    { id: 'water', name: 'Water', percentage: 85, activeMatterPct: 0, role: 'Solvent' },
+    { id: 'sodium-carbonate', name: 'Sodium Carbonate', percentage: 10, activeMatterPct: 100, role: 'Builder', category: 'Builder' },
+    { id: 'unspecified-builder', name: 'Unspecified Builder', percentage: 3, activeMatterPct: 100, role: 'Builder' },
+    { id: 'sodium-gluconate', name: 'Sodium Gluconate', percentage: 2, activeMatterPct: 100, role: 'Builder', category: 'Builder' }
+  ]
+} as any);
+const mixedChelationNode = dagMixedBuilderAndChelator.trace.find(node => node.nodeId === 'WATER_CHELATION');
+assert.equal(mixedChelationNode?.status, 'COMPLETED', 'the real WATER_CHELATION DAG node must execute');
+assert.deepEqual(
+  dagMixedBuilderAndChelator.state.chelationResult.chelatorNames,
+  ['Sodium Gluconate'],
+  'DAG must retain the declared gluconate candidate while excluding Sodium Carbonate and an unspecified Builder'
+);
+assert.equal(
+  dagMixedBuilderAndChelator.state.chelationResult.chelatorActivePct,
+  2,
+  'only the 2% explicitly declared Sodium Gluconate input may contribute; generic Builder percentages must not inflate the result'
+);
+
+const dagOnlyGenericBuilders = dag.executeDAG({
+  formulaId: 'PR145-DAG-GENERIC-BUILDER-NEGATIVE-REGRESSION',
+  formulaName: 'Generic builder negative controls',
+  formulaVersion: '1.0.0',
+  productCategory: 'LAUNDRY_POWDER',
+  batchSizeKg: 100,
+  waterHardnessPpm: 120,
+  washVolumeL: 10,
+  washDoseGrams: 50,
+  ingredients: [
+    { id: 'water', name: 'Water', percentage: 87, activeMatterPct: 0, role: 'Solvent' },
+    { id: 'sodium-carbonate', name: 'Sodium Carbonate', percentage: 10, activeMatterPct: 100, role: 'Builder', category: 'Builder' },
+    { id: 'unspecified-builder', name: 'Unspecified Builder', percentage: 3, activeMatterPct: 100, role: 'Builder' }
+  ]
+} as any);
+assert.deepEqual(
+  dagOnlyGenericBuilders.state.chelationResult.chelatorNames,
+  [],
+  'DAG must not report any chelator when the formula contains only generic builder controls'
+);
+assert.equal(
+  dagOnlyGenericBuilders.state.chelationResult.chelatorActivePct,
+  0,
+  'excluded generic builders must contribute zero to the DAG chelator active fraction'
 );
 
 console.log('FUNCTIONAL ROUTING ENGINE INTEGRATION PASS');
