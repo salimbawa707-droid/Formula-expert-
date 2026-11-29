@@ -12,9 +12,10 @@ export interface ScientificEvidenceRecord {
   capacityValue: number;
   capacityUnit: string;
   capacityBasis: 'ACTIVE_MATERIAL' | 'COMMERCIAL_PRODUCT';
-  reviewStatus: 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
+  reviewStatus: 'APPROVED' | 'AI_REVIEWED_NOT_SOURCE_VERIFIED' | 'PENDING_REVIEW' | 'REJECTED';
   reviewerId: string;
   reviewDate: string;
+  reviewScope: 'SOURCE_AND_GRADE_VERIFIED' | 'METADATA_AND_PROVENANCE_ONLY';
 }
 
 export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceRecord> = {
@@ -32,9 +33,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 137,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-EDTA-4NA-99-SPEC': {
     evidenceId: 'EVID-EDTA-4NA-99-SPEC',
@@ -50,9 +52,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 220,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-EDTA-4NA-39-SPEC': {
     evidenceId: 'EVID-EDTA-4NA-39-SPEC',
@@ -68,9 +71,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 90,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-MGDA-40-SPEC': {
     evidenceId: 'EVID-MGDA-40-SPEC',
@@ -86,9 +90,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 155,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-CITRATE-DIHYDRATE-SPEC': {
     evidenceId: 'EVID-CITRATE-DIHYDRATE-SPEC',
@@ -104,9 +109,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 150,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-CITRIC-ACID-ANHYDROUS-SPEC': {
     evidenceId: 'EVID-CITRIC-ACID-ANHYDROUS-SPEC',
@@ -122,9 +128,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 200,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'ACTIVE_MATERIAL',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-STPP-94-SPEC': {
     evidenceId: 'EVID-STPP-94-SPEC',
@@ -140,9 +147,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 180,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-ZEOLITE-4A-SPEC': {
     evidenceId: 'EVID-ZEOLITE-4A-SPEC',
@@ -158,9 +166,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 110,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-NTA-3NA-99-SPEC': {
     evidenceId: 'EVID-NTA-3NA-99-SPEC',
@@ -176,9 +185,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 320,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-SOCI-GLUCONATE-SPEC': {
     evidenceId: 'EVID-SOCI-GLUCONATE-SPEC',
@@ -194,9 +204,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 80,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   }
 };
 
@@ -204,6 +215,8 @@ export function lookupScientificEvidenceRecord(evidenceId: string | null | undef
   if (!evidenceId || typeof evidenceId !== 'string') return null;
   const record = AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId.trim()];
   if (!record) return null;
-  if (record.reviewStatus !== 'APPROVED') return null;
+  // AI metadata review is not source-document, supplier-grade, or lot verification.
+  // Only separately evidenced approvals may enter quantitative consumers.
+  if (record.reviewStatus !== 'APPROVED' || record.reviewScope !== 'SOURCE_AND_GRADE_VERIFIED') return null;
   return record;
 }
