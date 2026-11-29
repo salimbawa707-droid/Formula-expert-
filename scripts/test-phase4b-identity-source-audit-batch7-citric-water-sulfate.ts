@@ -23,7 +23,7 @@ const groups = [
  { ids: ['sodium-sulfate-uni','sodium-sulfate-uni-tech','sodium-sulfate-uni-pure','sodium-sulfate-uni-sol'], cas: '7757-82-6', source: 'fao.org' }
 ];
 for (const group of groups) {
- const row = lines.find(line => line.startsWith(group.cas + ','));
+ const row = lines.find(line => line.split(',', 3)[1] === group.cas);
  assert(row, group.cas + ' must exist in evidence ledger');
  assert(row.includes(group.source), group.cas + ' must cite an authoritative identity/specification source');
  for (const id of group.ids) {
