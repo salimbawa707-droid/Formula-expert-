@@ -21,7 +21,7 @@ for (const evidenceId of expectedSupplierTds) {
   const record = AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId];
   assert.ok(record, evidenceId + ' must remain in the authoritative registry');
   assert.equal(record.sourceType, 'SUPPLIER_TDS', evidenceId + ' is a supplier technical data/specification sheet, not a lot CoA');
-  assert.match(record.documentReference, /TDS.*\\.pdf$/i, evidenceId + ' must reference a TDS document');
+  assert.match(record.documentReference, /TDS.*\.pdf$/i, evidenceId + ' must reference a TDS document');
   assert.equal(lookupScientificEvidenceRecord(evidenceId)?.sourceType, 'SUPPLIER_TDS');
 }
 
