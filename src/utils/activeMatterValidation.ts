@@ -2,8 +2,8 @@
  * ============================================================================
  * AUTHORITATIVE ACTIVE MATTER VALIDATION GUARD (ZIP 68 REMEDIATION)
  * ============================================================================
- * Provides strict provenance classification, evidence verification, and
- * structured validation for active matter inputs.
+ * Evidence is eligible only when its canonical ingredient, commercial grade,
+ * and calculation basis exactly match the submitted material identity.
  * ============================================================================
  */
 
@@ -45,12 +45,43 @@ export interface ActiveMatterResult {
   blockingReasons: string[];
 }
 
+const EVIDENCE_REQUIRED_PROVENANCE: ScientificProvenance[] = ['SUPPLIER_REPORTED', 'MEASURED'];
+
+function validateEvidenceIdentity(input: ActiveMatterInput): string[] {
+  const reasons: string[] = [];
+  if (!input.evidenceId?.trim()) {
+    reasons.push(input.provenance === 'MEASURED' ? 'MEASUREMENT_EVIDENCE_REQUIRED' : 'SUPPLIER_EVIDENCE_REQUIRED');
+    return reasons;
+  }
+
+  const record = lookupScientificEvidenceRecord(input.evidenceId);
+  if (!record) {
+    reasons.push(`SCIENTIFIC_EVIDENCE_NOT_FOUND_OR_NOT_APPROVED: ${input.evidenceId}`);
+    return reasons;
+  }
+
+  if (!input.ingredientId?.trim() || record.ingredientId !== input.ingredientId.trim()) {
+    reasons.push('SCIENTIFIC_EVIDENCE_INGREDIENT_ID_MISMATCH');
+  }
+  if (!input.commercialGradeId?.trim()) {
+    reasons.push('COMMERCIAL_GRADE_ID_REQUIRED_FOR_EVIDENCE_VALIDATION');
+  } else if (record.commercialGradeId !== input.commercialGradeId.trim()) {
+    reasons.push('SCIENTIFIC_EVIDENCE_COMMERCIAL_GRADE_ID_MISMATCH');
+  }
+  if (!input.basis) {
+    reasons.push('SCIENTIFIC_EVIDENCE_CAPACITY_BASIS_REQUIRED');
+  } else if (record.capacityBasis !== input.basis) {
+    reasons.push('SCIENTIFIC_EVIDENCE_CAPACITY_BASIS_MISMATCH');
+  }
+  return reasons;
+}
+
 /**
- * Validates an active matter input with strict scientific provenance checking.
+ * Validates an active matter input with strict provenance and identity checks.
+ * A registered evidence ID alone is never sufficient: ingredient, grade and
+ * basis must all match the authoritative registry record exactly.
  */
-export function validateActiveMatter(
-  input: ActiveMatterInput
-): ActiveMatterValidation {
+export function validateActiveMatter(input: ActiveMatterInput): ActiveMatterValidation {
   const reasons: string[] = [];
 
   if (
@@ -81,30 +112,11 @@ export function validateActiveMatter(
     reasons.push('PROVENANCE_NOT_ELIGIBLE_FOR_VERIFIED_CALCULATION');
   }
 
-  if (input.provenance === 'SUPPLIER_REPORTED') {
-    if (!input.evidenceId || !input.evidenceId.trim()) {
-      reasons.push('SUPPLIER_EVIDENCE_REQUIRED');
-    } else {
-      const record = lookupScientificEvidenceRecord(input.evidenceId);
-      if (!record) {
-        reasons.push(`SUPPLIER_EVIDENCE_NOT_FOUND_IN_REGISTRY: ${input.evidenceId}`);
-      }
-    }
-  }
-
-  if (input.provenance === 'MEASURED') {
-    if (!input.evidenceId || !input.evidenceId.trim()) {
-      reasons.push('MEASUREMENT_EVIDENCE_REQUIRED');
-    } else {
-      const record = lookupScientificEvidenceRecord(input.evidenceId);
-      if (!record) {
-        reasons.push(`MEASUREMENT_EVIDENCE_NOT_FOUND_IN_REGISTRY: ${input.evidenceId}`);
-      }
-    }
+  if (EVIDENCE_REQUIRED_PROVENANCE.includes(input.provenance)) {
+    reasons.push(...validateEvidenceIdentity(input));
   }
 
   if (input.provenance === 'USER_OVERRIDE') {
-    // User override can be used for exploratory calculations, but must remain unverified
     return {
       value: input.value,
       status: 'INSUFFICIENT_DATA',
@@ -120,7 +132,7 @@ export function validateActiveMatter(
       status: 'INSUFFICIENT_DATA',
       provenance: input.provenance,
       verified: false,
-      blockingReasons: reasons
+      blockingReasons: [...new Set(reasons)]
     };
   }
 
