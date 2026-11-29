@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import { lookupScientificEvidenceRecord } from '../data/scientificEvidenceRegistry';
+import { getScientificEvidenceRecord, lookupScientificEvidenceRecord } from '../data/scientificEvidenceRegistry';
 
 export type ScientificProvenance =
   | 'MEASURED'
@@ -54,10 +54,13 @@ function validateEvidenceIdentity(input: ActiveMatterInput): string[] {
     return reasons;
   }
 
-  const record = lookupScientificEvidenceRecord(input.evidenceId);
+  const record = getScientificEvidenceRecord(input.evidenceId);
   if (!record) {
-    reasons.push(`SCIENTIFIC_EVIDENCE_NOT_FOUND_OR_NOT_APPROVED: ${input.evidenceId}`);
+    reasons.push(`SCIENTIFIC_EVIDENCE_NOT_FOUND: ${input.evidenceId}`);
     return reasons;
+  }
+  if (!lookupScientificEvidenceRecord(input.evidenceId)) {
+    reasons.push('SCIENTIFIC_EVIDENCE_NOT_APPROVED_FOR_QUANTITATIVE_USE');
   }
 
   if (!input.ingredientId?.trim() || record.ingredientId !== input.ingredientId.trim()) {
@@ -79,7 +82,8 @@ function validateEvidenceIdentity(input: ActiveMatterInput): string[] {
 /**
  * Validates an active matter input with strict provenance and identity checks.
  * A registered evidence ID alone is never sufficient: ingredient, grade and
- * basis must all match the authoritative registry record exactly.
+ * basis must all match the registry record exactly, and the record must be
+ * independently source/grade verified before quantitative use.
  */
 export function validateActiveMatter(input: ActiveMatterInput): ActiveMatterValidation {
   const reasons: string[] = [];
