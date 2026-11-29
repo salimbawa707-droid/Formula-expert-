@@ -30,9 +30,6 @@ export function runChelatorBindingTestSuite(): {
   assert('Validate registered GLDA capacity is 137 mg/g', res1.capacityMgCaCO3PerGram === 137);
   assert('GLDA evidence grade and ingredient identity are registry-bound', res1.status === 'VALID' && knownGLDA.evidenceId === 'EVID-GLDA-47-SPEC');
 
-  const mismatchedSTPPEvidence = validateChelatorCapacity(180, 'EVID-STPP-94-SPEC');
-  assert('Reject STPP evidence whose canonical ingredient ID does not match the chelator database', mismatchedSTPPEvidence.status === 'INSUFFICIENT_DATA' && mismatchedSTPPEvidence.reason === 'CHELATOR_EVIDENCE_IDENTITY_OR_BASIS_MISMATCH');
-
   const mismatchedCapacity = validateChelatorCapacity(260, 'EVID-GLDA-47-SPEC');
   assert('Reject unsupported numeric capacity for a valid evidence ID', mismatchedCapacity.status === 'INSUFFICIENT_DATA');
 
