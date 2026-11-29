@@ -7,8 +7,8 @@ function assert(condition: boolean, message: string): void {
 const validGLDA = validateActiveMatter({
   value: 47,
   provenance: 'SUPPLIER_REPORTED',
-  ingredientId: 'glda-liquid-47',
-  commercialGradeId: 'GLDA-47-LIQUID',
+  ingredientId: 'glda-47',
+  commercialGradeId: 'GLDA-47-S',
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'COMMERCIAL_PRODUCT'
 });
@@ -18,7 +18,7 @@ const wrongIngredient = validateActiveMatter({
   value: 94,
   provenance: 'SUPPLIER_REPORTED',
   ingredientId: 'stpp-94',
-  commercialGradeId: 'GLDA-47-LIQUID',
+  commercialGradeId: 'GLDA-47-S',
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'COMMERCIAL_PRODUCT'
 });
@@ -27,8 +27,8 @@ assert(wrongIngredient.status === 'INSUFFICIENT_DATA' && wrongIngredient.blockin
 const wrongGrade = validateActiveMatter({
   value: 47,
   provenance: 'SUPPLIER_REPORTED',
-  ingredientId: 'glda-liquid-47',
-  commercialGradeId: 'GLDA-47-S',
+  ingredientId: 'glda-47',
+  commercialGradeId: 'GLDA-47-LIQUID',
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'COMMERCIAL_PRODUCT'
 });
@@ -37,8 +37,8 @@ assert(wrongGrade.status === 'INSUFFICIENT_DATA' && wrongGrade.blockingReasons.i
 const wrongBasis = validateActiveMatter({
   value: 47,
   provenance: 'MEASURED',
-  ingredientId: 'glda-liquid-47',
-  commercialGradeId: 'GLDA-47-LIQUID',
+  ingredientId: 'glda-47',
+  commercialGradeId: 'GLDA-47-S',
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'ACTIVE_MATERIAL'
 });
@@ -47,7 +47,7 @@ assert(wrongBasis.status === 'INSUFFICIENT_DATA' && wrongBasis.blockingReasons.i
 const missingGrade = validateActiveMatter({
   value: 47,
   provenance: 'SUPPLIER_REPORTED',
-  ingredientId: 'glda-liquid-47',
+  ingredientId: 'glda-47',
   evidenceId: 'EVID-GLDA-47-SPEC',
   basis: 'COMMERCIAL_PRODUCT'
 });
@@ -66,8 +66,8 @@ assert(stppCrosswalkMismatch.status === 'INSUFFICIENT_DATA' && stppCrosswalkMism
 const unregistered = validateActiveMatter({
   value: 47,
   provenance: 'SUPPLIER_REPORTED',
-  ingredientId: 'glda-liquid-47',
-  commercialGradeId: 'GLDA-47-LIQUID',
+  ingredientId: 'glda-47',
+  commercialGradeId: 'GLDA-47-S',
   evidenceId: 'not-registered',
   basis: 'COMMERCIAL_PRODUCT'
 });
