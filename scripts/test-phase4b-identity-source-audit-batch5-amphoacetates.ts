@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolveFunctionalRouting, validateFunctionalRoutingAgainstCatalog } from '../src/data/ingredientFunctionalRouting';
+import { isIngredientSurfactantByRouting, resolveFormulaIntelligenceRouting, resolveFunctionalRouting, validateFunctionalRoutingAgainstCatalog } from '../src/data/ingredientFunctionalRouting';
 
 const csvPath = fileURLToPath(new URL('../evidence_vault/datasets/phase4b_identity_source_audit_batch5_amphoacetates_2026-11-29.csv', import.meta.url));
 const lines = readFileSync(csvPath, 'utf8').trim().split(/\r?\n/);
@@ -20,6 +20,11 @@ for (const id of unresolved) {
   assert.equal(route.pureComponentCmcEligible, false);
   assert(route.identityScope.includes('68604-71-7'));
   assert(route.sourceUrls.some(url => url.includes('eur-lex.europa.eu')));
+  assert.equal(isIngredientSurfactantByRouting({ id }), false, id + ' must not count as a formula surfactant');
+  const intelligence = resolveFormulaIntelligenceRouting(id);
+  assert(intelligence);
+  assert.equal(intelligence.identityBlocked, true);
+  assert.equal(intelligence.chargeLabel, 'Unresolved — blocked');
 }
 
 for (const id of ['disodium-amphodiacetate','disodium-amphodiacetate-tech','disodium-amphodiacetate-pure','disodium-amphodiacetate-sol']) {
@@ -30,6 +35,9 @@ for (const id of ['disodium-amphodiacetate','disodium-amphodiacetate-tech','diso
   assert.equal(route.activeMatterEligible, false);
   assert.equal(route.hlbEligible, false);
   assert.equal(route.pureComponentCmcEligible, false);
+  const intelligence = resolveFormulaIntelligenceRouting(id);
+  assert(intelligence);
+  assert.equal(intelligence.identityBlocked, true, 'family-level identity must not unlock grade-specific model use');
 }
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(), []);
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 5 PASS');
