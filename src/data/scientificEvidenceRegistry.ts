@@ -2,7 +2,7 @@ export interface ScientificEvidenceRecord {
   evidenceId: string;
   sourceTitle: string;
   publisher: string;
-  sourceType: 'JOURNAL_ARTICLE' | 'STANDARDS_SPECIFICATION' | 'SUPPLIER_COA' | 'HANDBOOK_REFERENCE' | 'ACADEMIC_THESIS';
+  sourceType: 'JOURNAL_ARTICLE' | 'STANDARDS_SPECIFICATION' | 'SUPPLIER_TDS' | 'SUPPLIER_COA' | 'HANDBOOK_REFERENCE' | 'ACADEMIC_THESIS';
   documentReference: string;
   pageOrTable: string;
   ingredientId: string;
@@ -12,9 +12,10 @@ export interface ScientificEvidenceRecord {
   capacityValue: number;
   capacityUnit: string;
   capacityBasis: 'ACTIVE_MATERIAL' | 'COMMERCIAL_PRODUCT';
-  reviewStatus: 'APPROVED' | 'PENDING_REVIEW' | 'REJECTED';
+  reviewStatus: 'APPROVED' | 'AI_REVIEWED_NOT_SOURCE_VERIFIED' | 'PENDING_REVIEW' | 'REJECTED';
   reviewerId: string;
   reviewDate: string;
+  reviewScope: 'SOURCE_AND_GRADE_VERIFIED' | 'METADATA_AND_PROVENANCE_ONLY';
 }
 
 export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceRecord> = {
@@ -22,25 +23,26 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-GLDA-47-SPEC',
     sourceTitle: 'Dissolvine GL-47-S Technical Specification & Chelation Performance Data Sheet',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-GLDA-GL47S-TDS-2024.pdf',
     pageOrTable: 'Table 2: Binding Capacity vs Calcium Hardness',
-    ingredientId: 'glda-liquid-47',
-    commercialGradeId: 'GLDA-47-LIQUID',
+    ingredientId: 'glda-47',
+    commercialGradeId: 'GLDA-47-S',
     chemicalForm: 'Tetrasodium Glutamate Diacetate',
     hydrationState: 'Aqueous Solution (47% w/w)',
     capacityValue: 137,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-EDTA-4NA-99-SPEC': {
     evidenceId: 'EVID-EDTA-4NA-99-SPEC',
     sourceTitle: 'Dissolvine NA Technical Data Sheet: Tetrasodium EDTA Crystalline Powder',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-EDTA-4Na-Powder-TDS.pdf',
     pageOrTable: 'Page 3, Section 4.1: Calcium Chelation Capacity',
     ingredientId: 'edta-4na-powder-99',
@@ -50,15 +52,16 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 220,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-EDTA-4NA-39-SPEC': {
     evidenceId: 'EVID-EDTA-4NA-39-SPEC',
     sourceTitle: 'Dissolvine E-39 Technical Data Sheet: Liquid EDTA 39% Solution',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-EDTA-39-TDS.pdf',
     pageOrTable: 'Table 1: Physical Properties & Chelation',
     ingredientId: 'edta-4na-liquid-39',
@@ -68,15 +71,16 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 90,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-MGDA-40-SPEC': {
     evidenceId: 'EVID-MGDA-40-SPEC',
     sourceTitle: 'Trilon M Liquid Technical Data Sheet: Trisodium MGDA 40%',
     publisher: 'BASF SE Home Care & Industrial Formulators',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'BASF-Trilon-M-Liquid-TDS-2024.pdf',
     pageOrTable: 'Page 2, Table 1: Chelation Value',
     ingredientId: 'mgda-liquid-40',
@@ -86,9 +90,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 155,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-CITRATE-DIHYDRATE-SPEC': {
     evidenceId: 'EVID-CITRATE-DIHYDRATE-SPEC',
@@ -104,9 +109,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 150,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-CITRIC-ACID-ANHYDROUS-SPEC': {
     evidenceId: 'EVID-CITRIC-ACID-ANHYDROUS-SPEC',
@@ -122,9 +128,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 200,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'ACTIVE_MATERIAL',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-STPP-94-SPEC': {
     evidenceId: 'EVID-STPP-94-SPEC',
@@ -140,9 +147,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 180,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-ZEOLITE-4A-SPEC': {
     evidenceId: 'EVID-ZEOLITE-4A-SPEC',
@@ -158,15 +166,16 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 110,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-NTA-3NA-99-SPEC': {
     evidenceId: 'EVID-NTA-3NA-99-SPEC',
     sourceTitle: 'Nitrilotriacetic Acid Trisodium Salt Technical Specification',
     publisher: 'BASF SE Industrial Chemicals',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'BASF-Trilon-A-Powder-TDS.pdf',
     pageOrTable: 'Page 2: Chelation Equivalent',
     ingredientId: 'nta-3na-powder-99',
@@ -176,9 +185,10 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 320,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   },
   'EVID-SOCI-GLUCONATE-SPEC': {
     evidenceId: 'EVID-SOCI-GLUCONATE-SPEC',
@@ -194,16 +204,23 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     capacityValue: 80,
     capacityUnit: 'mg CaCO3 / g',
     capacityBasis: 'COMMERCIAL_PRODUCT',
-    reviewStatus: 'APPROVED',
-    reviewerId: 'REV-CHEM-8842',
-    reviewDate: '2025-11-15'
+    reviewStatus: 'AI_REVIEWED_NOT_SOURCE_VERIFIED',
+    reviewerId: 'AI_DUAL_PASS',
+    reviewDate: '2026-11-29',
+    reviewScope: 'METADATA_AND_PROVENANCE_ONLY'
   }
 };
 
-export function lookupScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
+export function getScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
   if (!evidenceId || typeof evidenceId !== 'string') return null;
-  const record = AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId.trim()];
+  return AUTHORITATIVE_EVIDENCE_REGISTRY[evidenceId.trim()] ?? null;
+}
+
+export function lookupScientificEvidenceRecord(evidenceId: string | null | undefined): ScientificEvidenceRecord | null {
+  const record = getScientificEvidenceRecord(evidenceId);
   if (!record) return null;
-  if (record.reviewStatus !== 'APPROVED') return null;
+  // AI metadata review is not source-document, supplier-grade, or lot verification.
+  // Only separately evidenced approvals may enter quantitative consumers.
+  if (record.reviewStatus !== 'APPROVED' || record.reviewScope !== 'SOURCE_AND_GRADE_VERIFIED') return null;
   return record;
 }

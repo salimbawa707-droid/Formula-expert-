@@ -158,7 +158,54 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     identityScope: 'Catalog display name/function conflicts with INCI and CAS family; exact product identity is unresolved.',
     sourceUrls: [],
     caveats: ['Block formula recommendation, compatibility and property-model routing until exact manufacturer product code and composition are reconciled.']
-  }
+  },
+
+  {
+    ingredientIds: ['sodium-amphoacetate-40','sodium-amphoacetate-40-tech','sodium-amphoacetate-40-pure','sodium-amphoacetate-40-sol'],
+    expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Sodium Cocoamphoacetate',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'Catalog CAS 68604-71-7 conflicts with the catalog INCI Sodium Cocoamphoacetate: the EU Cosmetics ingredient inventory identifies CAS 68604-71-7 as Disodium Cocoamphodipropionate, while authoritative ingredient references list Sodium Cocoamphoacetate under other CAS identifiers. Exact supplier identity must be resolved before routing.',
+    sourceUrls: ['https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng','https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=12454','https://www.cir-safety.org/sites/default/files/SLR_amphoacetates_032023.pdf','https://precision.fda.gov/uniisearch/srs/unii/W7Q5E87674'],
+    caveats: ['Do not silently replace CAS 68604-71-7 with one of the alternative Sodium Cocoamphoacetate CAS numbers; obtain exact manufacturer/product-code evidence first.', 'Block active-matter, HLB, CMC, compatibility and formula recommendation consumers for all four catalog variants.', 'Catalog 40% activeDefault and HLB 13.0 are not supplier or lot assay evidence.']
+  },
+  {
+    ingredientIds: ['disodium-amphodiacetate','disodium-amphodiacetate-tech','disodium-amphodiacetate-pure','disodium-amphodiacetate-sol'],
+    expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Disodium Cocoamphodiacetate',
+    routingClass: 'AMPHOTERIC', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 68650-39-5 and INCI Disodium Cocoamphodiacetate are supported at substance/family level by ECHA, FDA GSRS and the EU Cosmetics ingredient inventory. The catalog commercial 38% grade and lot identity remain unverified.',
+    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.065.474','https://precision.fda.gov/uniisearch/srs/unii/18L9G3U51M','https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng'],
+    caveats: ['Family identity support does not verify any catalog supplier, product code, 38% active matter, carrier or lot assay.', 'Keep active-matter, HLB and pure-component CMC model use blocked until grade evidence is attached.', 'Amphoteric family routing does not establish finished-formula compatibility or performance.']
+  },
+
+  {
+    ingredientIds: ['amino-silicone-emulsion'],
+    expectedCategory: 'Additive & Performance', expectedInci: 'Amodimethicone',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 71750-79-3 is associated with an amino-functional siloxane substance within the Amodimethicone family; commercial amino-silicone emulsions may contain multiple silicone constituents, water and other formulation components. Catalog 35% activeDefault is not verified.',
+    sourceUrls: ['https://echa.europa.eu/fr/substance-information/-/substanceinfo/100.118.095','https://www.siltech.com/wp-content/uploads/2024/05/TD-6061-Siltech-E-2145-35.pdf'],
+    caveats: ['Do not count this fabric-care conditioning emulsion as an anionic, amphoteric or nonionic detergent surfactant.', 'Block active-matter, HLB and pure-component CMC calculations; obtain exact supplier INCI/composition, TDS, SDS and lot CoA before any concentration-based model use.', 'Applicability is limited to validated fabric-care/conditioning formulations; no automatic laundry detergent or dishwash applicability.']
+  },
+  {
+    ingredientIds: ['hcl-33-uni'],
+    expectedCategory: 'Acid & Descaler', expectedInci: 'Hydrochloric Acid',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 7647-01-0 supports hydrogen chloride/hydrochloric acid chemical identity only. It does not establish that the catalog material is a 33% aqueous solution, nor its assay, density, inhibitor package or lot composition.',
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/7647-01-0','https://cdxapps.epa.gov/oms-substance-registry-services/substance-details/152231'],
+    caveats: ['Catalog activeDefault 33 is not supplier assay evidence and must not be used as a verified concentration.', 'Block quantitative acid-equivalent, density-based dosing and pH/neutralization predictions until matching supplier TDS/SDS and lot CoA establish assay and density.', 'Not a surfactant: never include in detergent active surfactant totals, HLB or CMC models; restrict to acid/descaler product pathways with compatibility and corrosion safeguards.']
+  },
+  {
+    ingredientIds: ['sodium-chloride-uni','sodium-chloride-uni-tech','sodium-chloride-uni-pure','sodium-chloride-uni-sol'],
+    expectedCategory: 'Additive & Performance', expectedInci: 'Sodium Chloride',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 7647-14-5 and INCI Sodium Chloride support sodium chloride chemical identity. They do not establish vacuum-salt status, technical/high-purity grade, moisture/impurity limits, or the composition and concentration of the catalog custom solution variant.',
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/sea-salt','https://echa.europa.eu/substance-information/-/substanceinfo/100.028.726'],
+    caveats: ['All four variants remain blocked for grade-specific dosing until supplier specification and lot CoA are available; the solution variant additionally requires verified concentration and density.', 'Sodium chloride is an electrolyte/viscosity modifier, not a surfactant: exclude it from active surfactant %, HLB and pure-component CMC calculations.', 'Do not assume universal applicability or monotonic thickening; validate salt-curve response, phase stability and compatibility for each surfactant system and finished formula.']
+  },
 ];
 
 export function getFunctionalRoutingDecisions(): FunctionalRoutingDecision[] {

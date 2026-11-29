@@ -3,7 +3,12 @@ import { getFunctionalRoutingDecisions, resolveFunctionalRouting, resolveFunctio
 
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(), []);
 const decisions = getFunctionalRoutingDecisions();
-assert.equal(decisions.length, 14);
+assert.equal(decisions.length, 19, 'five Phase 4B identity-audit routing decisions are registered (including the three Batch 6 decisions)');
+assert(decisions.some(item => item.ingredientIds.includes('amino-silicone-emulsion')));
+assert(decisions.some(item => item.ingredientIds.includes('hcl-33-uni')));
+assert(decisions.some(item => item.ingredientIds.includes('sodium-chloride-uni-sol')));
+assert(decisions.some(item => item.ingredientIds.includes('sodium-amphoacetate-40')));
+assert(decisions.some(item => item.ingredientIds.includes('disodium-amphodiacetate')));
 assert.equal(resolveFunctionalRouting('sls-needles')?.routingClass, 'ANIONIC');
 assert.equal(resolveFunctionalRouting('sls-30')?.pureComponentCmcEligible, true);
 assert.equal(resolveFunctionalRouting('lauryl-amine-oxide')?.routingClass, 'AMPHOTERIC');
