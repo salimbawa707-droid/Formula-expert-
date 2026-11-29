@@ -2,7 +2,7 @@ export interface ScientificEvidenceRecord {
   evidenceId: string;
   sourceTitle: string;
   publisher: string;
-  sourceType: 'JOURNAL_ARTICLE' | 'STANDARDS_SPECIFICATION' | 'SUPPLIER_COA' | 'HANDBOOK_REFERENCE' | 'ACADEMIC_THESIS';
+  sourceType: 'JOURNAL_ARTICLE' | 'STANDARDS_SPECIFICATION' | 'SUPPLIER_TDS' | 'SUPPLIER_COA' | 'HANDBOOK_REFERENCE' | 'ACADEMIC_THESIS';
   documentReference: string;
   pageOrTable: string;
   ingredientId: string;
@@ -22,7 +22,7 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-GLDA-47-SPEC',
     sourceTitle: 'Dissolvine GL-47-S Technical Specification & Chelation Performance Data Sheet',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-GLDA-GL47S-TDS-2024.pdf',
     pageOrTable: 'Table 2: Binding Capacity vs Calcium Hardness',
     ingredientId: 'glda-47',
@@ -40,7 +40,7 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-EDTA-4NA-99-SPEC',
     sourceTitle: 'Dissolvine NA Technical Data Sheet: Tetrasodium EDTA Crystalline Powder',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-EDTA-4Na-Powder-TDS.pdf',
     pageOrTable: 'Page 3, Section 4.1: Calcium Chelation Capacity',
     ingredientId: 'edta-4na-powder-99',
@@ -58,7 +58,7 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-EDTA-4NA-39-SPEC',
     sourceTitle: 'Dissolvine E-39 Technical Data Sheet: Liquid EDTA 39% Solution',
     publisher: 'Nouryon Functional Chemicals B.V.',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'Nouryon-EDTA-39-TDS.pdf',
     pageOrTable: 'Table 1: Physical Properties & Chelation',
     ingredientId: 'edta-4na-liquid-39',
@@ -76,7 +76,7 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-MGDA-40-SPEC',
     sourceTitle: 'Trilon M Liquid Technical Data Sheet: Trisodium MGDA 40%',
     publisher: 'BASF SE Home Care & Industrial Formulators',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'BASF-Trilon-M-Liquid-TDS-2024.pdf',
     pageOrTable: 'Page 2, Table 1: Chelation Value',
     ingredientId: 'mgda-liquid-40',
@@ -166,7 +166,7 @@ export const AUTHORITATIVE_EVIDENCE_REGISTRY: Record<string, ScientificEvidenceR
     evidenceId: 'EVID-NTA-3NA-99-SPEC',
     sourceTitle: 'Nitrilotriacetic Acid Trisodium Salt Technical Specification',
     publisher: 'BASF SE Industrial Chemicals',
-    sourceType: 'SUPPLIER_COA',
+    sourceType: 'SUPPLIER_TDS',
     documentReference: 'BASF-Trilon-A-Powder-TDS.pdf',
     pageOrTable: 'Page 2: Chelation Equivalent',
     ingredientId: 'nta-3na-powder-99',
