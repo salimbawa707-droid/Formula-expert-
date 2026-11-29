@@ -6,7 +6,18 @@ import { isIngredientSurfactantByRouting, resolveFormulaIntelligenceRouting, res
 const csvPath = fileURLToPath(new URL('../evidence_vault/datasets/phase4b_identity_source_audit_batch6-silicone-hcl-salt-2026-11-29.csv', import.meta.url));
 const lines = readFileSync(csvPath, 'utf8').trim().split(/\r?\n/);
 assert.equal(lines.length, 4, 'batch 6 must contain exactly three candidate groups');
-assert(lines.every(line => line.split(',').length === 16), 'batch 6 ledger must retain 16 columns');
+function countCsvColumns(line: string): number {
+  let quoted = false;
+  let columns = 1;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"' && line[i + 1] === '"') { i++; continue; }
+    if (line[i] === '"') quoted = !quoted;
+    else if (line[i] === ',' && !quoted) columns++;
+  }
+  assert.equal(quoted, false, 'CSV row must not contain an unterminated quoted field');
+  return columns;
+}
+assert(lines.every(line => countCsvColumns(line) === 16), 'batch 6 ledger must retain 16 columns');
 
 const groups = [
   { ids: ['amino-silicone-emulsion'], cas: '71750-79-3', source: 'echa.europa.eu' },
