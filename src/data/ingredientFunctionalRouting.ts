@@ -158,6 +158,25 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     identityScope: 'Catalog display name/function conflicts with INCI and CAS family; exact product identity is unresolved.',
     sourceUrls: [],
     caveats: ['Block formula recommendation, compatibility and property-model routing until exact manufacturer product code and composition are reconciled.']
+  },
+
+  {
+    ingredientIds: ['sodium-amphoacetate-40','sodium-amphoacetate-40-tech','sodium-amphoacetate-40-pure','sodium-amphoacetate-40-sol'],
+    expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Sodium Cocoamphoacetate',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'Catalog CAS 68604-71-7 conflicts with the catalog INCI Sodium Cocoamphoacetate: the EU Cosmetics ingredient inventory identifies CAS 68604-71-7 as Disodium Cocoamphodipropionate, while authoritative ingredient references list Sodium Cocoamphoacetate under other CAS identifiers. Exact supplier identity must be resolved before routing.',
+    sourceUrls: ['https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng','https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=12454','https://www.cir-safety.org/sites/default/files/SLR_amphoacetates_032023.pdf','https://precision.fda.gov/uniisearch/srs/unii/W7Q5E87674'],
+    caveats: ['Do not silently replace CAS 68604-71-7 with one of the alternative Sodium Cocoamphoacetate CAS numbers; obtain exact manufacturer/product-code evidence first.', 'Block active-matter, HLB, CMC, compatibility and formula recommendation consumers for all four catalog variants.', 'Catalog 40% activeDefault and HLB 13.0 are not supplier or lot assay evidence.']
+  },
+  {
+    ingredientIds: ['disodium-amphodiacetate','disodium-amphodiacetate-tech','disodium-amphodiacetate-pure','disodium-amphodiacetate-sol'],
+    expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Disodium Cocoamphodiacetate',
+    routingClass: 'AMPHOTERIC', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 68650-39-5 and INCI Disodium Cocoamphodiacetate are supported at substance/family level by ECHA, FDA GSRS and the EU Cosmetics ingredient inventory. The catalog commercial 38% grade and lot identity remain unverified.',
+    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.065.474','https://precision.fda.gov/uniisearch/srs/unii/18L9G3U51M','https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng'],
+    caveats: ['Family identity support does not verify any catalog supplier, product code, 38% active matter, carrier or lot assay.', 'Keep active-matter, HLB and pure-component CMC model use blocked until grade evidence is attached.', 'Amphoteric family routing does not establish finished-formula compatibility or performance.']
   }
 ];
 
