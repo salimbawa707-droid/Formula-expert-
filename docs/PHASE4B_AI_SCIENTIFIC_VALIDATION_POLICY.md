@@ -17,6 +17,13 @@ Each ingredient-grade record must use one explicit evidence route:
 
 Do not synthesize a COA. Never label routes 2–4 as a supplier COA or measured lot assay. If an applicable standard cannot be verified, keep the field `UNVERIFIED`; do not invent numerical limits.
 
+### Missing supplier TDS or CoA fallback
+
+- When the supplier's TDS is unavailable, an exact-grade manufacturer-published TDS or applicable authoritative specification may be attached as `REFERENCE_ONLY`. Record its source, revision/date, tested grade, basis, units, methods, and applicability limits. If the reference grade does not exactly match the catalog/supplied grade, keep it as a comparator only.
+- A published TDS/specification can provide reference limits for screening; it cannot establish the user's supplier identity, actual delivered grade, or received-lot assay.
+- There is no generic or "standard" COA fallback. A COA must report results for the actual received lot/batch. If that document is missing, keep `lotCoAState = NOT_PROVIDED`, lot assay `null`, and dependent release decisions blocked or provisional.
+- Never copy specification limits into lot-result fields or present an AI-generated document as a supplier COA.
+
 ## Validation dimensions
 
 For every ingredient/formula result, record separate statuses and evidence for:

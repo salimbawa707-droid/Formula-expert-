@@ -4,12 +4,15 @@ import {
   MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE,
   getMasterIngredientSupplierEvidenceGateSummary
 } from '../src/data/masterIngredientSupplierEvidenceGate';
+import { buildCommercialEvidenceProtocol } from '../src/data/commercialEvidenceProtocol';
 
 const summary = getMasterIngredientSupplierEvidenceGateSummary();
 assert.equal(summary.ingredientCount, UNIVERSAL_INGREDIENTS.length);
 assert.equal(summary.uniqueIngredientIds, UNIVERSAL_INGREDIENTS.length);
 assert.equal(summary.duplicateIngredientIds, 0);
 assert.equal(MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE.length, UNIVERSAL_INGREDIENTS.length);
+assert(summary.publishedReferenceProfilesAvailable > 0);
+assert.equal(summary.publishedReferenceProfilesOnly, summary.publishedReferenceProfilesAvailable);
 assert.equal(summary.supplierTdsVerified, 0, 'no supplier TDS may be invented from public comparator data');
 assert.equal(summary.supplierSdsVerified, 0, 'no supplier SDS may be inferred from chemical family identity');
 assert.equal(summary.matchingLotCoAVerified, 0, 'no matching-lot CoA is present in the catalog');
@@ -26,6 +29,26 @@ for (const row of MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE) {
   assert.equal(row.releaseDecision, 'BLOCKED');
   assert(row.blockers.length >= 4, `${row.ingredientId} must preserve evidence blockers`);
 }
+const sles = MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE.find(row => row.ingredientId === 'sles-70');
+assert.equal(sles?.publishedReferenceState, 'AVAILABLE_REFERENCE_ONLY');
+assert.equal(sles?.publishedReferenceProfile?.referenceGrade, 'SLES 70% paste');
+assert.equal(sles?.publishedReferenceProfile?.lotCoAStatus, 'UNVERIFIED');
+assert.equal(sles?.supplierTdsState, 'NOT_PROVIDED');
+assert.equal(sles?.lotCoAState, 'NOT_PROVIDED');
+assert.equal(sles?.lotAssayPct, null);
+assert.equal(sles?.releaseDecision, 'BLOCKED');
+const noReference = MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE.find(row => row.publishedReferenceState === 'NOT_AVAILABLE');
+assert.ok(noReference, 'catalog must retain an explicit no-reference state for some ingredients');
+assert.equal(noReference?.publishedReferenceProfile, null);
+const apgProtocol = buildCommercialEvidenceProtocol('apg-0810');
+assert.equal(apgProtocol?.referenceOnly, true);
+assert.equal(apgProtocol?.referenceEvidenceClass, 'SUPPLIER_PUBLISHED_SPEC');
+assert.ok(apgProtocol?.referenceSourceUrl.startsWith('https://'));
+assert.ok(Object.keys(apgProtocol?.referenceValues ?? {}).length > 0);
+assert.ok(apgProtocol?.referenceApplicabilityNote.length > 0);
+assert.equal(apgProtocol?.supplierTdsState, 'NOT_PROVIDED');
+assert.equal(apgProtocol?.lotCoAState, 'NOT_PROVIDED');
+assert(apgProtocol?.releaseRule.includes('never a substitute for lot-specific CoA results'));
 const ldao = MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE.find(row => row.ingredientId === 'lauryl-amine-oxide');
 assert.equal(ldao?.chargeBehavior, 'PH_DEPENDENT_AMINE_OXIDE');
 assert.equal(ldao?.identityRouteStatus, 'ROUTED');

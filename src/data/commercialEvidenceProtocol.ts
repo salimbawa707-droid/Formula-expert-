@@ -5,7 +5,7 @@
  * supplier TDS, lot CoA, laboratory result, or formula approval.
  */
 import { UNIVERSAL_INGREDIENTS } from "./universalIngredientLibrary";
-import { getNormalCommercialIngredientReference } from "./normalCommercialIngredientReference";
+import { getNormalCommercialIngredientReference, type NormalCommercialIngredientReference } from "./normalCommercialIngredientReference";
 
 export type EvidenceDocumentState = "NOT_PROVIDED" | "RECEIVED_UNREVIEWED" | "REVIEWED_ACCEPTED" | "REJECTED";
 export type FormulaApplicabilityState = "NOT_TESTED" | "SCREENING_ONLY" | "VALIDATED_FOR_NAMED_FORMULA" | "FAILED";
@@ -15,6 +15,12 @@ export interface EvidenceProtocol {
   catalogName: string;
   referenceProfileName: string;
   referenceOnly: true;
+  referenceEvidenceClass: NormalCommercialIngredientReference["evidenceClass"];
+  referenceGrade: string;
+  referenceSourceUrl: string;
+  referenceSourceName: string;
+  referenceValues: NormalCommercialIngredientReference["referenceValues"];
+  referenceApplicabilityNote: string;
   supplierTdsState: EvidenceDocumentState;
   lotCoAState: EvidenceDocumentState;
   applicabilityState: FormulaApplicabilityState;
@@ -97,6 +103,12 @@ export function buildCommercialEvidenceProtocol(catalogIngredientId: string): Ev
     catalogName: ingredient.name,
     referenceProfileName: profile.displayName,
     referenceOnly: true,
+    referenceEvidenceClass: profile.evidenceClass,
+    referenceGrade: profile.referenceGrade,
+    referenceSourceUrl: profile.sourceUrl,
+    referenceSourceName: profile.sourceName,
+    referenceValues: { ...profile.referenceValues },
+    referenceApplicabilityNote: profile.applicabilityNote,
     supplierTdsState: "NOT_PROVIDED",
     lotCoAState: "NOT_PROVIDED",
     applicabilityState: "NOT_TESTED",
@@ -105,7 +117,7 @@ export function buildCommercialEvidenceProtocol(catalogIngredientId: string): Ev
     lotCoARequiredFields: COMMON_COA,
     incomingIdentityAndQualityChecks: requirements.incoming,
     formulaApplicabilityChecks: requirements.applicability,
-    releaseRule: "Release only after exact supplier-grade identity/TDS review, matching received-lot CoA review, and documented validation in the named formula. Public reference values alone never satisfy these gates.",
+    releaseRule: "A published grade TDS/specification is reference-only and does not verify the user's supplier or lot. Release only after exact supplier-grade TDS review, matching received-lot CoA review, and documented validation in the named formula. A generic specification is never a substitute for lot-specific CoA results.",
   };
 }
 

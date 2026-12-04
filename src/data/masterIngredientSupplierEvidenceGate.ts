@@ -1,6 +1,7 @@
 import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary';
 import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from './masterIngredientIdentityCoverage';
 import { resolveFunctionalRoutingForIngredient } from './ingredientFunctionalRouting';
+import { getNormalCommercialIngredientReference } from './normalCommercialIngredientReference';
 
 export type SupplierDocumentGateState = 'NOT_PROVIDED' | 'RECEIVED_UNREVIEWED' | 'VERIFIED_FOR_EXACT_GRADE' | 'REJECTED_OR_MISMATCHED';
 export type NamedFormulaApplicabilityState = 'NOT_TESTED' | 'SCREENING_ONLY' | 'VALIDATED_FOR_NAMED_FORMULA' | 'FAILED';
@@ -16,6 +17,8 @@ export interface MasterIngredientSupplierEvidenceGateRow {
   functionalRole: string | null;
   chargeBehavior: string | null;
   identityRouteStatus: 'ROUTED' | 'UNMAPPED' | 'BLOCKED';
+  publishedReferenceState: 'AVAILABLE_REFERENCE_ONLY' | 'NOT_AVAILABLE';
+  publishedReferenceProfile: ReturnType<typeof getNormalCommercialIngredientReference>;
   supplierContactState: 'NOT_CONTACTED' | 'CONTACT_IDENTIFIED' | 'REQUEST_SENT';
   supplierName: string | null;
   manufacturerName: string | null;
@@ -68,6 +71,7 @@ export const MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE: MasterIngredientSupplierE
   UNIVERSAL_INGREDIENTS.map((ingredient) => {
     const identity = MASTER_INGREDIENT_IDENTITY_COVERAGE.find(row => row.ingredientId === ingredient.id);
     const route = resolveFunctionalRoutingForIngredient({ id: ingredient.id, name: ingredient.name });
+    const reference = getNormalCommercialIngredientReference(ingredient.id);
     const routeStatus = route?.role === 'IDENTITY_UNRESOLVED' ? 'BLOCKED' as const
       : route ? 'ROUTED' as const : 'UNMAPPED' as const;
     const blockers = [
@@ -75,6 +79,7 @@ export const MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE: MasterIngredientSupplierE
         ? ['Exact CAS+INCI identity crosswalk is not established in the current identity SSOT']
         : []),
       ...(routeStatus === 'BLOCKED' ? ['Functional identity route is explicitly blocked by a catalog identity conflict'] : []),
+      ...(reference ? ['Published grade reference is comparison-only; exact supplier grade and received lot remain unverified'] : []),
       ...(!ingredient.manufacturer ? ['Actual manufacturer and manufacturing site not identified'] : []),
       ...(!ingredient.productName ? ['Exact supplier product code/grade not identified'] : []),
       ['Current grade-specific supplier TDS not received and reviewed'],
@@ -95,6 +100,12 @@ export const MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE: MasterIngredientSupplierE
       functionalRole: route?.role ?? null,
       chargeBehavior: route?.chargeBehavior ?? null,
       identityRouteStatus: routeStatus,
+      publishedReferenceState: reference ? 'AVAILABLE_REFERENCE_ONLY' : 'NOT_AVAILABLE',
+      publishedReferenceProfile: reference ? {
+        ...reference,
+        catalogIngredientIds: [...reference.catalogIngredientIds],
+        referenceValues: { ...reference.referenceValues }
+      } : null,
       supplierContactState: 'NOT_CONTACTED',
       supplierName: null,
       manufacturerName: ingredient.manufacturer ?? null,
@@ -121,6 +132,8 @@ export function getMasterIngredientSupplierEvidenceGateSummary() {
     exactIdentityCrosswalkRows: rows.filter(row => row.identityCrosswalkStatus === 'EXACT_CAS_INCI_SSOT_MATCH').length,
     blockedIdentityRoutes: rows.filter(row => row.identityRouteStatus === 'BLOCKED').length,
     unmappedIdentityRoutes: rows.filter(row => row.identityRouteStatus === 'UNMAPPED').length,
+    publishedReferenceProfilesAvailable: rows.filter(row => row.publishedReferenceState === 'AVAILABLE_REFERENCE_ONLY').length,
+    publishedReferenceProfilesOnly: rows.filter(row => row.publishedReferenceState === 'AVAILABLE_REFERENCE_ONLY' && row.supplierTdsState !== 'VERIFIED_FOR_EXACT_GRADE').length,
     supplierTdsVerified: rows.filter(row => row.supplierTdsState === 'VERIFIED_FOR_EXACT_GRADE').length,
     supplierSdsVerified: rows.filter(row => row.supplierSdsState === 'VERIFIED_FOR_EXACT_GRADE').length,
     matchingLotCoAVerified: rows.filter(row => row.lotCoAState === 'VERIFIED_FOR_EXACT_GRADE').length,
