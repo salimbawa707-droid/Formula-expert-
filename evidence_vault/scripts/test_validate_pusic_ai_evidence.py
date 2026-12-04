@@ -25,12 +25,26 @@ def fixture():
 class ValidatorTests(unittest.TestCase):
     def test_valid_144_row_ledger_passes(self):
         s,l=fixture(); r=MOD.validate(s,l); self.assertEqual(r["validation"],"PASS"); self.assertEqual(r["matched_rows"],144)
+        self.assertEqual(r["ai_reviewed_rows"], 144)
+        self.assertEqual(r["expected_ai_review_rows"], 144)
+        self.assertEqual(r["ai_review_coverage_percent"], 100.0)
+        self.assertEqual(r["exact_transcription_agreement_percent"], 100.0)
+        self.assertEqual(r["review_route"], "AI_SOURCE_TRANSCRIPTION_REVIEW")
+        self.assertFalse(r["human_review"])
+        self.assertEqual(r["lab_validation_status"], "NOT_ESTABLISHED")
+        self.assertIn("not model accuracy", r["percentage_semantics"])
     def test_missing_ledger_row_fails(self):
         s,l=fixture(); r=MOD.validate(s,l[:-1]); self.assertEqual(r["validation"],"FAIL")
+        self.assertEqual(r["ai_review_coverage_percent"], round(143 / 144 * 100, 2))
+        self.assertEqual(r["exact_transcription_agreement_percent"], 100.0)
     def test_duplicate_source_id_fails(self):
         s,l=fixture(); l[-1]["source_id"]=l[0]["source_id"]; self.assertEqual(MOD.validate(s,l)["validation"],"FAIL")
     def test_mismatch_value_fails(self):
-        s,l=fixture(); l[0]["ai_visual_value"]="999"; self.assertEqual(MOD.validate(s,l)["validation"],"FAIL")
+        s,l=fixture(); l[0]["ai_visual_value"]="999"; r=MOD.validate(s,l)
+        self.assertEqual(r["validation"],"FAIL")
+        self.assertEqual(r["ai_review_coverage_percent"], 100.0)
+        self.assertEqual(r["exact_transcription_agreement_percent"], round(143 / 144 * 100, 2))
+        self.assertFalse(r["lab_validated"])
     def test_mismatch_label_fails(self):
         s,l=fixture(); l[0]["stain_or_control"]="wrong"; self.assertEqual(MOD.validate(s,l)["validation"],"FAIL")
     def test_wrong_status_fails(self):

@@ -1,6 +1,6 @@
 # Phase 4B AI Scientific Validation and Laboratory-Proximity Policy
 
-Status: proposed implementation policy for Phase 4B; not a claim that laboratory validation has occurred.
+Status: adopted AI-review reporting policy for Phase 4B; empirical laboratory validation remains separate and is not claimed.
 
 ## Product intent
 
@@ -33,6 +33,17 @@ For every ingredient/formula result, record separate statuses and evidence for:
 A result must distinguish input evidence, derived values, model predictions, and unavailable measurements.
 
 ## Quantitative score policy
+
+### AI review coverage metrics
+
+Report review-process metrics separately from model validation:
+
+- `AI review coverage = unique source IDs with a complete AI review record / expected source IDs × 100`.
+- `Exact transcription agreement = exact source-value matches / reviewed source IDs × 100`.
+- Always show numerator, denominator, review route, source/version identifiers, and any mismatches.
+- These percentages describe source-review coverage and transcription agreement only. They are not formula accuracy, probability of correctness, laboratory proximity, or laboratory validation.
+- For the current Pušić (2006) ledger, 144/144 source IDs have AI review records and 144/144 values match the corrected production ledger. This is 100% source-transcription review coverage/agreement for that ledger only; `lab_validation_status` remains `NOT_ESTABLISHED`.
+- Do not set or alter a percentage to reach a 90–95% target. Report the measured numerator and denominator; if evidence is missing, show the resulting coverage and keep the affected gate open.
 
 Do not assign a blanket 90% or 95% score based on expert judgement. Publish a numeric score only after a versioned rubric is implemented and tested. The score must be a weighted, traceable composite of:
 - identity/evidence completeness;

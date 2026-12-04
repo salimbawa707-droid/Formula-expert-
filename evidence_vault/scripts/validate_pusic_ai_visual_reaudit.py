@@ -46,12 +46,11 @@ def validate(production_rows, comparison_rows, audit_rows):
     for label, rows in (("production", production_rows), ("comparison", comparison_rows), ("AI re-audit", audit_rows)):
         if len(rows) != EXPECTED_ROWS:
             errors.append(f"{label}: expected {EXPECTED_ROWS} rows, found {len(rows)}")
-    if errors:
-        return report(errors, 0, 0, 0, 0)
 
     production = index_rows(production_rows, "production", errors)
     comparison = index_rows(comparison_rows, "comparison", errors)
     audit = index_rows(audit_rows, "AI re-audit", errors)
+    reviewed_rows = len(set(production).intersection(comparison, audit))
 
     for label, indexed in (("comparison", comparison), ("AI re-audit", audit)):
         missing = set(production) - set(indexed)
@@ -139,19 +138,28 @@ def validate(production_rows, comparison_rows, audit_rows):
     if corrected_rows != 1:
         errors.append(f"expected exactly one corrected row, found {corrected_rows}")
 
-    return report(errors, current_matches, prior_mismatches, corrected_rows, len(keys))
+    return report(errors, current_matches, prior_mismatches, corrected_rows, len(keys), reviewed_rows)
 
-def report(errors, matches, prior_mismatches, corrected_rows, unique_keys):
+def report(errors, matches, prior_mismatches, corrected_rows, unique_keys, reviewed_rows=0):
+    reviewed_rows = min(reviewed_rows, EXPECTED_ROWS)
+    coverage_percent = round(reviewed_rows / EXPECTED_ROWS * 100, 2)
+    agreement_percent = round(matches / reviewed_rows * 100, 2) if reviewed_rows else 0.0
     return {
         "dataset": "pusic_2006_tables_5_8_r460",
         "validation": "PASS" if not errors else "FAIL",
+        "ai_reviewed_rows": reviewed_rows,
+        "expected_ai_review_rows": EXPECTED_ROWS,
+        "ai_review_coverage_percent": coverage_percent,
         "production_comparison_reaudit_matches": matches,
+        "exact_transcription_agreement_percent": agreement_percent,
         "historical_mismatches_preserved": prior_mismatches,
         "corrected_rows": corrected_rows,
         "unique_table_condition_stain_keys": unique_keys,
         "source_pdf_sha256_pinned": SOURCE_PDF_SHA256,
         "source_image_git_blob_sha_pinned": SOURCE_IMAGE_BLOB_SHA,
         "review_route": "AI_VISUAL_REAUDIT",
+        "percentage_semantics": "AI source-review coverage and transcription agreement only; not model accuracy, probability, or laboratory validation.",
+        "lab_validation_status": "NOT_ESTABLISHED",
         "human_review": False,
         "lab_validated": False,
         "phase4b": "OPEN",

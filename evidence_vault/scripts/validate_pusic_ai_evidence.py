@@ -36,16 +36,20 @@ def finite_decimal(value: str):
 
 def validate(source_rows, ledger_rows):
     errors = []
+    invalid_schema = False
     for label, rows, required in (("production", source_rows, REQUIRED_SOURCE),
                                   ("AI ledger", ledger_rows, REQUIRED_LEDGER)):
         if len(rows) != EXPECTED:
             errors.append(f"{label}: expected {EXPECTED} rows, found {len(rows)}")
         if rows:
             missing = sorted(required - set(rows[0]))
-            if missing: errors.append(f"{label}: missing columns: {', '.join(missing)}")
+            if missing:
+                errors.append(f"{label}: missing columns: {', '.join(missing)}")
+                invalid_schema = True
         else:
             errors.append(f"{label}: no data rows")
-    if errors: return result(errors, 0, 0, 0)
+            invalid_schema = True
+    if invalid_schema: return result(errors, 0, 0, 0)
 
     def index(rows, label):
         out = {}
@@ -108,12 +112,24 @@ def validate(source_rows, ledger_rows):
     return result(errors, matches, mismatches, len(set(src) & set(led)))
 
 def result(errors, matches, mismatches, common):
+    reviewed_rows = min(common, EXPECTED)
+    coverage_percent = round(reviewed_rows / EXPECTED * 100, 2)
+    agreement_percent = round(matches / common * 100, 2) if common else 0.0
     return {"dataset":"pusic_2006_tables_5_8_r460",
             "validation":"PASS" if not errors else "FAIL",
             "scope":"AI-assisted source transcription comparison only; not lab validation",
-            "matched_rows":matches, "mismatch_count":mismatches,
+            "ai_reviewed_rows":reviewed_rows,
+            "expected_ai_review_rows":EXPECTED,
+            "ai_review_coverage_percent":coverage_percent,
+            "matched_rows":matches,
+            "exact_transcription_agreement_percent":agreement_percent,
+            "mismatch_count":mismatches,
             "common_source_ids":common, "errors":errors,
+            "percentage_semantics":"AI source-review coverage and transcription agreement only; not model accuracy, probability, or laboratory validation.",
+            "review_route":"AI_SOURCE_TRANSCRIPTION_REVIEW",
+            "human_review":False,
             "scientific_status":"AI_VERIFIED_SOURCE_BACKED" if not errors else "AI_VERIFICATION_PENDING",
+            "lab_validation_status":"NOT_ESTABLISHED",
             "lab_validated":False,
             "phase4b":"PUSIC_SOURCE_COMPARISON_SUBGATE_PASS_ONLY" if not errors else "OPEN",
             "phase5":"LOCKED"}

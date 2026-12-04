@@ -41,6 +41,10 @@ class ReauditValidatorTests(unittest.TestCase):
         result = MOD.validate(p, c, a)
         self.assertEqual(result["validation"], "PASS")
         self.assertEqual(result["production_comparison_reaudit_matches"], 144)
+        self.assertEqual(result["ai_reviewed_rows"], 144)
+        self.assertEqual(result["ai_review_coverage_percent"], 100.0)
+        self.assertEqual(result["exact_transcription_agreement_percent"], 100.0)
+        self.assertEqual(result["lab_validation_status"], "NOT_ESTABLISHED")
         self.assertEqual(result["historical_mismatches_preserved"], 1)
         self.assertEqual(result["corrected_rows"], 1)
         self.assertEqual(result["phase5"], "LOCKED")
@@ -49,7 +53,11 @@ class ReauditValidatorTests(unittest.TestCase):
         p, c, a = fixture()
         row = next(x for x in p if x["source_id"] == CORRECTED_ID)
         row["measurement_value"] = "81.35"
-        self.assertEqual(MOD.validate(p, c, a)["validation"], "FAIL")
+        result = MOD.validate(p, c, a)
+        self.assertEqual(result["validation"], "FAIL")
+        self.assertEqual(result["ai_review_coverage_percent"], 100.0)
+        self.assertEqual(result["exact_transcription_agreement_percent"], round(143 / 144 * 100, 2))
+        self.assertFalse(result["lab_validated"])
 
     def test_source_hash_change_fails(self):
         p, c, a = fixture()
@@ -63,7 +71,9 @@ class ReauditValidatorTests(unittest.TestCase):
 
     def test_missing_reaudit_row_fails(self):
         p, c, a = fixture()
-        self.assertEqual(MOD.validate(p, c, a[:-1])["validation"], "FAIL")
+        result = MOD.validate(p, c, a[:-1])
+        self.assertEqual(result["validation"], "FAIL")
+        self.assertEqual(result["ai_review_coverage_percent"], round(143 / 144 * 100, 2))
 
     def test_duplicate_key_fails(self):
         p, c, a = fixture()
