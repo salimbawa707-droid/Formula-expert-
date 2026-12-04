@@ -84,6 +84,27 @@ export const NORMAL_COMMERCIAL_INGREDIENT_REFERENCES: NormalCommercialIngredient
     applicabilityNote: 'AOS 38 grade table gives 37–39% active. Other suppliers publish neutral and alkaline grades with different pH windows; preserve the grade distinction and do not treat pH as universal.'
   },
   {
+    catalogIngredientIds: ['sci-85'],
+    displayName: 'Sodium Cocoyl Isethionate',
+    referenceGrade: 'Ecoori Supersurf SCI 85A powder',
+    evidenceClass: 'SUPPLIER_PUBLISHED_SPEC',
+    supplierGradeStatus: 'UNVERIFIED',
+    lotCoAStatus: 'UNVERIFIED',
+    profileStatus: 'NORMAL_COMMERCIAL_REFERENCE',
+    referenceValues: {
+      appearance: { value: 'White powder', unit: 'appearance', conditions: '25 C' },
+      colourMax: { value: 35, unit: 'APHA', conditions: '5% solution' },
+      activeComponentMin: { value: 84, unit: '%', conditions: 'TDS marks values as typical guides; test basis/method not stated' },
+      freeFattyAcids: { value: '3.00 to 10.00', unit: '%', conditions: 'TDS marks values as typical guides; test basis/method not stated' },
+      waterMax: { value: 1.5, unit: '%', conditions: 'TDS marks values as typical guides; test method not stated' },
+      pH: { value: '5.0 to 6.5', unit: 'pH', conditions: 'test concentration/method not stated' },
+      unopenedShelfLife: { value: 24, unit: 'months', basis: 'unopened package' }
+    },
+    sourceUrl: 'https://chem-on.co.kr/Enterprise/image/catalog/ChemOn_B2B_KR/SDS,%20TDS/TDS%20-%20Supersurf%20SCI%2085A.pdf',
+    sourceName: 'Ecoori Supersurf SCI 85A Technical Data Sheet (published via ChemOn)',
+    applicabilityNote: 'Comparator for the named Ecoori Supersurf SCI 85A powder only. The TDS labels property values as typical guides and omits methods/bases for several values. It is not evidence that the catalog ingredient or user-supplied lot is this product; do not use as a lot assay, supplier COA, or formula approval.'
+  },
+  {
     catalogIngredientIds: ['soda-ash-uni', 'soda-ash-light', 'soda-ash-uni-tech', 'soda-ash-uni-pure', 'soda-ash-uni-sol', 'soda-ash-light-tech', 'soda-ash-light-pure', 'soda-ash-light-sol'],
     displayName: 'Sodium Carbonate Anhydrous',
     referenceGrade: 'Light soda ash, published manufacturer grade',

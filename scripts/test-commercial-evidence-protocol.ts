@@ -19,7 +19,8 @@ for (const protocol of protocols) {
   assert.ok(protocol.lotCoARequiredFields.length >= 7);
   assert.ok(protocol.incomingIdentityAndQualityChecks.length >= 2);
   assert.ok(protocol.formulaApplicabilityChecks.length >= 5);
-  assert.match(protocol.releaseRule, /exact supplier-grade identity.*matching received-lot CoA.*named formula/i);
+  assert.match(protocol.releaseRule, /exact supplier-grade TDS review.*matching received-lot CoA review.*named formula/i);
+  assert.match(protocol.releaseRule, /generic specification is never a substitute for lot-specific CoA/i);
 }
 assert.equal(buildCommercialEvidenceProtocol("not-a-catalog-id"), null);
 
