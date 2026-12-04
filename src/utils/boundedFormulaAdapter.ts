@@ -1,6 +1,12 @@
-import { FormulationIngredient } from '../types';
+import { FormulationIngredient, IngredientInput } from '../types';
 import { ActiveMatterEngine } from './activeMatterEngine';
 import { BoundedInput, calculateBoundedActiveMatter, calculateBoundedFormulaCost } from './preliminaryBoundedCalculations';
+import {
+  evaluateFormulationBoundedNeutralization,
+  evaluateBoundedNeutralizationWithEquilibrium,
+  type BoundedNeutralizationAdapterOptions,
+} from '../domain/ph/neutralizationProfileIntervalAdapter';
+import type { PHCalculationOptions } from '../domain/ph/types';
 
 function finiteOptional(value: unknown): number | undefined {
   if (value === undefined || value === null || value === '') return undefined;
@@ -48,4 +54,19 @@ export function buildBoundedCostReport(ingredients: FormulationIngredient[], bat
     return { id: String(ingredient.id || ingredient.ingredientId || 'ingredient-' + (index + 1)), name: String(ingredient.name || 'Unnamed ingredient'), rawPercent: getRawPercent(ingredient), pricePerKg: priceInput };
   });
   return calculateBoundedFormulaCost(mapped, batchSizeKg);
+}
+export function buildBoundedNeutralizationReport(
+  ingredients: Array<FormulationIngredient | IngredientInput | Record<string, any>>,
+  batchSizeKg: number = 100,
+  options: BoundedNeutralizationAdapterOptions = {},
+) {
+  return evaluateFormulationBoundedNeutralization(ingredients, batchSizeKg, options);
+}
+export function buildBoundedNeutralizationWithEquilibriumReport(
+  ingredients: Array<FormulationIngredient | IngredientInput>,
+  batchSizeKg: number = 100,
+  adapterOptions: BoundedNeutralizationAdapterOptions = {},
+  phOptions: PHCalculationOptions = {},
+) {
+  return evaluateBoundedNeutralizationWithEquilibrium(ingredients, batchSizeKg, adapterOptions, phOptions);
 }

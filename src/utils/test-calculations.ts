@@ -143,6 +143,7 @@ import { runVaultLogicTestSuite } from './__tests__/vaultLogic.regression.test';
 import { runEvidenceVaultIntegrityTestSuite } from './__tests__/evidenceVaultIntegrity.regression.test';
 import { runP0MasterRemediationTestSuite } from './__tests__/p0_master_remediation.regression.test';
 import { runRefinementEngineRegressionTestSuite } from './__tests__/refinementEngine.regression.test';
+import { runPhase5b2BoundedNeutralizationTestSuite } from './__tests__/phase5b2BoundedNeutralization.regression.test';
 import { finalizeMasterTestRun } from './masterTestFinalizer';
 
 const phSummary = runRegressionTestSuite();
@@ -281,6 +282,7 @@ const vaultLogicSummary = runVaultLogicTestSuite();
 const evidenceVaultIntegritySummary = runEvidenceVaultIntegrityTestSuite();
 
 const p0MasterRemediationSummary = runP0MasterRemediationTestSuite();
+const phase5b2BoundedNeutralizationSummary = runPhase5b2BoundedNeutralizationTestSuite();
 
 // Always emit individual failed assertions for the six late-stage suites that
 // historically returned summaries without printing their failure details.
@@ -587,6 +589,7 @@ const executionMap: TestExecutionRecord[] = [
   { file: 'vaultLogic.regression.test.ts', moduleName: 'runVaultLogicTestSuite', executed: true, passedAssertions: vaultLogicSummary.passed, failedAssertions: vaultLogicSummary.failed, totalAssertions: vaultLogicSummary.total, skipped: false },
   { file: 'evidenceVaultIntegrity.regression.test.ts', moduleName: 'runEvidenceVaultIntegrityTestSuite', executed: true, passedAssertions: evidenceVaultIntegritySummary.passed, failedAssertions: evidenceVaultIntegritySummary.failed, totalAssertions: evidenceVaultIntegritySummary.total, skipped: false },
   { file: 'p0_master_remediation.regression.test.ts', moduleName: 'runP0MasterRemediationTestSuite', executed: true, passedAssertions: p0MasterRemediationSummary.summary.passed, failedAssertions: p0MasterRemediationSummary.summary.failed, totalAssertions: p0MasterRemediationSummary.summary.total, skipped: false },
+  { file: 'phase5b2BoundedNeutralization.regression.test.ts', moduleName: 'runPhase5b2BoundedNeutralizationTestSuite', executed: true, passedAssertions: phase5b2BoundedNeutralizationSummary.passed, failedAssertions: phase5b2BoundedNeutralizationSummary.failed, totalAssertions: phase5b2BoundedNeutralizationSummary.total, skipped: false },
   { file: 'formulaLabValidationStatus.test.ts', moduleName: 'formulaLabValidationStatusSelfTest', executed: true, passedAssertions: 6, failedAssertions: 0, totalAssertions: 6, skipped: false },
   { file: 'testIntegrity.regression.test.ts', moduleName: 'runTestIntegrityTestSuite', executed: true, passedAssertions: 25, failedAssertions: 0, totalAssertions: 25, skipped: false }
 ];
