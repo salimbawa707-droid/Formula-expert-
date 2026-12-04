@@ -19,7 +19,7 @@ import { ScientificBadge } from "./scientific/ScientificComponents";
 import { Chemical, Formulation, FormulationIngredient } from "../types";
 import { CHEMICALS } from "../data/chemicals";
 import { getAllUniversalIngredients } from "../data/universalIngredientLibrary";
-import { resolveFormulaIntelligenceRouting, resolveFunctionalRoutingForIngredient, isIngredientSurfactantByRouting } from "../data/ingredientFunctionalRouting";
+import { resolveFormulaIntelligenceRouting, resolveFunctionalRoutingForIngredient, isIngredientSurfactantByRouting, summarizeRoutedSurfactantSystem } from "../data/ingredientFunctionalRouting";
 import { normalizeProductCategory, ProductCategoryId } from "../domain/productTaxonomy";
 import { apiFetch } from "../services/apiBase";
 import {
@@ -243,7 +243,7 @@ export const calculateFormulaHealthScore = (ph: number, analyzedIngs: any[], raw
 
 export const runRiskAnalysis = (ph: number, surfactantPct: number, analyzedIngs: any[], rawCost: number, target: number, preservativePct: number, productType?: string, formulaName?: string) => {
   const warnings: string[] = [];
-  
+
   const targetRange = productType ? getTargetPHRange(productType, formulaName) : null;
   if (!targetRange) {
     warnings.push('pH target comparison unavailable: select a recognized product category. No generic category range was substituted.');
@@ -295,7 +295,7 @@ export const runRiskAnalysis = (ph: number, surfactantPct: number, analyzedIngs:
 
 export const calculateCosineSimilarity = (ingredients: FormulationIngredient[], otherFormula: Formulation, analysisResult: any, productType?: string) => {
   if (!analysisResult) return 0;
-  
+
   const currentList = Array.isArray(ingredients) ? ingredients : [];
   const otherList = Array.isArray(otherFormula?.ingredients) ? otherFormula.ingredients : [];
 
@@ -344,7 +344,7 @@ function SmartFormulaAnalyzerProInner({
   const formulationResult = formulationResultProp || { grade };
   const { profile } = useSettingsStore();
   const [showPaywall, setShowPaywall] = useState(false);
-  
+
   const safeNum = (val: any, digits: number = 1): string => {
     const num = Number(val);
     return isNaN(num) ? (0).toFixed(digits) : num.toFixed(digits);
@@ -354,7 +354,7 @@ function SmartFormulaAnalyzerProInner({
   const [overheadPct, setOverheadPct] = useState<number>(15);
   const [packagingCost, setPackagingCost] = useState<number>(5);
   const [explainModal, setExplainModal] = useState<{ isOpen: boolean; title: string; content: string; formulaUsed?: string; parameters?: string } | null>(null);
-  
+
   // Phase 1J: AI Recommendation states
   const [aiRecommendations, setAiRecommendations] = useState<any[]>([]);
   const [isLoadingAi, setIsLoadingAi] = useState<boolean>(false);
@@ -394,7 +394,7 @@ function SmartFormulaAnalyzerProInner({
     if (!ingName) return undefined;
     const cleanName = (ingName || "").toLowerCase();
     const universal = getAllUniversalIngredients() as unknown as Chemical[];
-    const univMatch = universal.find(c => 
+    const univMatch = universal.find(c =>
       (c.commonName && (c.commonName || "").toLowerCase() === cleanName) ||
       (c.chemicalName && (c.chemicalName || "").toLowerCase() === cleanName) ||
       (c.inciName && (c.inciName || "").toLowerCase() === cleanName) ||
@@ -404,7 +404,7 @@ function SmartFormulaAnalyzerProInner({
     );
     if (univMatch) return univMatch;
 
-    return CHEMICALS.find(c => 
+    return CHEMICALS.find(c =>
       (c.commonName && (c.commonName || "").toLowerCase() === cleanName) ||
       (c.chemicalName && (c.chemicalName || "").toLowerCase() === cleanName) ||
       (c.inciName && (c.inciName || "").toLowerCase() === cleanName) ||
@@ -438,7 +438,7 @@ function SmartFormulaAnalyzerProInner({
           };
         }
         const dbChem = findChemicalInDb(ing.name);
-      
+
         const activeRes = ActiveMatterEngine.resolveIngredientActive(ing);
         const finalActiveMatterPct = activeRes.activeMatterPct;
 
@@ -461,9 +461,9 @@ function SmartFormulaAnalyzerProInner({
         const chargeType = functionalRoute?.chargeLabel || (dbChem
           ? dbChem.category.toLowerCase().includes("anionic") ? "Anionic"
             : dbChem.category.toLowerCase().includes("cationic") ? "Cationic"
-            : dbChem.category.toLowerCase().includes("amphoteric") || dbChem.category.toLowerCase().includes("betaine") ? "Amphoteric"
-            : dbChem.category.toLowerCase().includes("non-ionic") || dbChem.category.toLowerCase().includes("nonionic") ? "Nonionic"
-            : "Neutral / Auxiliary"
+              : dbChem.category.toLowerCase().includes("amphoteric") || dbChem.category.toLowerCase().includes("betaine") ? "Amphoteric"
+                : dbChem.category.toLowerCase().includes("non-ionic") || dbChem.category.toLowerCase().includes("nonionic") ? "Nonionic"
+                  : "Neutral / Auxiliary"
           : "Neutral / Auxiliary");
 
         const chemicalFamily = functionalRoute?.familyLabel || (dbChem ? dbChem.category : ing.role || "Auxiliary Component");
@@ -528,7 +528,7 @@ function SmartFormulaAnalyzerProInner({
       let enzymePct = 0;
       let waterPct = 0;
       let additivePct = 0;
-      
+
       let solventPct = 0;
       let preservativePct = 0;
       let fragrancePct = 0;
@@ -540,7 +540,7 @@ function SmartFormulaAnalyzerProInner({
         const name = (ing?.name || "").toLowerCase();
         const cleanName = name.replace(/[^a-z0-9]/g, '');
         const role = (ing.role || "").toLowerCase();
-        
+
         if (name.includes("water") || name.includes("aqua") || name === "dm water" || role.includes("solvent carrier")) {
           // water
         } else if (role.includes("solvent") || name.includes("glycol") || name.includes("alcohol")) {
@@ -743,14 +743,14 @@ function SmartFormulaAnalyzerProInner({
         cpiScore,
         greenChelatorAnalysis,
         aiGradeResult,
-        performance: { 
-          foamHeight, 
-          viscosity, 
-          cleaningPower, 
-          oilRemoval, 
-          hardWater, 
-          rinseability, 
-          safetyRating, 
+        performance: {
+          foamHeight,
+          viscosity,
+          cleaningPower,
+          oilRemoval,
+          hardWater,
+          rinseability,
+          safetyRating,
           shelfLife,
           viscosityResult,
           shelfLifeResult,
@@ -867,16 +867,7 @@ function SmartFormulaAnalyzerProInner({
 
     const safeIngs = Array.isArray(ingredients) ? ingredients : [];
 
-    let surfactantSystem = "Anionic Base";
-    const hasAmphoteric = surfPct > 0 && safeIngs.some(i => getFunctionalRouteForFormulaIngredient(i)?.chargeBehavior === "ZWITTERIONIC");
-    const hasConditionalAmineOxide = surfPct > 0 && safeIngs.some(i => getFunctionalRouteForFormulaIngredient(i)?.chargeBehavior === "PH_DEPENDENT_AMINE_OXIDE");
-    const hasNonionic = surfPct > 0 && safeIngs.some(i => {
-      const route = getFunctionalRouteForFormulaIngredient(i);
-      return route ? route.routingClass === "NONIONIC" : ((i?.name || "").toLowerCase().includes("glucoside") || (i?.name || "").toLowerCase().includes("ethoxylate"));
-    });
-    if (hasAmphoteric && hasNonionic) surfactantSystem = "Triple Synergy (Anionic + Amphoteric + Nonionic)";
-    else if (hasAmphoteric) surfactantSystem = "Mild Blend (Anionic + Amphoteric)";
-    if (hasConditionalAmineOxide) surfactantSystem += " + pH-dependent amine oxide";
+    const surfactantSystem = summarizeRoutedSurfactantSystem(safeIngs).label;
 
     let builderSystem = "Mineral Builders";
     const hasOrganicChelator = safeIngs.some(i => (i?.name || "").toLowerCase().includes("gluconate") || (i?.name || "").toLowerCase().includes("citrate") || (i?.name || "").toLowerCase().includes("glda"));
@@ -975,31 +966,26 @@ function SmartFormulaAnalyzerProInner({
           parameters = "Please add ingredients to view active diagnostics.";
         }
       } else if (field === "fingerprintSurfactant") {
-        title = "Surfactant Base & Synergy Diagnostics";
-        content = "Analyzes the combined classes of surfactants used in the formulation. Synergistic blending of different charge groups reduces skin irritation, improves cleansing capability, and stabilizes micro-emulsions.";
-        formulaUsed = "Classification Logic:\n• Triple Synergy: Contains Anionic + Amphoteric + Nonionic surfactants.\n• Mild Blend: Contains Anionic + Amphoteric surfactants.\n• Anionic Base: Only Anionic surfactants detected.";
+        title = "Surfactant Composition Diagnostics";
+        content = "Summarizes routed surfactant classes. Class composition alone does not establish improved cleansing, foam, mildness, or micro-emulsion stability.";
+        formulaUsed = "Classification Logic:\n• Routed charge/family classes are shown as composition screening only.\n• Unmapped or blocked surfactant identity produces an incomplete classification.";
         if (analysisResult) {
-          const hasAmphoteric = analysisResult.surfactantPct > 0 && analysisResult.ingredients.some((i: any) => getFunctionalRouteForFormulaIngredient(i)?.chargeBehavior === "ZWITTERIONIC");
-          const hasNonionic = analysisResult.surfactantPct > 0 && analysisResult.ingredients.some((i: any) => {
-            const route = getFunctionalRouteForFormulaIngredient(i);
-            return route ? route.routingClass === "NONIONIC" : ((i?.name || "").toLowerCase().includes("glucoside") || (i?.name || "").toLowerCase().includes("ethoxylate"));
-          });
-          
+          const systemSummary = summarizeRoutedSurfactantSystem(analysisResult.ingredients);
+          const hasAmphoteric = systemSummary.classes.includes("AMPHOTERIC");
+          const hasNonionic = systemSummary.classes.includes("NONIONIC");
+
           const list: string[] = [];
           analysisResult.ingredients.forEach((i: any) => {
-            const role = i.role || "";
             const route = getFunctionalRouteForFormulaIngredient(i);
-            const isSurfactant = route
-              ? route.role !== "IDENTITY_UNRESOLVED" && route.role !== "POLYMERIC_DISPERSANT"
-              : role.toLowerCase().includes("surfactant") || role.toLowerCase().includes("detergent") || (i.hlbValue !== undefined && i.hlbValue !== null);
+            const isSurfactant = isFormulaIngredientSurfactant(i);
             if (isSurfactant && (i.percentage || 0) > 0) {
               const routeLabel = route ? resolveFormulaIntelligenceRouting(route.ingredientIds[0])?.chargeLabel : undefined;
-              const charge = routeLabel || (i as any).chargeType || "Non-ionic/Unknown";
+              const charge = routeLabel || "Unresolved — routing required";
               list.push(`• ${i.name || "Unknown Component"} (${i.percentage}%): ${charge}`);
             }
           });
 
-          parameters = `Detected Surfactants:\n${list.length > 0 ? list.join("\n") : "None detected"}\n\nAmphoteric presence: ${hasAmphoteric ? "Yes" : "No"}\nNonionic presence: ${hasNonionic ? "Yes" : "No"}\n\nAssigned Fingerprint: ${analysisResult.fingerprint?.surfactantSystem || "Unknown"}`;
+          parameters = `Detected Surfactants:\n${list.length > 0 ? list.join("\n") : "None detected"}\n\nAmphoteric presence: ${hasAmphoteric ? "Yes" : "No"}\nNonionic presence: ${hasNonionic ? "Yes" : "No"}\n\nAssigned Fingerprint: ${systemSummary.label}`;
         } else {
           parameters = "No analysis result available.";
         }
@@ -1014,7 +1000,7 @@ function SmartFormulaAnalyzerProInner({
             if ((i.percentage || 0) <= 0) return;
             const isOrganic = name.includes("gluconate") || name.includes("citrate") || name.includes("citric") || name.includes("glda") || name.includes("mgda") || name.includes("edta") || name.includes("nta");
             const isMineral = name.includes("soda ash") || name.includes("carbonate") || name.includes("silicate") || name.includes("stpp") || name.includes("zeolite");
-            
+
             if (isOrganic) {
               const safetyType = (name.includes("edta") || name.includes("nta")) ? "Synthetic (Non-biodegradable / Persistent Pollutant)" : "Eco-friendly (Highly Biodegradable Organic)";
               buildersList.push(`• ${i.name || "Unknown component"} (${i.percentage}%): Organic — ${safetyType}`);
@@ -1022,7 +1008,7 @@ function SmartFormulaAnalyzerProInner({
               buildersList.push(`• ${i.name || "Unknown component"} (${i.percentage}%): Inorganic / Mineral Builder`);
             }
           });
-          
+
           parameters = `Builders & Chelators Detected:\n${buildersList.length > 0 ? buildersList.join("\n") : "None detected"}\n\nAssigned Fingerprint: ${analysisResult.fingerprint?.builderSystem || "Unknown"}`;
         } else {
           parameters = "No analysis result available.";
@@ -1033,7 +1019,7 @@ function SmartFormulaAnalyzerProInner({
         formulaUsed = "Classification Hierarchy:\n1. Restricted / High Concern: Triggered by any persistent pollutant (e.g. EDTA) or non-biodegradable surfactant (OECD 301 < 60%).\n2. Eco-Premium / Safe: All surfactants are plant-based (>= 80%) & readily biodegradable (>= 90%).\n3. Eco-Premium / Bio-Based: Overall biodegradability > 90% & plant-based carbon > 60%.\n4. Readily Biodegradable: Overall biodegradability > 80%.\n5. Standard Chemical: Fallback.";
         if (analysisResult) {
           const details: string[] = [];
-          
+
           analysisResult.ingredients.forEach((ing: any) => {
             if ((ing.percentage || 0) <= 0) return;
             const metrics = getIngredientEcoMetrics(ing.name || "");
@@ -1041,9 +1027,9 @@ function SmartFormulaAnalyzerProInner({
             const isSurfactant = route
               ? route.role !== "IDENTITY_UNRESOLVED" && route.role !== "POLYMERIC_DISPERSANT"
               : ing.role?.toLowerCase().includes("surfactant") ||
-                ing.role?.toLowerCase().includes("detergent") ||
-                (ing.hlbValue !== undefined && ing.hlbValue !== null);
-            
+              ing.role?.toLowerCase().includes("detergent") ||
+              (ing.hlbValue !== undefined && ing.hlbValue !== null);
+
             if (metrics.biodegradabilityPct < 60 && !metrics.isMineralOrWater) {
               if (isSurfactant) {
                 details.push(`• [RESTRICTION TRIGGER] ${ing.name || "Unknown component"} (${ing.percentage}%): Non-biodegradable surfactant (${metrics.biodegradabilityPct}% OECD 301 status).`);
@@ -1160,20 +1146,20 @@ function SmartFormulaAnalyzerProInner({
 
     try {
       const doc = new jsPDF();
-      
+
       doc.setFillColor(15, 118, 110);
       doc.rect(0, 0, 220, 45, "F");
-      
+
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(22);
       doc.text("SMART FORMULA ANALYZER PRO", 14, 20);
-      
+
       doc.setFont("helvetica", "normal");
       doc.setFontSize(11);
       doc.text(`AI Scientific Screening & R&D Report`, 14, 28);
       doc.text(`Formula Name: ${formulaName || "Custom Sandbox"} | Product: ${productType} | Grade: ${grade}`, 14, 35);
-      
+
       doc.setFontSize(8);
       const operatorLabel = profile?.email || profile?.name || 'Guest Chemist';
       doc.text(`Generated: ${new Date().toLocaleString()} | Lab Operator: ${operatorLabel}`, 14, 41);
@@ -1265,7 +1251,7 @@ function SmartFormulaAnalyzerProInner({
     csvContent += `Est. pH,${analysisResult.estpH}\n`;
     csvContent += `Eco Score,${analysisResult.ecoMetrics.biodegradabilityPct}%\n`;
     csvContent += `Raw Material Cost,₹${safeNum(analysisResult?.costing?.rawMaterialCost, 2)}/kg\n`;
-    
+
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);

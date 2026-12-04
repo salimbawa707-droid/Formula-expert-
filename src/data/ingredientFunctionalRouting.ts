@@ -32,23 +32,30 @@ export interface FunctionalRoutingDecision {
   caveats: string[];
 }
 
+export interface SurfactantSystemSummary {
+  label: string;
+  hasUnresolvedIdentity: boolean;
+  hasConditionalAmineOxide: boolean;
+  classes: Array<'ANIONIC' | 'AMPHOTERIC' | 'NONIONIC'>;
+}
+
 const DECISIONS: FunctionalRoutingDecision[] = [
   {
-    ingredientIds: ['sls-needles','sls-30','sls-needles-tech','sls-needles-pure','sls-needles-sol','sls-30-tech','sls-30-pure','sls-30-sol'],
+    ingredientIds: ['sls-needles', 'sls-30', 'sls-needles-tech', 'sls-needles-pure', 'sls-needles-sol', 'sls-30-tech', 'sls-30-pure', 'sls-30-sol'],
     expectedCategory: 'Anionic Surfactant', expectedInci: 'Sodium Lauryl Sulfate',
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
     activeMatterEligible: true, hlbEligible: true, pureComponentCmcEligible: true,
     identityScope: 'CAS 151-21-3 supports sodium dodecyl sulfate chemical identity, not needle/paste/solution grade, assay or lot.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/3423265','https://echa.europa.eu/substance-information/-/substanceinfo/100.005.263'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/3423265', 'https://echa.europa.eu/substance-information/-/substanceinfo/100.005.263'],
     caveats: ['Davies-scale catalog HLB is a screening reference, not a supplier-grade measured property.', 'Supplier TDS and matching lot CoA are still required for grade assay.', 'Pure-component CMC is not transferable to unidentified blends or UVCBs.']
   },
   {
-    ingredientIds: ['sles-70','sles-28'],
+    ingredientIds: ['sles-70', 'sles-28'],
     expectedCategory: 'Anionic Surfactant', expectedInci: 'Sodium Laureth Sulfate',
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
     activeMatterEligible: true, hlbEligible: true, pureComponentCmcEligible: false,
     identityScope: 'INCI and CAS 68585-34-2 identify the sodium laureth sulfate commercial surfactant family; the 70% paste and 28% liquid are distinct supplied grades, not one assay.',
-    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=448&lang=eng&wbdisable=true','https://pubchem.ncbi.nlm.nih.gov/compound/23665884'],
+    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=448&lang=eng&wbdisable=true', 'https://pubchem.ncbi.nlm.nih.gov/compound/23665884'],
     caveats: ['Davies HLB 40 is a screening-model value only, not a supplier-grade measured property.', 'Public chemical identity does not verify either catalog grade concentration, EO distribution, residual 1,4-dioxane or lot assay.', 'Do not assign pure-molecule CMC to commercial ethoxylate distributions.']
   },
   {
@@ -57,7 +64,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'PH_DEPENDENT_ANIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 137-16-6 and PubChem identity support sodium N-lauroylsarcosinate. The catalog 30% liquid remains a commercial solution, not pure sodium lauroylsarcosinate.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/23668817','https://pubchem.ncbi.nlm.nih.gov/substance/134973572','https://academic.oup.com/chromsci/article/63/7/bmaf044/8219104'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/23668817', 'https://pubchem.ncbi.nlm.nih.gov/substance/134973572', 'https://academic.oup.com/chromsci/article/63/7/bmaf044/8219104'],
     caveats: ['The N-lauroylsarcosinate carboxylate has a reported pKa of about 3.6; literature describes it as negatively charged above about pH 5.5. The current pH >= 6.0 routing threshold is a conservative screening boundary, not a continuous speciation calculation.', 'Catalog 30% activeDefault is not supplier assay or lot CoA.', 'Do not transfer pure-component CMC or catalog HLB without validated method and exact grade evidence.', 'CIR cautions against nitrosating systems for cosmetic-use contexts; review applicable home-care regulatory requirements separately.']
   },
   {
@@ -66,7 +73,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 68037-49-0 and INCI support a secondary C14-17 alkyl sulfonate family within the broader C10-18 alkane sodium sulfonate UVCB family.',
-    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.061.994','https://kcia.or.kr/cid/search/ingd_view.php?no=18412','https://www.industrialchemicals.gov.au/sites/default/files/Secondary%20alkane%20sulfonates%20%28SAS%29_Human%20health%20tier%20II%20assessment.pdf'],
+    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.061.994', 'https://kcia.or.kr/cid/search/ingd_view.php?no=18412', 'https://www.industrialchemicals.gov.au/sites/default/files/Secondary%20alkane%20sulfonates%20%28SAS%29_Human%20health%20tier%20II%20assessment.pdf'],
     caveats: ['The catalog 60% grade is not verified by supplier TDS or lot CoA.', 'CAS 68037-49-0 has broad C10-18 registry scope; do not infer exact C14-17 chain distribution from CAS alone.', 'Catalog HLB 13.0 and pure-component CMC are not supported for this UVCB mixture.']
   },
   {
@@ -75,7 +82,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'NONIONIC', role: 'NONIONIC_ALKANOLAMIDE', chargeBehavior: 'NEUTRAL_NONIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 68603-42-9 and INCI support the coconut fatty-acid diethanolamide family; this is a fatty-chain mixture, not a single pure molecular species.',
-    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=3341&wbdisable=true','https://www.industrialchemicals.gov.au/sites/default/files/Common%20skin%20sensitisers.pdf'],
+    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=3341&wbdisable=true', 'https://www.industrialchemicals.gov.au/sites/default/files/Common%20skin%20sensitisers.pdf'],
     caveats: ['85% is a catalog grade claim, not a supplier assay or matching lot CoA.', 'Supplier evidence should specify free DEA/secondary amine, nitrosamine and residual specifications.', 'Avoid N-nitrosating systems; public topical-use restrictions are not a substitute for jurisdiction-specific home-care regulatory review.', 'Catalog HLB and pure-component CMC are not grade-verified.']
   },
   {
@@ -84,34 +91,34 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'NONIONIC', role: 'NONIONIC_ALKANOLAMIDE', chargeBehavior: 'NEUTRAL_NONIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 68140-00-1 and INCI support coconut fatty-acid monoethanolamide; authoritative assessment describes it as a C8-18 UVCB mixture.',
-    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=3342','https://www.canada.ca/en/environment-climate-change/services/evaluating-existing-substances/assessment-alkanolamines-fatty-alkanolamides-group.html','https://journals.sagepub.com/doi/abs/10.1177/1091581815586599'],
+    sourceUrls: ['https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=3342', 'https://www.canada.ca/en/environment-climate-change/services/evaluating-existing-substances/assessment-alkanolamines-fatty-alkanolamides-group.html', 'https://journals.sagepub.com/doi/abs/10.1177/1091581815586599'],
     caveats: ['90% is a catalog grade claim, not a supplier assay or matching lot CoA.', 'Supplier evidence should define free MEA/secondary amine and nitrosamine-related impurities.', 'Avoid N-nitrosating systems and aerosolization as applicable to the source restrictions and local product category.', 'Catalog HLB and pure-component CMC are not grade-verified.']
   },
   {
-    ingredientIds: ['aos-38','aos-92'],
+    ingredientIds: ['aos-38', 'aos-92'],
     expectedCategory: 'Anionic Surfactant', expectedInci: 'Sodium C14-16 Olefin Sulfonate',
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 68439-57-6 and INCI identify the sodium C14-16 olefin sulfonate UVCB family: a mixture of alkene sulfonates and hydroxyalkane sulfonates, not one discrete pure molecule.',
-    sourceUrls: ['https://www.canada.ca/en/environment-climate-change/services/evaluating-existing-substances/screening-assessment-alkyl-sulfatesa-olefin-sulfonate-group-chemical-abstracts-service-registry-numbers-139.html','https://precision.fda.gov/uniisearch/srs/unii/O9W3D3YF5U','https://echa.europa.eu/es/substance-information/-/substanceinfo/100.158.197'],
+    sourceUrls: ['https://www.canada.ca/en/environment-climate-change/services/evaluating-existing-substances/screening-assessment-alkyl-sulfatesa-olefin-sulfonate-group-chemical-abstracts-service-registry-numbers-139.html', 'https://precision.fda.gov/uniisearch/srs/unii/O9W3D3YF5U', 'https://echa.europa.eu/es/substance-information/-/substanceinfo/100.158.197'],
     caveats: ['38% liquid and 92% powder are separate catalog commercial grade claims; supplier TDS and matching lot CoA are not provided.', 'Do not transfer pure-molecule CMC to the UVCB distribution.', 'Catalog HLB 12.0 is not a supported Davies-scale value for this UVCB and is blocked.', 'AOS composition includes sulfonate/hydroxyalkane distribution and possible sulfate/salt/water fractions; actual assay and impurities require supplier evidence.']
   },
   {
-    ingredientIds: ['capb-30-uni','capb-45'],
+    ingredientIds: ['capb-30-uni', 'capb-45'],
     expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Cocamidopropyl Betaine',
     routingClass: 'AMPHOTERIC', role: 'ZWITTERIONIC_BETAINE', chargeBehavior: 'ZWITTERIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 61789-40-0 and INCI support the cocamidopropyl betaine family; coconut fatty-acyl distribution makes the commercial ingredient a mixture, not a single pure chain species.',
-    sourceUrls: ['https://journals.sagepub.com/doi/full/10.1177/1091581812447202','https://pubchem.ncbi.nlm.nih.gov/substance/135610782'],
+    sourceUrls: ['https://journals.sagepub.com/doi/full/10.1177/1091581812447202', 'https://pubchem.ncbi.nlm.nih.gov/substance/135610782'],
     caveats: ['30% and 45% are catalog grade labels only until supplier TDS and lot CoA are verified.', 'Do not transfer pure-component CMC or unverified HLB to commercial CAPB blends.', 'Free amidoamine, DMAPA and residuals require grade-specific documentation.']
   },
   {
-    ingredientIds: ['lauryl-amine-oxide','lauryl-amine-oxide-tech','lauryl-amine-oxide-pure','lauryl-amine-oxide-sol'],
+    ingredientIds: ['lauryl-amine-oxide', 'lauryl-amine-oxide-tech', 'lauryl-amine-oxide-pure', 'lauryl-amine-oxide-sol'],
     expectedCategory: 'Nonionic Surfactant', expectedInci: 'Lauramine Oxide',
     routingClass: 'AMPHOTERIC', role: 'AMINE_OXIDE_SURFACTANT', chargeBehavior: 'PH_DEPENDENT_AMINE_OXIDE',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 1643-20-5 supports Lauramine Oxide family identity. Manufacturer TDS describes the material as nonionic/cationic depending on pH; this is not a conventional zwitterionic betaine.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/15433','https://www.kaochemicals-eu.com/uploads/docs/6/y/k/mja-tds-eng-v2-oxidet-dm-20.pdf?download=1'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/15433', 'https://www.kaochemicals-eu.com/uploads/docs/6/y/k/mja-tds-eng-v2-oxidet-dm-20.pdf?download=1'],
     caveats: ['Do not describe amine oxide as a fixed amphoteric/zwitterionic charge across pH.', 'Kao OXIDET DM-20 TDS is a different named commercial grade and is reference evidence only, not evidence for the user supplier grade.', 'Do not use pure C12 DDAO CMC for unspecified C12-14 commercial blend.']
   },
   {
@@ -120,7 +127,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'NONIONIC', role: 'NONIONIC_APG', chargeBehavior: 'NEUTRAL_NONIONIC',
     activeMatterEligible: true, hlbEligible: true, pureComponentCmcEligible: false,
     identityScope: 'CAS 68515-73-1 and INCI identify caprylyl/capryl oligoglucoside family; FDA GSRS/PubChem substance record explicitly describes it as a mixture.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/substance/472402409','https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=13217&wbdisable=true'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/substance/472402409', 'https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=13217&wbdisable=true'],
     caveats: ['Catalog HLB is a screening estimate only; it is not grade-verified or a supplier measured value.', 'Catalog 50% activeDefault is not supplier assay or lot CoA.', 'Mixture/oligomer distribution is not a pure single-molecule CMC reference.']
   },
   {
@@ -129,7 +136,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'NONIONIC', role: 'NONIONIC_APG', chargeBehavior: 'NEUTRAL_NONIONIC',
     activeMatterEligible: true, hlbEligible: true, pureComponentCmcEligible: false,
     identityScope: 'INCI supports the alkyl glucoside nonionic family, but PubChem aggregates multiple CAS identifiers for Lauryl Glucoside; exact catalog CAS 110615-47-9 and commercial C12-C14 APG composition are not uniquely reconciled.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/10893439','https://pubchem.ncbi.nlm.nih.gov/compound/Lauryl-Glucoside'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/10893439', 'https://pubchem.ncbi.nlm.nih.gov/compound/Lauryl-Glucoside'],
     caveats: ['Nonionic family routing is supported by INCI; exact CAS-to-commercial-grade crosswalk remains unresolved.', 'Catalog HLB 12.5 is a screening estimate only; catalog 50% activeDefault and HLB are not supplier-verified.', 'Do not use pure dodecyl glucoside constants for a C12-C14 oligoglucoside commercial blend.']
   },
   {
@@ -147,7 +154,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
     activeMatterEligible: true, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'Exact catalog CAS 27176-87-0 and INCI Dodecylbenzene Sulfonic Acid crosswalk to the SSOT LABSA identity. The sulfonic-acid group is a strong acid (read-across pKa about -1.34); in aqueous formulation conditions the LAS species is effectively ionized. Acid-form LABSA still contributes acid load and requires neutralization stoichiometry/pH control, but its surfactant charge must not be gated by an arbitrary pH >= 6 threshold.',
-    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.043.885','https://pubchem.ncbi.nlm.nih.gov/compound/27176-87-0','https://www.industrialchemicals.gov.au/sites/default/files/2022-01/EVA00065%20-%20Evaluation%20statement%20-%2014%20January%202022%20%5B1803%20KB%5D.pdf','https://downloads.regulations.gov/EPA-HQ-OPP-2013-0097-0005/content.pdf'],
+    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.043.885', 'https://pubchem.ncbi.nlm.nih.gov/compound/27176-87-0', 'https://www.industrialchemicals.gov.au/sites/default/files/2022-01/EVA00065%20-%20Evaluation%20statement%20-%2014%20January%202022%20%5B1803%20KB%5D.pdf', 'https://downloads.regulations.gov/EPA-HQ-OPP-2013-0097-0005/content.pdf'],
     caveats: ['LABSA 90% and 96% are separate commercial grade labels; neither is supplier/lot verified by this identity route.', 'Active-matter input must come from the actual grade assay; this route does not certify the catalog default.', 'Do not assign pure-component CMC or supplier-grade HLB from this identity mapping.', 'The acid precursor still requires neutralization-equivalent and finished-formula pH control; strong-acid dissociation does not certify final-product compatibility or performance.']
   },
   {
@@ -161,21 +168,21 @@ const DECISIONS: FunctionalRoutingDecision[] = [
   },
 
   {
-    ingredientIds: ['sodium-amphoacetate-40','sodium-amphoacetate-40-tech','sodium-amphoacetate-40-pure','sodium-amphoacetate-40-sol'],
+    ingredientIds: ['sodium-amphoacetate-40', 'sodium-amphoacetate-40-tech', 'sodium-amphoacetate-40-pure', 'sodium-amphoacetate-40-sol'],
     expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Sodium Cocoamphoacetate',
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'Catalog CAS 68604-71-7 conflicts with the catalog INCI Sodium Cocoamphoacetate: the EU Cosmetics ingredient inventory identifies CAS 68604-71-7 as Disodium Cocoamphodipropionate, while authoritative ingredient references list Sodium Cocoamphoacetate under other CAS identifiers. Exact supplier identity must be resolved before routing.',
-    sourceUrls: ['https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng','https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=12454','https://www.cir-safety.org/sites/default/files/SLR_amphoacetates_032023.pdf','https://precision.fda.gov/uniisearch/srs/unii/W7Q5E87674'],
+    sourceUrls: ['https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng', 'https://webprod.hc-sc.gc.ca/nhpid-bdipsn/ingredReq?id=12454', 'https://www.cir-safety.org/sites/default/files/SLR_amphoacetates_032023.pdf', 'https://precision.fda.gov/uniisearch/srs/unii/W7Q5E87674'],
     caveats: ['Do not silently replace CAS 68604-71-7 with one of the alternative Sodium Cocoamphoacetate CAS numbers; obtain exact manufacturer/product-code evidence first.', 'Block active-matter, HLB, CMC, compatibility and formula recommendation consumers for all four catalog variants.', 'Catalog 40% activeDefault and HLB 13.0 are not supplier or lot assay evidence.']
   },
   {
-    ingredientIds: ['disodium-amphodiacetate','disodium-amphodiacetate-tech','disodium-amphodiacetate-pure','disodium-amphodiacetate-sol'],
+    ingredientIds: ['disodium-amphodiacetate', 'disodium-amphodiacetate-tech', 'disodium-amphodiacetate-pure', 'disodium-amphodiacetate-sol'],
     expectedCategory: 'Amphoteric Surfactant', expectedInci: 'Disodium Cocoamphodiacetate',
     routingClass: 'AMPHOTERIC', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 68650-39-5 and INCI Disodium Cocoamphodiacetate are supported at substance/family level by ECHA, FDA GSRS and the EU Cosmetics ingredient inventory. The catalog commercial 38% grade and lot identity remain unverified.',
-    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.065.474','https://precision.fda.gov/uniisearch/srs/unii/18L9G3U51M','https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng'],
+    sourceUrls: ['https://echa.europa.eu/substance-information/-/substanceinfo/100.065.474', 'https://precision.fda.gov/uniisearch/srs/unii/18L9G3U51M', 'https://eur-lex.europa.eu/eli/dec/2006/257/oj/eng'],
     caveats: ['Family identity support does not verify any catalog supplier, product code, 38% active matter, carrier or lot assay.', 'Keep active-matter, HLB and pure-component CMC model use blocked until grade evidence is attached.', 'Amphoteric family routing does not establish finished-formula compatibility or performance.']
   },
 
@@ -185,7 +192,7 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 71750-79-3 is associated with an amino-functional siloxane substance within the Amodimethicone family; commercial amino-silicone emulsions may contain multiple silicone constituents, water and other formulation components. Catalog 35% activeDefault is not verified.',
-    sourceUrls: ['https://echa.europa.eu/fr/substance-information/-/substanceinfo/100.118.095','https://www.siltech.com/wp-content/uploads/2024/05/TD-6061-Siltech-E-2145-35.pdf'],
+    sourceUrls: ['https://echa.europa.eu/fr/substance-information/-/substanceinfo/100.118.095', 'https://www.siltech.com/wp-content/uploads/2024/05/TD-6061-Siltech-E-2145-35.pdf'],
     caveats: ['Do not count this fabric-care conditioning emulsion as an anionic, amphoteric or nonionic detergent surfactant.', 'Block active-matter, HLB and pure-component CMC calculations; obtain exact supplier INCI/composition, TDS, SDS and lot CoA before any concentration-based model use.', 'Applicability is limited to validated fabric-care/conditioning formulations; no automatic laundry detergent or dishwash applicability.']
   },
   {
@@ -194,16 +201,16 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 7647-01-0 supports hydrogen chloride/hydrochloric acid chemical identity only. It does not establish that the catalog material is a 33% aqueous solution, nor its assay, density, inhibitor package or lot composition.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/7647-01-0','https://cdxapps.epa.gov/oms-substance-registry-services/substance-details/152231'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/7647-01-0', 'https://cdxapps.epa.gov/oms-substance-registry-services/substance-details/152231'],
     caveats: ['Catalog activeDefault 33 is not supplier assay evidence and must not be used as a verified concentration.', 'Block quantitative acid-equivalent, density-based dosing and pH/neutralization predictions until matching supplier TDS/SDS and lot CoA establish assay and density.', 'Not a surfactant: never include in detergent active surfactant totals, HLB or CMC models; restrict to acid/descaler product pathways with compatibility and corrosion safeguards.']
   },
   {
-    ingredientIds: ['sodium-chloride-uni','sodium-chloride-uni-tech','sodium-chloride-uni-pure','sodium-chloride-uni-sol'],
+    ingredientIds: ['sodium-chloride-uni', 'sodium-chloride-uni-tech', 'sodium-chloride-uni-pure', 'sodium-chloride-uni-sol'],
     expectedCategory: 'Additive & Performance', expectedInci: 'Sodium Chloride',
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
     identityScope: 'CAS 7647-14-5 and INCI Sodium Chloride support sodium chloride chemical identity. They do not establish vacuum-salt status, technical/high-purity grade, moisture/impurity limits, or the composition and concentration of the catalog custom solution variant.',
-    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/sea-salt','https://echa.europa.eu/substance-information/-/substanceinfo/100.028.726'],
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/sea-salt', 'https://echa.europa.eu/substance-information/-/substanceinfo/100.028.726'],
     caveats: ['All four variants remain blocked for grade-specific dosing until supplier specification and lot CoA are available; the solution variant additionally requires verified concentration and density.', 'Sodium chloride is an electrolyte/viscosity modifier, not a surfactant: exclude it from active surfactant %, HLB and pure-component CMC calculations.', 'Do not assume universal applicability or monotonic thickening; validate salt-curve response, phase stability and compatibility for each surfactant system and finished formula.']
   },
 ];
@@ -247,6 +254,82 @@ export function isIngredientSurfactantByRouting(
   return role.includes('surfactant') || role.includes('detergent') || (fallbackHlb !== undefined && fallbackHlb !== null);
 }
 
+export function summarizeRoutedSurfactantSystem(
+  ingredients: Array<{
+    id?: unknown;
+    canonicalIngredientId?: unknown;
+    ingredientId?: unknown;
+    name?: unknown;
+    role?: unknown;
+    category?: unknown;
+    hlbValue?: unknown;
+    percentage?: unknown;
+  }>
+): SurfactantSystemSummary {
+  const classes = new Set<'ANIONIC' | 'AMPHOTERIC' | 'NONIONIC'>();
+  let hasUnresolvedIdentity = false;
+  let hasConditionalAmineOxide = false;
+
+  for (const ingredient of ingredients) {
+    const percentage = Number(ingredient.percentage);
+    if (!Number.isFinite(percentage) || percentage <= 0) continue;
+
+    const route = resolveFunctionalRoutingForIngredient(ingredient);
+    if (route?.role === 'IDENTITY_UNRESOLVED') {
+      if (route.expectedCategory.toLowerCase().includes('surfactant')) {
+        hasUnresolvedIdentity = true;
+      }
+      continue;
+    }
+    if (route?.role === 'POLYMERIC_DISPERSANT') continue;
+    if (route?.activeMatterEligible) {
+      if (route.routingClass === 'ANIONIC') classes.add('ANIONIC');
+      if (route.routingClass === 'NONIONIC') classes.add('NONIONIC');
+      if (route.chargeBehavior === 'ZWITTERIONIC') classes.add('AMPHOTERIC');
+      if (route.chargeBehavior === 'PH_DEPENDENT_AMINE_OXIDE') hasConditionalAmineOxide = true;
+      continue;
+    }
+
+    if (!route) {
+      const roleOrCategory = `${String(ingredient.role || '')} ${String(ingredient.category || '')}`.toLowerCase();
+      if (
+        roleOrCategory.includes('surfactant') ||
+        roleOrCategory.includes('detergent') ||
+        (ingredient.hlbValue !== undefined && ingredient.hlbValue !== null)
+      ) {
+        hasUnresolvedIdentity = true;
+      }
+    }
+  }
+
+  const orderedClasses = (['ANIONIC', 'AMPHOTERIC', 'NONIONIC'] as const)
+    .filter((routingClass) => classes.has(routingClass));
+  const classLabels = orderedClasses.map((routingClass) => ({
+    ANIONIC: 'Anionic',
+    AMPHOTERIC: 'Zwitterionic amphoteric',
+    NONIONIC: 'Nonionic',
+  }[routingClass]));
+
+  let label = hasUnresolvedIdentity
+    ? 'Incomplete — unresolved surfactant identity'
+    : classLabels.length === 1
+      ? `${classLabels[0]} surfactant system (class screening)`
+      : classLabels.length > 1
+        ? `${classLabels.join(' + ')} blend (composition screening)`
+        : 'No routed surfactant system';
+
+  if (hasConditionalAmineOxide) {
+    label += ' + pH-dependent amine oxide';
+  }
+
+  return {
+    label,
+    hasUnresolvedIdentity,
+    hasConditionalAmineOxide,
+    classes: orderedClasses,
+  };
+}
+
 export function resolveFunctionalRoutingForIngredient(input: { id?: unknown; canonicalIngredientId?: unknown; ingredientId?: unknown; name?: unknown }): FunctionalRoutingDecision | null {
   const suppliedId = String(input.canonicalIngredientId || input.ingredientId || input.id || '').trim();
   const byId = suppliedId ? resolveFunctionalRouting(suppliedId) : null;
@@ -266,10 +349,10 @@ export function resolveFormulaIntelligenceRouting(ingredientId: string) {
   if (!route) return null;
   const chargeLabel = route.role === 'IDENTITY_UNRESOLVED' ? 'Unresolved — blocked'
     : route.chargeBehavior === 'PH_DEPENDENT_AMINE_OXIDE' ? 'Amine Oxide (pH-dependent)'
-    : route.chargeBehavior === 'PH_DEPENDENT_ANIONIC' ? 'Anionic (pH-dependent)'
-    : route.routingClass === 'ANIONIC' ? 'Anionic'
-    : route.routingClass === 'AMPHOTERIC' ? 'Amphoteric'
-    : route.routingClass === 'NONIONIC' ? 'Nonionic' : 'Unresolved — blocked';
+      : route.chargeBehavior === 'PH_DEPENDENT_ANIONIC' ? 'Anionic (pH-dependent)'
+        : route.routingClass === 'ANIONIC' ? 'Anionic'
+          : route.routingClass === 'AMPHOTERIC' ? 'Amphoteric'
+            : route.routingClass === 'NONIONIC' ? 'Nonionic' : 'Unresolved — blocked';
   return { chargeLabel, familyLabel: route.role === 'IDENTITY_UNRESOLVED' ? 'Identity unresolved' : route.role === 'AMINE_OXIDE_SURFACTANT' ? 'Amine Oxide (pH-dependent)' : route.role.replace(/_/g, ' '), hlbEligible: route.hlbEligible, identityBlocked: route.role === 'IDENTITY_UNRESOLVED', route };
 }
 export function validateFunctionalRoutingAgainstCatalog(): string[] {
