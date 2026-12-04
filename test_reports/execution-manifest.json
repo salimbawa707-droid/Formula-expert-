@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-11-29T17:55:30.953Z",
+  "timestamp": "2026-12-04T17:01:20.449Z",
   "summary": {
-    "discoveredCount": 141,
-    "registeredCount": 141,
-    "executedCount": 141,
+    "discoveredCount": 142,
+    "registeredCount": 142,
+    "executedCount": 142,
     "skippedCount": 0,
     "failedModulesCount": 0,
-    "totalAssertionsExecuted": 5701,
-    "totalAssertionsPassed": 5701,
+    "totalAssertionsExecuted": 5735,
+    "totalAssertionsPassed": 5735,
     "totalAssertionsFailed": 0,
     "isCleanPass": true,
     "testIntegrityFailures": 0,
@@ -1269,6 +1269,15 @@
       "passedAssertions": 21,
       "failedAssertions": 0,
       "totalAssertions": 21,
+      "skipped": false
+    },
+    {
+      "file": "phase5b2BoundedNeutralization.regression.test.ts",
+      "moduleName": "runPhase5b2BoundedNeutralizationTestSuite",
+      "executed": true,
+      "passedAssertions": 34,
+      "failedAssertions": 0,
+      "totalAssertions": 34,
       "skipped": false
     },
     {
