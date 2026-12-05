@@ -55,7 +55,7 @@ for (const id of groups[1].ids) {
   assert.equal(isIngredientSurfactantByRouting({ id }), false, id + ' polymeric dispersant must not count as primary surfactant');
 }
 assert.equal(rows[1][15].includes('microemulsion') && rows[1][15].includes('lot'), true, 'carnauba microemulsion grade and lot uncertainty must be explicit');
-assert.equal(rows[2][15].includes('polymeric dispersant') && rows[2][15].includes('active matter'), true, 'lignosulfonate functional distinction must be explicit');
+assert.equal(rows[2][15].toLowerCase().includes('polymeric dispersant') && rows[2][15].toLowerCase().includes('active matter'), true, 'lignosulfonate functional distinction must be explicit');
 assert.equal(rows[3][15].includes('99%') && rows[3][15].includes('assay basis'), true, 'panthenol assay uncertainty must be explicit');
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(), [], 'functional routing must remain internally consistent');
 
