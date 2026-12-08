@@ -33,7 +33,7 @@ These are comparators only. They are not the user's manufacturer documents, not 
 ## Calculation and routing disposition
 
 - No primary surfactant active-matter credit. Enzyme mass fraction and enzyme activity are different quantities.
-- Do not interpret catalog activeDefault or a nominal percent as enzyme potency.
+- Catalog activeDefault 100 on the main/technical/pure variants and 50 on the solution variant are catalog defaults only; they are not assay values, potency or enzyme mass fraction evidence. Do not use them as enzyme activity.
 - No HLB or pure-component CMC calculation is applicable to this enzyme protein.
 - Record enzyme potency only in the supplier's named activity units (for example, a specified U/g, U/mL, KNU/g or other defined unit), with the exact method, substrate, pH, temperature, reaction time and unit definition.
 - Do not convert between activity units or assay methods without a validated method correlation.
