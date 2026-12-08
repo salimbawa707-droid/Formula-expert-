@@ -41,6 +41,15 @@ export interface SurfactantSystemSummary {
 
 const DECISIONS: FunctionalRoutingDecision[] = [
   {
+    ingredientIds: ['cmc-technical', 'cmc-technical-tech', 'cmc-technical-pure', 'cmc-technical-sol'],
+    expectedCategory: 'Polymer & Thickener', expectedInci: 'Cellulose Gum',
+    routingClass: 'ANIONIC', role: 'POLYMERIC_DISPERSANT', chargeBehavior: 'FIXED_ANIONIC',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 9004-32-4 and INCI Cellulose Gum support sodium carboxymethyl cellulose identity at polymer-family level; they do not establish the commercial CMC grade, degree of substitution, viscosity class, solids or lot assay.',
+    sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/Cellulose-gum', 'https://www.fao.org/3/i2351e/i2351e.pdf', 'https://www.environex.net.au/wp-content/uploads/2016/04/CMC.pdf'],
+    caveats: ['CMC is an anionic polymeric soil anti-redeposition/dispersing agent, not a primary detergent surfactant; never count polymer mass as surfactant active matter.', 'Do not assign HLB or pure-component surfactant CMC to CMC.', 'Degree of substitution and viscosity must be supported by exact-grade TDS and matching-lot CoA with full viscosity test conditions.', 'Catalog powder activeDefault 100 and solution activeDefault 50 are unverified defaults, not assay or polymer-solids evidence; solution composition and solids remain unknown.']
+  },
+  {
     ingredientIds: ['sls-needles', 'sls-30', 'sls-needles-tech', 'sls-needles-pure', 'sls-needles-sol', 'sls-30-tech', 'sls-30-pure', 'sls-30-sol'],
     expectedCategory: 'Anionic Surfactant', expectedInci: 'Sodium Lauryl Sulfate',
     routingClass: 'ANIONIC', role: 'PRIMARY_ANIONIC_SURFACTANT', chargeBehavior: 'FIXED_ANIONIC',
