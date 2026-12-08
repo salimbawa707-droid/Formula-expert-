@@ -32,20 +32,20 @@ assert.equal(cells[11], 'ALPHA_AMYLASE_ENZYME_NOT_SURFACTANT_OR_CLEANSING_ACTIVE
 assert(cells[15].toLowerCase().includes('activity units'));
 assert(cells[15].toLowerCase().includes('matching-lot'));
 
-const ids = ['amylase-liquid', 'amylase-liquid-tech', 'amylase-liquid-pure', 'amylase-liquid-sol'];
+const expectedDefaults: Record<string, number> = { 'amylase-liquid': 100, 'amylase-liquid-tech': 100, 'amylase-liquid-pure': 100, 'amylase-liquid-sol': 50 };\nconst ids = Object.keys(expectedDefaults);
 for (const id of ids) {
   const ingredient = UNIVERSAL_INGREDIENTS.find(row => row.id === id);
   assert(ingredient, id + ' must exist in canonical catalog');
   assert.equal(ingredient.casNumber, '9000-90-2');
   assert.equal(ingredient.inciName, 'Alpha-Amylase');
-  assert.equal(ingredient.category, 'Enzymes');
+  assert.equal(ingredient.category, 'Enzymes');\n  assert.equal(ingredient.activeDefault, expectedDefaults[id], 'catalog default must remain visible but is not enzyme potency');
   assert.equal(resolveFunctionalRouting(id), null, id + ' must not be assigned a primary surfactant route');
   assert.equal(isIngredientSurfactantByRouting({ id }), false, id + ' must not contribute to surfactant active matter');
 }
 
 const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH12_ALPHA_AMYLASE_2026-12-08.md', 'utf8');
 assert(report.includes('0 matching-lot activity CoAs verified'));
-assert(report.includes('Enzyme mass fraction and enzyme activity are different quantities'));
+assert(report.includes('Enzyme mass fraction and enzyme activity are different quantities'));\nassert(report.includes('activeDefault 100'));\nassert(report.includes('50 on the solution variant'));
 assert(report.includes('respiratory sensitization (H334)'));
 assert(report.includes('Phase 4B remains OPEN; Phase 5 remains LOCKED'));
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 12 PASS');
