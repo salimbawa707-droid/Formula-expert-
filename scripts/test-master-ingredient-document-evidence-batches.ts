@@ -23,6 +23,10 @@ for (const [index, row] of MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE.entries()) 
   assert.equal(row.positionInBatch, (index % INGREDIENT_DOCUMENT_BATCH_SIZE) + 1);
   assert.equal(row.sdsDocumentReference, null, 'no SDS document can be fabricated');
   assert.equal(row.coADocumentReference, null, 'no lot CoA document can be fabricated');
+  assert.equal(row.manufacturerName, null, 'catalog manufacturer labels must not be presented as verified manufacturers');
+  assert.equal(row.exactProductCode, null, 'catalog product names must not be presented as supplier product codes');
+  assert.equal(row.catalogManufacturerHint, UNIVERSAL_INGREDIENTS[index].manufacturer ?? null);
+  assert.equal(row.catalogProductNameHint, UNIVERSAL_INGREDIENTS[index].productName ?? null);
   assert.equal(row.complete,
     row.supplierSdsState === 'VERIFIED_FOR_EXACT_GRADE' &&
     row.matchingLotCoAState === 'VERIFIED_FOR_EXACT_GRADE');
