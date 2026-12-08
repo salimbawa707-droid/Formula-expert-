@@ -6,13 +6,29 @@ import { UNIVERSAL_INGREDIENTS } from '../src/data/universalIngredientLibrary';
 const csvPath = 'evidence_vault/datasets/phase4b_identity_source_audit_batch12-alpha-amylase-2026-12-08.csv';
 const lines = readFileSync(csvPath, 'utf8').trim().split(/\r?\n/);
 assert.equal(lines.length, 2, 'batch 12 must contain exactly one candidate group');
-const cells = lines[1].split(',');
+
+function parseCsvRow(line: string): string[] {
+  const cells: string[] = [];
+  let value = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && quoted && line[i + 1] === '"') { value += '"'; i++; }
+    else if (ch === '"') quoted = !quoted;
+    else if (ch === ',' && !quoted) { cells.push(value); value = ''; }
+    else value += ch;
+  }
+  assert.equal(quoted, false, 'CSV row must not contain unterminated quotes');
+  cells.push(value);
+  return cells;
+}
+
+const cells = parseCsvRow(lines[1]);
 assert.equal(cells.length, 16, 'batch 12 ledger must have exactly 16 columns');
-assert.equal(cells[0], '"MICG-103"');
-assert.equal(cells[1], '"9000-90-2"');
-assert.equal(cells[4], '"amylase-liquid;amylase-liquid-tech;amylase-liquid-pure;amylase-liquid-sol"');
-assert.equal(cells[10], '"IDENTITY_CANDIDATE_SUPPORTED_ENZYME_CLASS"');
-assert.equal(cells[11], '"ALPHA_AMYLASE_ENZYME_NOT_SURFACTANT_OR_CLEANSING_ACTIVE"');
+assert.equal(cells[0], 'MICG-103');
+assert.equal(cells[1], '9000-90-2');
+assert.equal(cells[4], 'amylase-liquid;amylase-liquid-tech;amylase-liquid-pure;amylase-liquid-sol');
+assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_ENZYME_CLASS');
+assert.equal(cells[11], 'ALPHA_AMYLASE_ENZYME_NOT_SURFACTANT_OR_CLEANSING_ACTIVE');
 assert(cells[15].toLowerCase().includes('activity units'));
 assert(cells[15].toLowerCase().includes('matching-lot'));
 
