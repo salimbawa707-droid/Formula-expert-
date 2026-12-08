@@ -19,6 +19,9 @@ export interface IngredientDocumentEvidenceQueueRow {
   supplierName: string | null;
   manufacturerName: string | null;
   exactProductCode: string | null;
+  /** Catalog hints are not verified supplier/manufacturer identifiers. */
+  catalogManufacturerHint: string | null;
+  catalogProductNameHint: string | null;
   lotNumber: string | null;
   sdsDocumentReference: string | null;
   coADocumentReference: string | null;
@@ -54,8 +57,12 @@ export const MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE: IngredientDocumentEviden
       supplierSdsState,
       matchingLotCoAState,
       supplierName: evidence?.supplierName ?? null,
-      manufacturerName: evidence?.manufacturerName ?? ingredient.manufacturer ?? null,
-      exactProductCode: evidence?.exactProductCode ?? ingredient.productName ?? null,
+      // Evidence-gate fields are the only source for actual supplier-grade identity.
+      // Catalog manufacturer/product labels remain separately marked as unverified hints.
+      manufacturerName: null,
+      exactProductCode: null,
+      catalogManufacturerHint: ingredient.manufacturer ?? null,
+      catalogProductNameHint: ingredient.productName ?? null,
       lotNumber: evidence?.lotNumber ?? null,
       sdsDocumentReference: null,
       coADocumentReference: null,
@@ -65,6 +72,7 @@ export const MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE: IngredientDocumentEviden
         ...(matchingLotCoAState !== 'VERIFIED_FOR_EXACT_GRADE'
           ? ['Matching received-lot CoA not verified'] : []),
         ...(!evidence?.supplierName ? ['Actual supplier identity not recorded'] : []),
+        ...(!evidence?.manufacturerName ? ['Actual manufacturer identity not recorded'] : []),
         ...(!evidence?.exactProductCode ? ['Exact commercial grade/product code not recorded'] : [])
       ],
       complete
