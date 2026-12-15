@@ -1,4 +1,6 @@
 import { runLocalStorageMigration } from './migration';
+import { db } from './database';
+import { UNIVERSAL_INGREDIENTS } from '../data/universalIngredientLibrary';
 import { useFormulaStore } from '../stores/useFormulaStore';
 import { useInventoryStore } from '../stores/useInventoryStore';
 import { useLabNotebookStore } from '../stores/useLabNotebookStore';
@@ -21,8 +23,6 @@ export async function initializeDatabaseAndStores() {
 
     // Sync dynamic researched ingredients into in-memory array on startup
     try {
-      const { db } = await import('./database');
-      const { UNIVERSAL_INGREDIENTS } = await import('../data/universalIngredientLibrary');
       const dynamicSetting = await db.userSettings.get('dynamic_ingredients');
       if (dynamicSetting && Array.isArray(dynamicSetting.value)) {
         for (const dyn of dynamicSetting.value) {

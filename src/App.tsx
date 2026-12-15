@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { 
   BookOpen, 
   Library, 
@@ -36,26 +36,28 @@ import { getDefaultActiveMatter } from './utils/activeMatterEngine';
 import AccountMenu from './components/AccountMenu';
 import { useSettingsStore } from './stores/useSettingsStore';
 import { auth } from './services/firebaseClient';
-const AIFormulator = lazy(() => import('./components/AIFormulator'));
-const ChemicalEncyclopedia = lazy(() => import('./components/ChemicalEncyclopedia'));
-const FormulationLibrary = lazy(() => import('./components/FormulationLibrary'));
-const RCCalculators = lazy(() => import('./components/RCCalculators'));
-const QCOperations = lazy(() => import('./components/QCOperations'));
-const InventoryProduction = lazy(() => import('./components/InventoryProduction'));
-const DocsLibrary = lazy(() => import('./components/DocsLibrary'));
-const LabNotebook = lazy(() => import('./components/LabNotebook'));
-const MathTestSuite = lazy(() => import('./components/MathTestSuite'));
+import AIFormulator from './components/AIFormulator';
+import { initializeDatabaseAndStores } from './db/init';
+import { lazyWithRetry } from './utils/lazyWithRetry';
+const ChemicalEncyclopedia = lazyWithRetry(() => import('./components/ChemicalEncyclopedia'));
+const FormulationLibrary = lazyWithRetry(() => import('./components/FormulationLibrary'));
+const RCCalculators = lazyWithRetry(() => import('./components/RCCalculators'));
+const QCOperations = lazyWithRetry(() => import('./components/QCOperations'));
+const InventoryProduction = lazyWithRetry(() => import('./components/InventoryProduction'));
+const DocsLibrary = lazyWithRetry(() => import('./components/DocsLibrary'));
+const LabNotebook = lazyWithRetry(() => import('./components/LabNotebook'));
+const MathTestSuite = lazyWithRetry(() => import('./components/MathTestSuite'));
 import OnboardingModal from './components/OnboardingModal';
 import OfflineIndicator from './components/OfflineIndicator';
 import PWAInstallButton from './components/PWAInstallButton';
 import { PlayBillingBridge } from './services/playBillingBridge';
-const PHEngineView = lazy(() => import('./components/PHEngineView'));
-const LabAutomationDashboard = lazy(() => import('./components/LabAutomationDashboard'));
-const ClosedLoopDashboard = lazy(() => import('./components/ClosedLoopDashboard'));
-const ScienceLabWorkbench = lazy(() => import('./components/ScienceLabWorkbench').then((module) => ({ default: module.ScienceLabWorkbench })));
-const GeminiChemistryChatModal = lazy(() => import('./components/GeminiChemistryChatModal').then((module) => ({ default: module.GeminiChemistryChatModal })));
-const ScientificRoadmapVault = lazy(() => import('./components/ScientificRoadmapVault').then((module) => ({ default: module.ScientificRoadmapVault })));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const PHEngineView = lazyWithRetry(() => import('./components/PHEngineView'));
+const LabAutomationDashboard = lazyWithRetry(() => import('./components/LabAutomationDashboard'));
+const ClosedLoopDashboard = lazyWithRetry(() => import('./components/ClosedLoopDashboard'));
+const ScienceLabWorkbench = lazyWithRetry(() => import('./components/ScienceLabWorkbench').then((module) => ({ default: module.ScienceLabWorkbench })));
+const GeminiChemistryChatModal = lazyWithRetry(() => import('./components/GeminiChemistryChatModal').then((module) => ({ default: module.GeminiChemistryChatModal })));
+const ScientificRoadmapVault = lazyWithRetry(() => import('./components/ScientificRoadmapVault').then((module) => ({ default: module.ScientificRoadmapVault })));
+const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
 
 import { ActiveFormulaState } from './types';
 
@@ -459,8 +461,7 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
-    import('./db/init')
-      .then(({ initializeDatabaseAndStores }) => initializeDatabaseAndStores())
+    initializeDatabaseAndStores()
       .catch((err) => console.error('[App] Database initialization failed:', err));
     PlayBillingBridge.initialize().catch((err) => {
       console.error('[App] Play Billing initialization failed:', err);

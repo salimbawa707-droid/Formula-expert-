@@ -82,16 +82,42 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     (async () => {
-      // 1. Check if resource is already in cache
+      // 1. Navigation/HTML requests: Network-first with cached app shell fallback when offline
+      // Prevents serving stale index.html referencing outdated JS chunk hashes across updates.
+      if (isNavigationRequest(event.request)) {
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(event.request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch {
+          const cachedNav = await caches.match(event.request);
+          if (cachedNav) {
+            return cachedNav;
+          }
+          const appShell = await caches.match('/index.html');
+          if (appShell) {
+            return appShell;
+          }
+          return new Response(null, {
+            status: 503,
+            statusText: 'Offline and application shell unavailable'
+          });
+        }
+      }
+
+      // 2. Non-navigation static assets: Check cache first
       const cachedResponse = await caches.match(event.request);
       if (cachedResponse) {
         return cachedResponse;
       }
 
-      // 2. Resource not in cache: attempt network fetch
+      // 3. Resource not in cache: attempt network fetch
       try {
         const networkResponse = await fetch(event.request);
-        
+
         // Only cache valid 200 OK responses for same-origin static assets
         if (
           networkResponse &&
@@ -121,15 +147,6 @@ self.addEventListener('fetch', (event) => {
 
         return networkResponse;
       } catch (fetchError) {
-        // 3. Network failed (offline or network error)
-        // If it is a navigation request, fall back to index.html application shell
-        if (isNavigationRequest(event.request)) {
-          const appShell = await caches.match('/index.html');
-          if (appShell) {
-            return appShell;
-          }
-        }
-
         // For non-navigation requests (scripts, styles, images), do NOT return index.html!
         // Return 404/503 response indicating resource is not available offline
         return new Response(null, {
