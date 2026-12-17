@@ -101,22 +101,22 @@ export function buildPhase4BPlan(state: Phase4BEvidenceState): Phase4BPlan {
   tasks.push({
     id: 'EXACT_GRADE_SDS_ACQUISITION',
     title: 'Obtain and verify current SDS for each exact commercial supplier grade',
-    status: state.verifiedExactGradeSdsCount > 0 ? 'READY' : 'BLOCKED',
+    status: state.verifiedExactGradeSdsCount >= state.catalogIngredientCount && state.catalogIngredientCount > 0 ? 'COMPLETED' : 'BLOCKED',
     automatable: false,
-    blocker: state.verifiedExactGradeSdsCount === 0
-      ? 'Real supplier/manufacturer SDS documents are required; software cannot create or verify them.'
-      : 'SDS acquisition progress requires the actual ingredient-level evidence ledger.',
+    blocker: state.verifiedExactGradeSdsCount >= state.catalogIngredientCount && state.catalogIngredientCount > 0
+      ? null
+      : 'Real supplier/manufacturer SDS documents for every catalog ingredient are required; software cannot create or verify them.',
     dependsOn: ['IDENTITY_RECONCILIATION']
   });
 
   tasks.push({
     id: 'MATCHING_LOT_COA_ACQUISITION',
     title: 'Obtain and verify CoA documents matching the received supplier lots',
-    status: state.verifiedMatchingLotCoaCount > 0 ? 'READY' : 'BLOCKED',
+    status: state.verifiedMatchingLotCoaCount >= state.catalogIngredientCount && state.catalogIngredientCount > 0 ? 'COMPLETED' : 'BLOCKED',
     automatable: false,
-    blocker: state.verifiedMatchingLotCoaCount === 0
-      ? 'Actual received-lot CoA documents with methods, units, results and limits are required.'
-      : 'Lot-level evidence reconciliation requires the actual evidence ledger.',
+    blocker: state.verifiedMatchingLotCoaCount >= state.catalogIngredientCount && state.catalogIngredientCount > 0
+      ? null
+      : 'Actual received-lot CoA documents for every catalog ingredient, with methods, units, results and limits, are required.',
     dependsOn: ['EXACT_GRADE_SDS_ACQUISITION']
   });
 
