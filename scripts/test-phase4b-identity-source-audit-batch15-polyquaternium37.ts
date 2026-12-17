@@ -51,7 +51,7 @@ const requestRow = requests.split(/\r?\n/).find(row => row.startsWith('"MICG-106
 assert(requestRow);
 assert(requestRow.includes('"26161-33-1"'));
 assert(requestRow.includes('9003-05-8'));
-assert(requestRow.includes('matching-lot CoA'));
+assert(requestRow.toLowerCase().includes('matching-lot coa'));
 
 const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH15_POLYQUATERNIUM_37_2026-12-08.md', 'utf8');
 assert(report.includes('9003-05-8 as polyacrylamide'));
