@@ -1,4 +1,4 @@
-import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary';
+import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary.ts';
 
 export type FunctionalRoutingClass = 'ANIONIC' | 'AMPHOTERIC' | 'NONIONIC' | 'BLOCKED';
 export type FunctionalRole =
