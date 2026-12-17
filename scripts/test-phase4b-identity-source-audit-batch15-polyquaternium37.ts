@@ -54,7 +54,7 @@ assert(requestRow.includes('9003-05-8'));
 assert(requestRow.toLowerCase().includes('matching-lot coa'));
 
 const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH15_POLYQUATERNIUM_37_2026-12-08.md', 'utf8');
-assert(report.includes('9003-05-8 as polyacrylamide'));
+assert(report.includes('9003-05-8 identifies polyacrylamide'));
 assert(report.includes('activeDefault: 30'));
 assert(report.includes('50% gravimetric solids'));
 assert(report.includes('0 matching-lot CoAs verified'));
