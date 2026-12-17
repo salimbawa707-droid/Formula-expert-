@@ -1,7 +1,7 @@
-import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary';
-import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from './masterIngredientIdentityCoverage';
-import { resolveFunctionalRoutingForIngredient } from './ingredientFunctionalRouting';
-import { getNormalCommercialIngredientReference } from './normalCommercialIngredientReference';
+import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary.ts';
+import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from './masterIngredientIdentityCoverage.ts';
+import { resolveFunctionalRoutingForIngredient } from './ingredientFunctionalRouting.ts';
+import { getNormalCommercialIngredientReference } from './normalCommercialIngredientReference.ts';
 
 export type SupplierDocumentGateState = 'NOT_PROVIDED' | 'RECEIVED_UNREVIEWED' | 'VERIFIED_FOR_EXACT_GRADE' | 'REJECTED_OR_MISMATCHED';
 export type NamedFormulaApplicabilityState = 'NOT_TESTED' | 'SCREENING_ONLY' | 'VALIDATED_FOR_NAMED_FORMULA' | 'FAILED';
