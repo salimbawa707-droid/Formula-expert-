@@ -161,7 +161,7 @@ function resolveRelative(importer, specifier, candidateByStem) {
 
 const sourceFiles = walk(SRC).map(rel).sort();
 const candidateFiles = sourceFiles.filter(file =>
-  !file.includes('/__tests__/') && CANDIDATE_PATH_RE.test(file)
+  !isTestFile(file) && CANDIDATE_PATH_RE.test(file)
 );
 const sourceByPath = new Map();
 for (const file of sourceFiles) sourceByPath.set(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
