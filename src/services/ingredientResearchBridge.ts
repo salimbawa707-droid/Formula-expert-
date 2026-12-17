@@ -225,6 +225,7 @@ export class IngredientResearchBridge {
       const cachedResearch: MultiSourceResearchResult = {
         researchId: cached.id,
         query: cached.queryName,
+        queries: cached.researchQueries || [],
         ingredientName: cached.queryName,
         resolvedName: cached.canonicalName,
         confidence: 'HIGH_CONFIDENCE_MATCH',
@@ -291,6 +292,7 @@ export class IngredientResearchBridge {
       id,
       queryName: name,
       canonicalName: research.resolvedName || name,
+      researchQueries: research.queries || [],
       grade: options.grade,
       parameters: research.propertiesExtracted,
       provenance: research.sourcesRetrieved.map(source => ({
