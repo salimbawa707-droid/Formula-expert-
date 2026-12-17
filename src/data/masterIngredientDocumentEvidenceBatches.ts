@@ -1,8 +1,8 @@
-import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary';
+import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary.ts';
 import {
   MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE,
   SupplierDocumentGateState
-} from './masterIngredientSupplierEvidenceGate';
+} from './masterIngredientSupplierEvidenceGate.ts';
 
 export const INGREDIENT_DOCUMENT_BATCH_SIZE = 50;
 
