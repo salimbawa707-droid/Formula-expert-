@@ -19,7 +19,8 @@
     "cap:sync": "cap sync android",
     "android:debug": "bun run cap:sync && node scripts/build_android_debug.mjs",
     "test:correction-static": "node scripts/verify-correction-static.mjs",
-    "test:ai-policy": "bun run scripts/test-ai-scientific-validation-policy.ts"
+    "test:ai-policy": "bun run scripts/test-ai-scientific-validation-policy.ts",
+    "test:ecc": "bun run tests/ecc-integration/run-all.ts"
   },
   "dependencies": {
     "3dmol": "^2.5.5",

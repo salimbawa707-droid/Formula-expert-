@@ -70,6 +70,7 @@ export class IngredientResearchBridge {
     return research.sourcesRetrieved.some(source => {
       if (this.isBlockedSourceDomain(source.url) || !source.url || !/^https:\/\//i.test(source.url)) return false;
       if (!['MANUFACTURER_TDS', 'MANUFACTURER_SPECIFICATION'].includes(source.sourceType)) return false;
+      if (IngredientResearchService.detectSdsVsCoaConfusion(source).confused) return false;
       const p = source.extractedParameters || {};
       if (typeof p.activeMatter !== 'number' || p.activeMatter !== activeMatter) return false;
       const unit = String(p.activeMatterUnit || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -168,7 +169,10 @@ export class IngredientResearchBridge {
     return undefined;
   }
 
-  public static async resolveForFormula(ingredientName: string, options?: { grade?: string; apiKey?: string; jurisdiction?: 'IN' | 'EU' | 'US' }): Promise<{
+  public static async resolveForFormula(
+    ingredientName: string,
+    options?: { grade?: string; apiKey?: string; jurisdiction?: 'IN' | 'EU' | 'US'; properties?: string[] }
+  ): Promise<{
     ingredient: FormulationIngredient | null;
     source: 'LOCAL_LIBRARY' | 'RESEARCH_CACHE' | 'WEB_RESEARCH' | 'UNRESOLVED';
     research?: MultiSourceResearchResult;
@@ -213,10 +217,17 @@ export class IngredientResearchBridge {
       };
     }
 
-    const key = `${this.normalize(name)}|${this.normalize(options?.grade || '')}`;
+    const normProps = Array.from(new Set((options?.properties || []).map((p) => p.trim().toLowerCase()).filter(Boolean))).sort().join(',');
+    const normJurisdiction = (options?.jurisdiction || '').trim().toUpperCase();
+    const scopedKey = `${this.normalize(name)}|${this.normalize(options?.grade || '')}|${normProps}|${normJurisdiction}`;
+    const legacyKey = `${this.normalize(name)}|${this.normalize(options?.grade || '')}`;
+
     let cached: ResearchedIngredientRecord | undefined;
     try {
-      cached = await db.researchedIngredients.get(key);
+      cached = await db.researchedIngredients.get(scopedKey);
+      if (!cached && !normProps && !normJurisdiction) {
+        cached = await db.researchedIngredients.get(legacyKey);
+      }
     } catch {
       cached = undefined;
     }
@@ -253,7 +264,8 @@ export class IngredientResearchBridge {
               rawContent: ''
             })),
         propertiesExtracted: cached.parameters,
-        comparisonReport: [],
+        comparisonReport: (cached.comparisonReport as any) || [],
+        auditReceiptHash: cached.auditReceiptHash,
         requiresUserApproval: cached.requiresUserApproval,
         notes: 'Loaded from the local researched-ingredient cache.'
       };
@@ -275,9 +287,12 @@ export class IngredientResearchBridge {
     const research = await IngredientResearchService.researchMultiSource({
       ingredientName: name,
       grade: options.grade,
+      properties: options.properties,
       jurisdiction: options.jurisdiction
     }, options.apiKey);
-    const hasUsableSources = research.sourcesRetrieved.some(source => !this.isBlockedSourceDomain(source.url));
+    const hasUsableSources = research.sourcesRetrieved.some(
+      source => !this.isBlockedSourceDomain(source.url) && !IngredientResearchService.detectSdsVsCoaConfusion(source).confused
+    );
     const hasProperties = Object.keys(research.propertiesExtracted || {}).length > 0;
     const calculationEvidence = this.hasCalculationGradeEvidence(research, options?.grade);
 
@@ -285,13 +300,22 @@ export class IngredientResearchBridge {
       return { ingredient: null, source: 'UNRESOLVED', research, requiresUserApproval: true, warning: 'No sufficiently supported web evidence was found. Formula properties were not invented.' };
     }
 
-    const id = key;
+    const id = scopedKey;
     const now = new Date().toISOString();
     const record: ResearchedIngredientRecord = {
       id,
       queryName: name,
       canonicalName: research.resolvedName || name,
       grade: options.grade,
+      requestedProperties: options.properties,
+      jurisdiction: options.jurisdiction,
+      queryPlan: research.queryPlan
+        ? {
+            subQuestions: research.queryPlan.subQuestions,
+            queries: research.queryPlan.queries,
+            cacheKey: research.queryPlan.cacheKey
+          }
+        : undefined,
       parameters: research.propertiesExtracted,
       provenance: research.sourcesRetrieved.map(source => ({
         sourceId: source.sourceId,
@@ -304,6 +328,9 @@ export class IngredientResearchBridge {
         extractedParameters: source.extractedParameters,
         rawContent: source.rawContent
       })),
+      comparisonReport: research.comparisonReport,
+      evidenceClassification: research.evidenceClassification,
+      auditReceiptHash: research.auditReceiptHash,
       sourceIds: research.sourcesRetrieved.map(source => source.sourceId),
       sourceUrls: research.sourcesRetrieved.map(source => source.url).filter((url): url is string => Boolean(url)),
       status: research.status === 'CONFLICTING_EVIDENCE' ? 'CONFLICTING_EVIDENCE' : (research.requiresUserApproval ? 'NEEDS_VERIFICATION' : 'SOURCE_BACKED'),

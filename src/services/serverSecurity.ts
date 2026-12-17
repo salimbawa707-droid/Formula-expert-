@@ -17,6 +17,12 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
+import {
+  redactSecretCanaries,
+  scanForSecretCanaries,
+} from '../utils/eccSecurityEnvelope.ts';
+
+export { redactSecretCanaries, scanForSecretCanaries };
 
 export interface RateLimitOptions {
   maxRequests: number;
@@ -162,15 +168,16 @@ export function payloadSizeValidator(maxBytes: number = 250000) {
 }
 
 /**
- * Sanitizes errors before returning them to client, ensuring API keys and stack traces are never leaked
+ * Sanitizes errors before returning them to client, ensuring API keys, tokens,
+ * private keys, paths, and stack traces are never leaked
  */
 export function sanitizeErrorMessage(err: any): string {
   if (!err) return 'An unexpected error occurred.';
   const msg = typeof err === 'string' ? err : err.message || 'Operation failed.';
-  
-  // Strip potential keys or file system paths
-  let cleanMsg = msg
-    .replace(/AIza[0-9A-Za-z-_]{20,50}/g, '[REDACTED_KEY]')
+
+  // Strip secret canaries (Google AIza, AWS AKIA, OpenAI sk-, GitHub, Slack, Stripe, Bearer, JWT, PEM keys, env secrets),
+  // server file paths, and email addresses.
+  const cleanMsg = redactSecretCanaries(msg)
     .replace(/\/app\/[a-zA-Z0-9_\-\.\/]+/g, '[REDACTED_PATH]')
     .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]');
 

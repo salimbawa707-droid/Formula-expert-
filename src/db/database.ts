@@ -130,8 +130,23 @@ export interface ResearchedIngredientRecord {
   queryName: string;
   canonicalName: string;
   grade?: string;
+  requestedProperties?: string[];
+  jurisdiction?: 'IN' | 'EU' | 'US';
+  queryPlan?: {
+    subQuestions: string[];
+    queries: string[];
+    cacheKey: string;
+  };
   parameters: Record<string, any>;
   provenance: Record<string, any>;
+  comparisonReport?: Array<{
+    property: string;
+    comparisonStatus: string;
+    values: any[];
+    notes?: string;
+  }>;
+  evidenceClassification?: string;
+  auditReceiptHash?: string;
   sourceIds: string[];
   sourceUrls: string[];
   status: 'SOURCE_BACKED' | 'NEEDS_VERIFICATION' | 'CONFLICTING_EVIDENCE';
