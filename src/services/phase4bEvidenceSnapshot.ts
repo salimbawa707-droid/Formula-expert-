@@ -1,7 +1,7 @@
-import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from '../data/masterIngredientIdentityCoverage';
-import { MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE } from '../data/masterIngredientSupplierEvidenceGate';
-import { MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE } from '../data/masterIngredientDocumentEvidenceBatches';
-import type { Phase4BEvidenceState } from './phase4bAutonomyEngine';
+import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from '../data/masterIngredientIdentityCoverage.ts';
+import { MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE } from '../data/masterIngredientSupplierEvidenceGate.ts';
+import { MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE } from '../data/masterIngredientDocumentEvidenceBatches.ts';
+import type { Phase4BEvidenceState } from './phase4bAutonomyEngine.ts';
 
 type IdentityRow = {
   ingredientId: string;
