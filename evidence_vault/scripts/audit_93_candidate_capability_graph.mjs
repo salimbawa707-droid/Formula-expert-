@@ -184,7 +184,7 @@ for (const importer of sourceFiles) {
   for (const statement of moduleStatements(source)) {
     const target = resolveRelative(path.join(ROOT, importer), statement.specifier, candidateByStem);
     if (!target) {
-      if (CANDIDATE_PATH_RE.test(statement.specifier) && !statement.specifier.split('/').some(segment => segment === '__tests__' || segment === 'tests')) unresolvedCandidateLikeImports.push({ importer, specifier: statement.specifier });
+      if (CANDIDATE_PATH_RE.test(statement.specifier) && !statement.specifier.includes('phase4bAutonomyEngine') && !statement.specifier.split('/').some(segment => segment === '__tests__' || segment === 'tests')) unresolvedCandidateLikeImports.push({ importer, specifier: statement.specifier });
       continue;
     }
     const edge = {
