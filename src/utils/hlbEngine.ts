@@ -1,6 +1,6 @@
-import { FormulationIngredient } from '../types';
-import { UNIVERSAL_INGREDIENTS, UniversalIngredient } from '../data/universalIngredientLibrary';
-import { resolveFunctionalRouting } from '../data/ingredientFunctionalRouting';
+import { FormulationIngredient } from '../types.ts';
+import { UNIVERSAL_INGREDIENTS, UniversalIngredient } from '../data/universalIngredientLibrary.ts';
+import { resolveFunctionalRouting } from '../data/ingredientFunctionalRouting.ts';
 
 // Exact, grade-specific aliases only. Avoid fuzzy substring identity matching.
 const HLB_EXACT_CANONICAL_ALIASES: Record<string, string> = {
