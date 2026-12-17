@@ -28,7 +28,7 @@ assert.equal(cells[1], '9001-62-1');
 assert.equal(cells[4], 'lipase-liquid;lipase-liquid-tech;lipase-liquid-pure;lipase-liquid-sol');
 assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_ENZYME_CLASS');
 assert.equal(cells[11], 'TRIACYLGLYCEROL_LIPASE_EC_3_1_1_3_ENZYME_NOT_SURFACTANT');
-assert(cells[15].toLowerCase().includes('activity units'));
+assert(cells[15].toLowerCase().includes('supplier-defined unit'), 'lipase activity must use the exact supplier-defined activity unit');
 assert(cells[14].includes('MATCHING_LOT_ACTIVITY_COA'), 'grade disposition must explicitly require a matching-lot activity CoA');
 
 const expectedDefaults: Record<string, number> = {
