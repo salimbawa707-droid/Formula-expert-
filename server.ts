@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import { resolveUniversalIngredientIdentity } from './src/data/universalIngredientLibrary.ts';
+import { buildPhase4BPlan, type Phase4BEvidenceState } from './src/services/phase4bAutonomyEngine.ts';
 import path from 'path';
 import {
   authenticateUserMiddleware,
@@ -107,6 +108,42 @@ app.get('/api/health', (_req: Request, res: Response) => {
     service: 'Formula Expert Forensic R&D Backend'
   });
 });
+
+// Authenticated Phase 4B task planner. This endpoint plans bounded work from an
+// explicit evidence snapshot; it does not accept AI assertions as verified evidence
+// and cannot create supplier documents or laboratory results.
+app.post(
+  '/api/phase4b/plan',
+  authenticateUserMiddleware,
+  rateLimitMiddleware({ maxRequests: 10, windowMs: 60_000, endpointName: 'Phase 4B planning' }),
+  express.json({ limit: '8kb' }),
+  payloadSizeValidator(8 * 1024),
+  (req: Request, res: Response) => {
+    try {
+      const state = req.body?.evidenceState as Phase4BEvidenceState | undefined;
+      if (!state || typeof state !== 'object' || Array.isArray(state)) {
+        return res.status(400).json({ error: 'evidenceState object is required.' });
+      }
+      const requiredFields: Array<keyof Phase4BEvidenceState> = [
+        'catalogIngredientCount',
+        'unresolvedIdentityCount',
+        'unresolvedSourceConflictCount',
+        'verifiedExactGradeSdsCount',
+        'verifiedMatchingLotCoaCount',
+        'formulaApplicabilityValidatedCount',
+        'requiredFormulaApplicabilityCount'
+      ];
+      if (requiredFields.some(field => !Number.isSafeInteger(state[field]) || state[field] < 0)) {
+        return res.status(400).json({ error: 'Every evidenceState count must be a non-negative safe integer.' });
+      }
+      return res.json({ plan: buildPhase4BPlan(state) });
+    } catch (error) {
+      return res.status(400).json({
+        error: error instanceof Error ? error.message : 'Unable to build Phase 4B plan.'
+      });
+    }
+  }
+);
 
 // Gemini Chemistry AI Chat Proxy Endpoint
 app.post(
