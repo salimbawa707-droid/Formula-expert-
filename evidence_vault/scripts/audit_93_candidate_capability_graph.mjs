@@ -161,7 +161,10 @@ function resolveRelative(importer, specifier, candidateByStem) {
 
 const sourceFiles = walk(SRC).map(rel).sort();
 const candidateFiles = sourceFiles.filter(file =>
-  !isTestFile(file) && CANDIDATE_PATH_RE.test(file)
+  !isTestFile(file) &&
+  // Phase 4B task planning is workflow orchestration, not a scientific calculation candidate.
+  !file.endsWith('/phase4bAutonomyEngine.ts') &&
+  CANDIDATE_PATH_RE.test(file)
 );
 const sourceByPath = new Map();
 for (const file of sourceFiles) sourceByPath.set(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
