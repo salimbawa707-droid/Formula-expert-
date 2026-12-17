@@ -69,6 +69,10 @@ function validateEvidenceState(state: Phase4BEvidenceState): void {
   if (state.unresolvedIdentityCount > state.catalogIngredientCount) {
     throw new Error('Unresolved identity count cannot exceed catalog ingredient count.');
   }
+  if (state.verifiedExactGradeSdsCount > state.catalogIngredientCount ||
+      state.verifiedMatchingLotCoaCount > state.catalogIngredientCount) {
+    throw new Error('Verified supplier document counts cannot exceed catalog ingredient count.');
+  }
   if (state.formulaApplicabilityValidatedCount > state.requiredFormulaApplicabilityCount) {
     throw new Error('Validated formula applicability count cannot exceed the required count.');
   }
