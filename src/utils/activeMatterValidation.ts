@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import { getScientificEvidenceRecord, lookupScientificEvidenceRecord } from '../data/scientificEvidenceRegistry';
+import { getScientificEvidenceRecord, lookupScientificEvidenceRecord } from '../data/scientificEvidenceRegistry.ts';
 
 export type ScientificProvenance =
   | 'MEASURED'
