@@ -52,4 +52,10 @@ assert.throws(() => buildPhase4BEvidenceSnapshot(
   [queue[0], { ...queue[1], ingredientId: 'a' }]
 ), /duplicate ingredient IDs/);
 
+assert.throws(() => buildPhase4BEvidenceSnapshot(
+  [{ ...identities[0], identityCoverageStatus: 'NO_EXACT_SSOT_MATCH' }, identities[1]],
+  suppliers,
+  queue
+), /Identity coverage states do not match/);
+
 console.log('phase4bEvidenceSnapshot.test: PASS');
