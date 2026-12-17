@@ -30,7 +30,7 @@ assert.equal(cells[4], 'carbomer-940;carbomer-940-tech;carbomer-940-pure;carbome
 assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_CROSS_LINKED_POLYACRYLIC_ACID_CARBOMER_FAMILY');
 assert.equal(cells[11], 'POLYMERIC_RHEOLOGY_MODIFIER_NOT_SURFACTANT');
 assert.equal(cells[12], 'NOT_ELIGIBLE_FOR_SURFACTANT_ACTIVE_MATTER_POLYMER_SOLIDS_REQUIRE_EXACT_GRADE_ASSAY');
-assert(cells[15].toLowerCase().includes('matching-lot coa'));
+assert(cells[15].toLowerCase().includes('matching lot coa'));
 assert(cells[15].toLowerCase().includes('not evidence'));
 
 const expectedDefaults: Record<string, number> = {
