@@ -3,7 +3,7 @@ import {
   buildPhase4BPlan,
   runPhase4BAutomation,
   type Phase4BEvidenceState
-} from '../src/services/phase4bAutonomyEngine';
+} from './phase4bAutonomyEngine';
 
 const baseline: Phase4BEvidenceState = {
   catalogIngredientCount: 430,
