@@ -129,6 +129,8 @@ export interface ResearchedIngredientRecord {
   id: string;
   queryName: string;
   canonicalName: string;
+  /** Exact property-specific search plan used to create this cached research record. */
+  researchQueries?: string[];
   grade?: string;
   parameters: Record<string, any>;
   provenance: Record<string, any>;
