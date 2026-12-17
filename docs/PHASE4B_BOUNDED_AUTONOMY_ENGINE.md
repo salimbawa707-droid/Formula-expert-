@@ -2,33 +2,30 @@
 
 ## Purpose
 
-`src/services/phase4bAutonomyEngine.ts` provides a deterministic task planner and bounded runner for software-side Phase 4B work. It is intended to let the app organize and execute repeatable audit steps without allowing AI-generated statements to become evidence.
+`src/services/phase4bAutonomyEngine.ts` provides a deterministic task planner and bounded runner for software-side Phase 4B work. It organizes repeatable audit steps without allowing AI-generated statements to become evidence.
 
 ## Current integration
 
-- Authenticated API: `POST /api/phase4b/plan`.
-- Request body: `{ "evidenceState": { ...seven non-negative integer counts... } }`.
-- The route validates the snapshot and returns a task plan, blockers and closure readiness.
+- Authenticated API: `GET /api/phase4b/plan`.
+- The route derives its snapshot from the committed identity crosswalk, supplier evidence gate and 50-record document acquisition queue.
+- Callers cannot submit evidence counts or mark documents verified through this endpoint.
+- `src/services/phase4bEvidenceSnapshot.ts` reconciles ingredient IDs across the three registries and checks that SDS/CoA queue states match the supplier gate before calculating counts.
+- The response includes the source label, generation timestamp, inventory reconciliation metadata, evidence counts and bounded task plan.
+- Regression commands: `bun run test:phase4b-autonomy` and `bun run test:phase4b-evidence-snapshot`; both are registered in `test:all`.
 - `runPhase4BAutomation` executes only READY tasks explicitly marked automatable and only when a handler is registered.
-- Regression: `bun run test:phase4b-autonomy`, also registered in `test:all`.
+
+## Important source limitation
+
+The current supplier evidence gate and document queue are committed, read-only TypeScript registries. They are not a live supplier-document database, LIMS, cloud ledger or user-editable persistence layer. The snapshot is authoritative only for the evidence states currently committed in this repository. It must not be described as real-time supplier verification. A future persisted evidence service must retain immutable document references, source/lot linkage, reviewer decisions, timestamps and audit history before it can replace these registries.
+
+The formula-applicability scope counts only rows explicitly registered with a named formula or a non-default applicability state. An empty scope is not treated as closure-ready; the planner keeps closure blocked until at least one required applicability record exists and all required records are validated.
 
 ## Evidence boundaries
 
-The planner distinguishes deterministic software work from evidence that must come from outside the app:
-
-- Identity reconciliation and source-conflict triage may be automated as bounded software tasks.
-- Exact commercial-grade SDS acquisition and received-lot CoA acquisition are external evidence tasks. The generic runner cannot execute them.
-- Formula applicability requires formula-specific evidence and applicable measured results.
-- Phase 4B closure remains blocked unless identity/conflict gates, exact-grade SDS coverage, matching-lot CoA coverage and required formula-applicability coverage are complete.
-
-A count in an API request is a planning snapshot, not proof that a document is genuine. Production integration must populate this snapshot from the authoritative evidence ledger and verify document metadata/content before incrementing verified counts. Never accept AI summaries, comparator documents, catalog defaults or unrelated lots as supplier/lot verification.
-
-## Next integration steps
-
-1. Connect the planner to the authoritative evidence queue rather than caller-supplied counts.
-2. Register deterministic handlers for repository-local identity crosswalk and source-ledger reconciliation.
-3. Add a dashboard that shows READY, BLOCKED, FAILED and COMPLETED tasks with evidence references.
-4. Add provider adapters only after API credentials, rate limits, source capture, licensing and prompt-injection isolation are configured.
-5. Keep supplier confirmation, matching-lot CoA review and wet-lab applicability gates fail-closed.
+- Identity crosswalk and source-conflict counts are derived from the identity coverage and supplier evidence registries.
+- Exact commercial-grade SDS and received-lot CoA counts are read only from explicit gate states; public comparators, catalog defaults and AI summaries are never promoted.
+- Formula applicability requires named-formula evidence and applicable measured results.
+- Phase 4B closure remains blocked unless identity/conflict gates, exact-grade SDS coverage, matching-lot CoA coverage and registered formula-applicability coverage are complete.
+- Inventory mismatch, duplicate IDs or disagreement between the supplier gate and document queue causes the snapshot endpoint to fail closed with HTTP 503.
 
 This module does not close Phase 4B, certify a formulation, or unlock Phase 5.
