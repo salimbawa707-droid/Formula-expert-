@@ -68,6 +68,13 @@ export function buildPhase4BEvidenceSnapshot(
     throw new Error('Identity coverage, supplier gate and document queue inventories do not reconcile.');
   }
 
+  const identityMatchesSupplierGate = supplierRows.every(row =>
+    identityById.get(row.ingredientId)!.identityCoverageStatus === row.identityCrosswalkStatus
+  );
+  if (!identityMatchesSupplierGate) {
+    throw new Error('Identity coverage states do not match the supplier evidence gate.');
+  }
+
   const queueMatchesSupplierGate = supplierRows.every(row => {
     const queue = queueById.get(row.ingredientId)!;
     return queue.supplierSdsState === row.supplierSdsState &&
@@ -78,11 +85,11 @@ export function buildPhase4BEvidenceSnapshot(
   }
 
   const exactIdentityIds = supplierRows.filter(row =>
-    row.identityCrosswalkStatus === 'EXACT_CAS_INCI_SSOT_MATCH' &&
+    identityById.get(row.ingredientId)!.identityCoverageStatus === 'EXACT_CAS_INCI_SSOT_MATCH' &&
     row.identityRouteStatus === 'ROUTED'
   ).length;
   const ambiguousIdentityCount = supplierRows.filter(row =>
-    row.identityCrosswalkStatus === 'CAS_INCI_CONFLICT_OR_AMBIGUOUS' ||
+    identityById.get(row.ingredientId)!.identityCoverageStatus === 'CAS_INCI_CONFLICT_OR_AMBIGUOUS' ||
     row.identityRouteStatus === 'BLOCKED'
   ).length;
   const formulaScope = supplierRows.filter(row =>
