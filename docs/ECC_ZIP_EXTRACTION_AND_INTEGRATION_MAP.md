@@ -85,3 +85,15 @@ At the time this map was prepared, PR #148 was still open and unmerged. The late
 - full TypeScript regression: Batch 14 Carbomer 940 test expected the phrase `not evidence` but the actual CSV row did not satisfy it.
 
 These failures must be corrected and rerun on the exact head before merging. This ZIP integration work does not change Phase 4B OPEN / Phase 5 LOCKED status.
+
+
+## 8. First functional integration recorded
+
+Adapted the ECC evidence-first research workflow into the existing ingredient research service (no parallel research engine):
+- Added `src/services/ingredientResearchPlan.ts` to decompose a request into identity, exact commercial grade, active-matter and requested-property questions, plus optional jurisdiction research.
+- The request payload is serialized as JSON data and passed separately from a system instruction that explicitly treats request values and retrieved material as untrusted content.
+- The existing `IngredientResearchService.planQueries()` now delegates to this planner; the existing Google Search retrieval path remains the provider.
+- The research cache key now includes jurisdiction and requested properties so a narrow cached lookup cannot silently satisfy a broader research request.
+- Added `ingredientResearchPlan.test.ts` and registered it in `test:all`.
+
+This is a research-planning and instruction-boundary improvement. It does not add Exa/Firecrawl credentials, guarantee that every planned query was independently executed by Google Search, authenticate model-returned URLs, or turn public web sources into exact-grade SDS / matching-lot CoA evidence. Those remain separate evidence gates.
