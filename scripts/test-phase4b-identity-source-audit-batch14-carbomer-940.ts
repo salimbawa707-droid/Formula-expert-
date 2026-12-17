@@ -31,7 +31,8 @@ assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_CROSS_LINKED_POLYACRYLIC_A
 assert.equal(cells[11], 'POLYMERIC_RHEOLOGY_MODIFIER_NOT_SURFACTANT');
 assert.equal(cells[12], 'NOT_ELIGIBLE_FOR_SURFACTANT_ACTIVE_MATTER_POLYMER_SOLIDS_REQUIRE_EXACT_GRADE_ASSAY');
 assert(cells[15].toLowerCase().includes('matching lot coa'));
-assert(cells[15].toLowerCase().includes('not evidence'));
+assert(cells[15].toLowerCase().includes('does not verify'));
+assert(cells[15].toLowerCase().includes('unverified defaults'));
 
 const expectedDefaults: Record<string, number> = {
   'carbomer-940': 100,
