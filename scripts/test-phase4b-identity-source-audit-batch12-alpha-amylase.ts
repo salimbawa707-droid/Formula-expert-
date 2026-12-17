@@ -30,7 +30,7 @@ assert.equal(cells[4], 'amylase-liquid;amylase-liquid-tech;amylase-liquid-pure;a
 assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_ENZYME_CLASS');
 assert.equal(cells[11], 'ALPHA_AMYLASE_ENZYME_NOT_SURFACTANT_OR_CLEANSING_ACTIVE');
 assert(cells[15].toLowerCase().includes('activity units'));
-assert(cells[15].toLowerCase().includes('matching-lot'));
+assert(cells[14].includes('MATCHING_LOT_COA'), 'grade disposition must explicitly require a matching-lot CoA');
 
 const expectedDefaults: Record<string, number> = { 'amylase-liquid': 100, 'amylase-liquid-tech': 100, 'amylase-liquid-pure': 100, 'amylase-liquid-sol': 50 };
 const ids = Object.keys(expectedDefaults);
