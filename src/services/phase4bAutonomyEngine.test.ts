@@ -66,4 +66,9 @@ assert.throws(() => buildPhase4BPlan({
   unresolvedIdentityCount: 431
 }), /cannot exceed catalog ingredient count/);
 
+assert.throws(() => buildPhase4BPlan({
+  ...baseline,
+  verifiedExactGradeSdsCount: 431
+}), /Verified supplier document counts cannot exceed catalog ingredient count/);
+
 console.log('phase4bAutonomyEngine.test: PASS');
