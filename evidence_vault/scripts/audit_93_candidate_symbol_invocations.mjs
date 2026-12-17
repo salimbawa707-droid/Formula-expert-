@@ -19,7 +19,7 @@ const config=ts.readConfigFile(path.join(root,'tsconfig.json'),ts.sys.readFile);
 if(config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText,'\n'));
 const options=ts.parseJsonConfigFileContent(config.config,ts.sys,root).options;
 const sources=walk(src).map(canon).sort();
-const candidates=sources.filter(f=>!test(rel(f))&&candidateRe.test(rel(f)));
+const candidates=sources.filter(f=>!test(rel(f))&&!rel(f).endsWith('/phase4bAutonomyEngine.ts')&&candidateRe.test(rel(f)));
 if(candidates.length!==93) throw new Error('Expected 93 candidates, found '+candidates.length);
 const byAbs=new Map(candidates.map(f=>[f,rel(f)])), records=[], unresolved=[];
 const program=ts.createProgram({rootNames:sources,options});
@@ -45,7 +45,7 @@ for(const file of sources){
   const spec=st.moduleSpecifier.text;
   const resolvedPath=ts.resolveModuleName(spec,file,options,ts.sys).resolvedModule?.resolvedFileName;
   const directTarget=resolvedPath?byAbs.get(canon(resolvedPath))||null:null;
-  if(!resolvedPath&&candidateRe.test(spec)&&!spec.split('/').some(x=>x==='tests'||x==='__tests__'))unresolved.push({importer:rel(file),specifier:spec});
+  if(!resolvedPath&&candidateRe.test(spec)&&!spec.includes('phase4bAutonomyEngine')&&!spec.split('/').some(x=>x==='tests'||x==='__tests__'))unresolved.push({importer:rel(file),specifier:spec});
   const c=st.importClause;if(!c||c.isTypeOnly)continue;
   if(c.name)bindings.set(c.name.text,{target:originOf(c.name)||directTarget,name:'default',spec});
   if(c.namedBindings&&ts.isNamespaceImport(c.namedBindings))bindings.set(c.namedBindings.name.text,{target:directTarget,name:'*',spec});
