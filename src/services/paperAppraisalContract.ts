@@ -38,6 +38,7 @@ export interface PaperAppraisalResult {
   completenessPercent: number;
   dimensions: Record<PaperAppraisalDimensionId, PaperAppraisalDimensionInput>;
   blockers: string[];
+  rightsStatus: 'OPEN_LICENSE_VERIFIED' | 'ACCESS_ONLY' | 'REVIEW_PENDING' | 'RESTRICTED' | 'UNKNOWN';
   disclosures: {
     sourceIdentityVerified: false;
     sourceContentVerified: false;
@@ -151,10 +152,11 @@ export function validatePaperAppraisal(input: unknown): PaperAppraisalResult | n
     completenessPercent,
     dimensions,
     blockers,
+    rightsStatus: input.rightsStatus as PaperAppraisalResult['rightsStatus'],
     disclosures: {
       sourceIdentityVerified: false,
       sourceContentVerified: false,
-      rightsCleared: input.rightsStatus === 'OPEN_LICENSE_VERIFIED',
+      rightsCleared: false,
       laboratoryValidation: false
     }
   };
