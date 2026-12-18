@@ -169,9 +169,13 @@ export function buildPhase4BPlan(state: Phase4BEvidenceState): Phase4BPlan {
  * acquisition and empirical review can never be run by this generic runner.
  */
 export async function runPhase4BAutomation(
-  plan: Phase4BPlan,
+  evidenceState: Phase4BEvidenceState,
   handlers: Partial<Record<Phase4BTaskKind, Phase4BTaskHandler>>
 ): Promise<Phase4BPlan> {
+  // Rebuild the plan from validated evidence at the execution boundary.
+  // Never trust a caller-supplied/mutable plan: otherwise a forged READY
+  // closure task could be marked COMPLETED without satisfying evidence gates.
+  const plan = buildPhase4BPlan(evidenceState);
   const tasks = plan.tasks.map(task => ({ ...task }));
   for (const task of tasks) {
     if (task.status !== 'READY' || !task.automatable) continue;
