@@ -176,69 +176,6 @@ export interface ResearchResult {
 }
 
 // =============================================================================
-// LOCAL AUTHORITATIVE MULTI-SOURCE CACHE FOR TESTING & REPRODUCIBILITY
-// =============================================================================
-
-const MULTI_SOURCE_EVIDENCE_REPOSITORIES: Record<string, WebSearchResultSource[]> = {
-  'aristo-9': [
-    {
-      sourceId: 'src-aristo-manufacturer',
-      url: 'https://bluechemindia.co.in/aristo-9',
-      domain: 'bluechemindia.co.in',
-      title: 'Blue Chem India Ahmedabad - Aristo 9 Technical Product Datasheet (TDS)',
-      publisher: 'Blue Chem India',
-      sourceType: 'MANUFACTURER_TDS',
-      retrievedAt: '2026-10-05T12:00:00Z',
-      publicationDate: '2025-05-10',
-      contentReference: 'Page 2 Section A',
-      rawContent: 'Aristo 9 multipurpose liquid laundry additive contains 90% dry solids concentration. Operating pH 10% solution is 7.0 (range 7.0 - 9.0). Ethylene oxide based nonionic compound with auxiliary polymer thickeners.',
-      extractedParameters: {
-        activeMatter: 90,
-        pH: 7.0,
-        pHRange: '7.0 - 9.0',
-        ionicNature: 'Nonionic',
-        physicalState: 'Liquid',
-        shelfLife: '2 years',
-        application: 'Liquid Detergent & Viscosity Booster'
-      }
-    },
-    {
-      sourceId: 'src-aristo-supplier',
-      url: 'https://reputablesupplier.com/aristo-9-spec',
-      domain: 'reputablesupplier.com',
-      title: 'Chemical Supplier Spec Sheet - Aristo 9 Additive',
-      publisher: 'Reputable Supplier Corp',
-      sourceType: 'SUPPLIER_TDS',
-      retrievedAt: '2026-10-05T12:05:00Z',
-      publicationDate: '2025-08-12',
-      rawContent: 'Aristo 9 is distributed as a liquid nonionic laundry booster. Active concentration is reported around 90% by solids oven-drying. pH of 10% solution sits at 7.2.',
-      extractedParameters: {
-        activeMatter: 90,
-        pH: 7.2,
-        ionicNature: 'Nonionic',
-        physicalState: 'Liquid'
-      }
-    },
-    {
-      sourceId: 'src-aristo-industry',
-      url: 'https://industryjournal.org/reviews/aristo-9',
-      domain: 'industryjournal.org',
-      title: 'Ethoxylated Specialty Blends in Modern Detergents',
-      publisher: 'Detergents Technology Review',
-      sourceType: 'TECHNICAL_REFERENCE',
-      retrievedAt: '2026-10-05T12:10:00Z',
-      publicationDate: '2024-11-05',
-      rawContent: 'Industrial reviews of Blue Chem Indias Aristo 9 confirm it functions as an ethoxylated nonionic stabilizer. Active loading typically measures 88 - 90% with stable neutral pH.',
-      extractedParameters: {
-        activeMatter: 90,
-        pH: 7.1,
-        ionicNature: 'Nonionic'
-      }
-    }
-  ]
-};
-
-// =============================================================================
 // MAIN SERVICE IMPLEMENTATION
 // =============================================================================
 
@@ -631,13 +568,7 @@ export class IngredientResearchService {
     const resolvedName = ingredientName;
     const queries = queryPlan.queries;
 
-    // Retrieve multiple independent sources (from Cache/Mock Database or Live AI if credentials exist)
-    const resolvedKey = Object.keys(MULTI_SOURCE_EVIDENCE_REPOSITORIES).find(key => {
-      const queryLower = ingredientName.toLowerCase().replace(/[^a-z0-9]/g, '');
-      const keyLower = key.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return keyLower === queryLower || keyLower.includes(queryLower) || queryLower.includes(keyLower);
-    });
-
+    // External search output is untrusted discovery metadata, not independently authenticated evidence.
     let retrievedSources: WebSearchResultSource[] = [];
 
     // Attempt live AI grounded multi-source research if API key is supplied
@@ -744,13 +675,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
       }
     }
 
-    if (retrievedSources.length === 0 && (apiKey === 'TEST_MODE' || process.env.NODE_ENV === 'test') && resolvedKey) {
-      // Use local multi-source technical datasheets for test/reproducibility mode
-      retrievedSources = MULTI_SOURCE_EVIDENCE_REPOSITORIES[resolvedKey].map(s => ({
-        ...s,
-        rawContent: this.sanitizeWebContent(s.rawContent)
-      }));
-    }
+    // TEST_MODE deliberately has no synthetic source fallback. Tests must inject explicit fixtures.
 
     if (retrievedSources.length === 0) {
       const failedResult: MultiSourceResearchResult = {
