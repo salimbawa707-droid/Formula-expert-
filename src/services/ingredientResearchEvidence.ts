@@ -168,5 +168,14 @@ export function finalizeIngredientResearchCandidate(
   else delete result.paperAppraisalContext;
   delete result.paperAppraisals;
   delete result.propertyEvidence;
+  // These are derived engine outputs, never model-authored research fields.
+  delete result.calculationReady;
+  delete result.authoritativeCalculationReady;
+  delete result.verified;
+  delete result.labVerified;
+  delete result.sourceIdentityVerified;
+  delete result.sourceContentVerified;
+  delete result.rightsCleared;
+  delete result.laboratoryValidation;
   return result;
 }
