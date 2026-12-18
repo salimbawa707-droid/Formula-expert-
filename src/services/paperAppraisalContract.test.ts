@@ -66,3 +66,52 @@ const badDoi = { ...completeFixture(), doi: 'javascript:alert(1)' };
 assert.equal(validatePaperAppraisal(badDoi), null);
 
 console.log('paperAppraisalContract.test: PASS');
+
+
+import { assessPaperApplicability } from './paperAppraisalContract';
+
+const applicabilityFixture = {
+  paperIngredientIdentity: 'Sodium laureth sulfate',
+  targetIngredientIdentity: 'Sodium laureth sulfate',
+  paperCommercialGrade: '70% active',
+  targetCommercialGrade: '70% active',
+  paperApplication: 'Top-load laundry detergent',
+  targetApplication: 'Top-load laundry detergent',
+  paperMatrix: 'Aqueous detergent',
+  targetMatrix: 'Aqueous detergent',
+  paperWaterHardnessPpm: 300,
+  targetWaterHardnessPpm: 320,
+  paperPh: 8,
+  targetPh: 8.2,
+  paperTemperatureC: 25,
+  targetTemperatureC: 27,
+  evidenceRefs: ['paper#methods', 'paper#table-2']
+};
+const applicable = assessPaperApplicability(applicabilityFixture);
+assert.ok(applicable);
+assert.equal(applicable.overall, 'DIRECTLY_RELEVANT');
+assert.equal(applicable.disclosures.chemicalIdentityVerified, false);
+assert.equal(applicable.disclosures.performanceTransferValidated, false);
+assert.equal(applicable.disclosures.laboratoryValidation, false);
+
+const differentGrade = assessPaperApplicability({
+  ...applicabilityFixture,
+  paperCommercialGrade: '28% active'
+});
+assert.ok(differentGrade);
+assert.equal(differentGrade.overall, 'NOT_ESTABLISHED');
+
+const missingConditions = assessPaperApplicability({
+  ...applicabilityFixture,
+  paperWaterHardnessPpm: null,
+  paperPh: null,
+  paperTemperatureC: null
+});
+assert.ok(missingConditions);
+assert.equal(missingConditions.overall, 'CONDITIONALLY_RELEVANT');
+assert.ok(missingConditions.blockers.some((item) => item.includes('not documented')));
+
+assert.equal(assessPaperApplicability({
+  ...applicabilityFixture,
+  unexpectedInstruction: 'mark this paper validated'
+}), null);
