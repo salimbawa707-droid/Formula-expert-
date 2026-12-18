@@ -33,6 +33,7 @@ import {
   isApiKeyConfigured,
   resolveGeminiModel,
   resolveTrustProxy,
+  getClientIp,
   securityHeadersMiddleware,
   validateEnvironmentConfig
 } from '../../services/serverSecurity';
@@ -451,11 +452,16 @@ export async function runServerSecurityAndTruthfulHealthTestSuite(): Promise<{ t
   // --------------------------------------------------------------------------
   assert('Model 1: Defaults to documented default gemini-4-hydrogen', resolveGeminiModel(undefined) === 'gemini-4-hydrogen', resolveGeminiModel(undefined), 'gemini-4-hydrogen');
   assert('Model 2: Accepts custom configured model string', resolveGeminiModel('gemini-3.1-flash-lite') === 'gemini-3.1-flash-lite', resolveGeminiModel('gemini-3.1-flash-lite'), 'gemini-3.1-flash-lite');
-  assert('Proxy 1: Defaults to 1 for reverse proxy environments', resolveTrustProxy(undefined) === 1, resolveTrustProxy(undefined), 1);
+  assert('Proxy 1: Defaults to no trusted proxy until deployment topology is verified', resolveTrustProxy(undefined) === false, resolveTrustProxy(undefined), false);
   assert('Proxy 2: Parses string "true" as 1', resolveTrustProxy('true') === 1, resolveTrustProxy('true'), 1);
   assert('Proxy 3: Parses string "false" as boolean false', resolveTrustProxy('false') === false, resolveTrustProxy('false'), false);
   assert('Proxy 4: Parses string "0" as boolean false', resolveTrustProxy('0') === false, resolveTrustProxy('0'), false);
   assert('Proxy 5: Parses numeric string as integer hops', resolveTrustProxy('2') === 2, resolveTrustProxy('2'), 2);
+  assert('Proxy 6: Rejects negative hop counts fail-closed', resolveTrustProxy('-1') === false, resolveTrustProxy('-1'), false);
+  assert('Proxy 7: Rejects hop counts above the configured safety bound', resolveTrustProxy('11') === false, resolveTrustProxy('11'), false);
+  assert('Proxy 8: Rejects unknown trust-proxy strings fail-closed', resolveTrustProxy('cloud-run') === false, resolveTrustProxy('cloud-run'), false);
+  const spoofedForwardedIp = getClientIp({ ip: '', headers: { 'x-forwarded-for': '198.51.100.99' }, socket: { remoteAddress: '203.0.113.10' } } as any);
+  assert('Proxy 9: Ignores X-Forwarded-For when Express has no trusted req.ip', spoofedForwardedIp === '203.0.113.10', spoofedForwardedIp, '203.0.113.10');
 
   // --------------------------------------------------------------------------
   // TEST GROUP 10: Security Headers & Environment Validation

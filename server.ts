@@ -32,10 +32,11 @@ import { prepareAiChatRequest } from './src/services/aiChatContextContract.ts';
 
 const app = express();
 
-// Behind Cloud Run / a reverse proxy req.ip is the proxy address unless the
-// number of trusted hops is declared, which would collapse every client into a
-// single rate-limit bucket. TRUST_PROXY controls this (default: 1 hop, which
-// matches Cloud Run; set TRUST_PROXY=false when the server is exposed directly).
+// Do not trust forwarded client IP headers unless the actual deployment proxy
+// topology has been verified and TRUST_PROXY is explicitly configured. The
+// default is false; set a bounded hop count only when every request follows that
+// exact trusted proxy path. A wrong hop count can permit IP spoofing or collapse
+// rate-limit buckets.
 app.set('trust proxy', resolveTrustProxy(process.env.TRUST_PROXY));
 
 // CORS is only enabled when an explicit origin allowlist is configured.
