@@ -182,7 +182,7 @@ export function prepareAiChatRequest(body: unknown): AiChatRequestValidation {
         !boundedString(item.content, 6000, true)) {
         return { ok: false, status: 400, error: 'History must contain at most 6 valid user/assistant messages.' };
       }
-      history.push({ role: item.role as 'user' | 'assistant', content: item.content });
+      history.push({ role: item.role as 'user' | 'assistant', content: item.content as string });
     }
   }
 
