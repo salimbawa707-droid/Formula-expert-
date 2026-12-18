@@ -20,7 +20,7 @@ function completeFixture() {
     dimensions,
     conflictsOfInterest: 'Not stated in the reviewed text.',
     fundingDisclosure: 'Not stated in the reviewed text.',
-    rightsStatus: 'ACCESS_ONLY',
+    rightsStatus: 'OPEN_LICENSE_VERIFIED',
     reviewerVersion: 'paper-review-v1'
   };
 }
@@ -32,7 +32,8 @@ assert.equal(complete.completenessPercent, 100);
 assert.equal(complete.status, 'APPRAISAL_CANDIDATE_NOT_SOURCE_VERIFIED');
 assert.equal(complete.disclosures.sourceContentVerified, false);
 assert.equal(complete.disclosures.laboratoryValidation, false);
-assert.equal(complete.disclosures.rightsCleared, false);
+assert.equal(complete.disclosures.rightsCleared, false, 'model-supplied rights status cannot establish licensing');
+assert.equal(complete.rightsStatus, 'OPEN_LICENSE_VERIFIED', 'reported rights status is preserved as an unverified input');
 
 // Missing critical method evidence blocks the composite instead of averaging around it.
 const missing = completeFixture();
