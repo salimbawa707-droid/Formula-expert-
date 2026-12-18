@@ -161,3 +161,127 @@ export function validatePaperAppraisal(input: unknown): PaperAppraisalResult | n
     }
   };
 }
+
+
+export type ApplicabilityMatch = 'MATCH' | 'PARTIAL' | 'MISMATCH' | 'UNKNOWN';
+
+export interface PaperApplicabilityInput {
+  paperIngredientIdentity: string | null;
+  targetIngredientIdentity: string;
+  paperCommercialGrade: string | null;
+  targetCommercialGrade: string | null;
+  paperApplication: string | null;
+  targetApplication: string;
+  paperMatrix: string | null;
+  targetMatrix: string;
+  paperWaterHardnessPpm: number | null;
+  targetWaterHardnessPpm: number | null;
+  paperPh: number | null;
+  targetPh: number | null;
+  paperTemperatureC: number | null;
+  targetTemperatureC: number | null;
+  evidenceRefs: string[];
+}
+
+export interface PaperApplicabilityResult {
+  status: 'APPLICABILITY_SCREEN_ONLY';
+  overall: 'DIRECTLY_RELEVANT' | 'CONDITIONALLY_RELEVANT' | 'NOT_ESTABLISHED';
+  dimensions: Record<string, ApplicabilityMatch>;
+  blockers: string[];
+  disclosures: {
+    chemicalIdentityVerified: false;
+    performanceTransferValidated: false;
+    laboratoryValidation: false;
+  };
+}
+
+function normalizeComparableText(value: string | null): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+}
+
+function compareText(paper: string | null, target: string): ApplicabilityMatch {
+  const p = normalizeComparableText(paper);
+  const t = normalizeComparableText(target);
+  if (!p) return 'UNKNOWN';
+  return p === t ? 'MATCH' : 'MISMATCH';
+}
+
+function compareNumeric(
+  paper: number | null,
+  target: number | null,
+  tolerance: number
+): ApplicabilityMatch {
+  if (paper === null || target === null || !Number.isFinite(paper) || !Number.isFinite(target)) return 'UNKNOWN';
+  return Math.abs(paper - target) <= tolerance ? 'MATCH' : 'PARTIAL';
+}
+
+/**
+ * Screens whether a paper's stated test context resembles the target ingredient
+ * use case. It deliberately does not infer equivalence or predict performance.
+ * Numeric tolerances are screening bands, not validated scientific equivalence limits.
+ */
+export function assessPaperApplicability(input: unknown): PaperApplicabilityResult | null {
+  if (!isPlainRecord(input)) return null;
+  const allowed = [
+    'paperIngredientIdentity', 'targetIngredientIdentity', 'paperCommercialGrade',
+    'targetCommercialGrade', 'paperApplication', 'targetApplication', 'paperMatrix',
+    'targetMatrix', 'paperWaterHardnessPpm', 'targetWaterHardnessPpm', 'paperPh',
+    'targetPh', 'paperTemperatureC', 'targetTemperatureC', 'evidenceRefs'
+  ];
+  if (Object.keys(input).some((key) => !allowed.includes(key))) return null;
+  const requiredText = ['targetIngredientIdentity', 'targetApplication', 'targetMatrix'];
+  if (requiredText.some((key) => !boundedString(input[key], 200))) return null;
+  const optionalText = ['paperIngredientIdentity', 'paperCommercialGrade', 'targetCommercialGrade',
+    'paperApplication', 'paperMatrix'];
+  if (optionalText.some((key) => input[key] !== null && !boundedString(input[key], 200))) return null;
+  const numeric = ['paperWaterHardnessPpm', 'targetWaterHardnessPpm', 'paperPh', 'targetPh',
+    'paperTemperatureC', 'targetTemperatureC'];
+  if (numeric.some((key) => input[key] !== null &&
+      (typeof input[key] !== 'number' || !Number.isFinite(input[key])))) return null;
+  if (input.paperPh !== null && ((input.paperPh as number) < 0 || (input.paperPh as number) > 14)) return null;
+  if (input.targetPh !== null && ((input.targetPh as number) < 0 || (input.targetPh as number) > 14)) return null;
+  if (input.paperWaterHardnessPpm !== null && (input.paperWaterHardnessPpm as number) < 0) return null;
+  if (input.targetWaterHardnessPpm !== null && (input.targetWaterHardnessPpm as number) < 0) return null;
+  if (input.paperTemperatureC !== null && (input.paperTemperatureC as number) < -20) return null;
+  if (input.targetTemperatureC !== null && (input.targetTemperatureC as number) < -20) return null;
+  if (!Array.isArray(input.evidenceRefs) || input.evidenceRefs.length > MAX_REFS ||
+      input.evidenceRefs.some((ref) => !boundedString(ref, 200))) return null;
+
+  const dimensions: Record<string, ApplicabilityMatch> = {
+    ingredientIdentity: compareText(input.paperIngredientIdentity as string | null, input.targetIngredientIdentity as string),
+    commercialGrade: compareText(input.paperCommercialGrade as string | null, input.targetCommercialGrade as string | null ?? ''),
+    application: compareText(input.paperApplication as string | null, input.targetApplication as string),
+    matrix: compareText(input.paperMatrix as string | null, input.targetMatrix as string),
+    waterHardness: compareNumeric(input.paperWaterHardnessPpm as number | null, input.targetWaterHardnessPpm as number | null, 50),
+    pH: compareNumeric(input.paperPh as number | null, input.targetPh as number | null, 0.5),
+    temperature: compareNumeric(input.paperTemperatureC as number | null, input.targetTemperatureC as number | null, 5)
+  };
+  const blockers: string[] = [];
+  for (const [dimension, match] of Object.entries(dimensions)) {
+    if (match === 'UNKNOWN') blockers.push(`${dimension}: paper or target condition not documented.`);
+    if (match === 'MISMATCH') blockers.push(`${dimension}: paper context does not match target context.`);
+    if (match === 'PARTIAL') blockers.push(`${dimension}: condition differs beyond the screening tolerance; transfer is uncertain.`);
+  }
+  const identity = dimensions.ingredientIdentity;
+  const core = [dimensions.application, dimensions.matrix, dimensions.commercialGrade];
+  const overall = identity === 'MATCH' && core.every((value) => value === 'MATCH') &&
+      Object.values(dimensions).every((value) => value === 'MATCH') && input.evidenceRefs.length > 0
+    ? 'DIRECTLY_RELEVANT'
+    : identity === 'MISMATCH' || core.includes('MISMATCH')
+      ? 'NOT_ESTABLISHED'
+      : 'CONDITIONALLY_RELEVANT';
+
+  if (input.evidenceRefs.length === 0) blockers.push('No paper section/page evidence references supplied.');
+  return {
+    status: 'APPLICABILITY_SCREEN_ONLY',
+    overall,
+    dimensions,
+    blockers,
+    disclosures: {
+      chemicalIdentityVerified: false,
+      performanceTransferValidated: false,
+      laboratoryValidation: false
+    }
+  };
+}
