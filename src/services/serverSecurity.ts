@@ -88,20 +88,10 @@ export const serverRateLimiter = new InMemoryRateLimiter();
  * Does not blindly trust forwarded headers without validation.
  */
 export function getClientIp(req: Request): string {
-  // If behind a trusted reverse proxy, express req.ip uses req.app.get('trust proxy')
-  if (req.ip) {
-    return req.ip;
-  }
-
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    const firstIp = forwarded.split(',')[0].trim();
-    if (firstIp && /^[0-9a-fA-F:.]+$/.test(firstIp)) {
-      return firstIp;
-    }
-  }
-
-  return req.socket.remoteAddress || '127.0.0.1';
+  // Express req.ip is derived from the socket and only honors forwarded headers
+  // according to the explicitly configured app trust-proxy policy. Never parse
+  // X-Forwarded-For here: doing so would let callers spoof their rate-limit key.
+  return req.ip || req.socket.remoteAddress || '127.0.0.1';
 }
 
 /**
@@ -1049,24 +1039,27 @@ export function resolveGeminiModel(customModel?: string): string {
 }
 
 /**
- * Parses reverse proxy trust setting ('true', 'false', hop integer, or subnets), defaulting to 1 for Cloud Run.
+ * Parses an explicit reverse-proxy trust setting. The safe default is false:
+ * deployments must opt in only after confirming their proxy topology. "true"
+ * means exactly one trusted hop; positive integer hop counts are bounded to 10.
+ * Unknown strings and invalid numbers fail closed rather than reaching Express.
  */
-export function resolveTrustProxy(trustVal?: string): boolean | number | string {
-  if (trustVal === undefined || trustVal === null || trustVal === '') {
-    return 1;
+export function resolveTrustProxy(trustVal?: string): boolean | number {
+  if (trustVal === undefined || trustVal === null || trustVal.trim() === '') {
+    return false;
   }
-  const trimmed = String(trustVal).trim().toLowerCase();
+  const trimmed = trustVal.trim().toLowerCase();
   if (trimmed === 'true') {
     return 1;
   }
   if (trimmed === 'false' || trimmed === '0') {
     return false;
   }
-  const parsedNum = parseInt(trimmed, 10);
-  if (!isNaN(parsedNum) && String(parsedNum) === trimmed) {
-    return parsedNum;
+  if (/^[1-9]\d*$/.test(trimmed)) {
+    const hops = Number(trimmed);
+    return Number.isSafeInteger(hops) && hops <= 10 ? hops : false;
   }
-  return trustVal;
+  return false;
 }
 
 /**
