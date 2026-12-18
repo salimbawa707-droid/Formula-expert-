@@ -1,4 +1,4 @@
-import { buildPaperAppraisalSidecar } from './paperAppraisalResearchSidecar';
+import { buildPaperAppraisalSidecar } from './paperAppraisalResearchSidecar.ts';
 
 export interface GroundedResearchSource {
   url: string;
