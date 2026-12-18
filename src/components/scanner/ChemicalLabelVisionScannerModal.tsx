@@ -31,7 +31,6 @@ export interface ExtractedChemicalData {
   inciName?: string;
   recommendedRole?: string;
   hazardGHS?: string[];
-  confidenceScore?: number;
   chemicalFormula?: string;
   storageConditions?: string;
   extractedRawText?: string;
@@ -228,22 +227,10 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
         throw new Error(res.error || 'Failed to extract chemical specifications from image.');
       }
     } catch (err: any) {
-      console.warn('Vision extraction failed, falling back to chemical OCR heuristics:', err);
-      // Graceful fallback heuristics
-      const fallback: ExtractedChemicalData = {
-        ingredientName: name.includes('sles') ? 'Sodium Laureth Sulfate (SLES 70%)' : name.includes('labsa') ? 'Linear Alkylbenzene Sulfonic Acid 96%' : 'Scanned Raw Chemical Component',
-        tradeName: name.replace(/\.[^/.]+$/, ''),
-        casNumber: name.includes('labsa') ? '27176-87-0' : name.includes('sles') ? '68585-34-2' : 'Unknown',
-        activeAssayPercentage: name.includes('labsa') ? 96.0 : name.includes('sles') ? 70.0 : 100.0,
-        densityGml: 1.05,
-        pHValue: 7.0,
-        supplier: 'Verified Industrial Supply',
-        recommendedRole: 'Surfactant',
-        hazardGHS: ['Skin Irritant', 'Eye Irritant'],
-        confidenceScore: 82,
-        extractedRawText: 'Extracted via fallback chemical OCR heuristic engine.'
-      };
-      setExtractedData(fallback);
+      console.warn('Vision extraction failed:', err);
+      setExtractedData(null);
+      setErrorMsg('OCR failed. No guessed chemical identity, CAS, assay, density, pH, supplier, or hazard data was inserted. Please retry with a clearer image or enter the data manually.');
+
     } finally {
       setIsAnalyzing(false);
     }
@@ -253,13 +240,14 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
     if (!extractedData || !onAddIngredientToFormula) return;
 
     const ingName = extractedData.ingredientName || extractedData.tradeName || 'Scanned Ingredient';
-    const activePct = extractedData.activeAssayPercentage ?? null;
+    const activePct = extractedData.activeAssayPercentage;
+    if (typeof activePct !== 'number' || !Number.isFinite(activePct) || activePct < 0 || activePct > 100) return;
     const role = extractedData.recommendedRole || 'Component';
 
     onAddIngredientToFormula({
       name: ingName,
       percentage: Number(targetDosagePct) || 5.0,
-      activeMatterPct: Number(activePct),
+      activeMatterPct: activePct,
       role: role,
       casNumber: extractedData.casNumber || undefined,
       densityGml: extractedData.densityGml || undefined,
@@ -443,11 +431,8 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={18} className="text-teal-400" />
                   <span className="text-sm font-bold text-white">Extracted Chemical Specifications</span>
-                  {extractedData.confidenceScore && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">
-                      {extractedData.confidenceScore}% Confidence
-                    </span>
-                  )}
+                  <span className="text-[10px] font-bold text-amber-300">UNVERIFIED OCR — compare every field with original label/COA</span>
+
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -469,7 +454,7 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
                   <span className="text-slate-400 text-[11px] block">Active Assay / Purity</span>
                   <span className="font-mono font-black text-teal-300 text-sm block mt-0.5">
-                    {extractedData.activeAssayPercentage ?? '100'}%
+                    {extractedData.activeAssayPercentage ?? 'N/A'}
                   </span>
                 </div>
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
@@ -487,11 +472,11 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
                 </div>
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
                   <span className="text-slate-400 text-[11px] block">Density (g/mL)</span>
-                  <span className="font-mono text-slate-200 block mt-0.5">{extractedData.densityGml ?? '1.00'}</span>
+                  <span className="font-mono text-slate-200 block mt-0.5">{extractedData.densityGml ?? 'N/A'}</span>
                 </div>
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
-                  <span className="text-slate-400 text-[11px] block">Typical pH Value</span>
-                  <span className="font-mono text-slate-200 block mt-0.5">{extractedData.pHValue ?? 'Neutral'}</span>
+                  <span className="text-slate-400 text-[11px] block">pH (only if printed)</span>
+                  <span className="font-mono text-slate-200 block mt-0.5">{extractedData.pHValue ?? 'N/A'}</span>
                 </div>
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
                   <span className="text-slate-400 text-[11px] block">Lot / Batch Number</span>
@@ -537,7 +522,7 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
                   ) : (
                     <button
                       onClick={handleAddToFormula}
-                      disabled={!onAddIngredientToFormula}
+                      disabled={!onAddIngredientToFormula || typeof extractedData.activeAssayPercentage !== 'number'}
                       className="px-5 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 font-black text-xs shadow-lg transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <Plus size={15} /> Add to Active Formula
