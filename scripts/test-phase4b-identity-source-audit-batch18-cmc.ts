@@ -30,7 +30,7 @@ assert.equal(cells[2], 'Cellulose Gum');
 assert.equal(cells[4], 'cmc-technical;cmc-technical-tech;cmc-technical-pure;cmc-technical-sol');
 assert.equal(cells[10], 'IDENTITY_CANDIDATE_SUPPORTED_SODIUM_CARBOXYMETHYL_CELLULOSE_CAS_9004_32_4');
 assert.equal(cells[11], 'ANIONIC_POLYMERIC_DISPERSANT_AND_ANTI_REDEPOSITION_AGENT_NOT_SURFACTANT');
-assert(cells[15].includes('DS'));
+assert(cells[15].toLowerCase().includes('degree of substitution'));
 assert(cells[15].includes('activeDefault 50'));
 
 const expectedDefaults: Record<string, number> = {
