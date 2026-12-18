@@ -142,3 +142,53 @@ export function validateFormulaChatContext(value: unknown): SafeFormulaChatConte
 
   return safe;
 }
+
+export type SafeAiChatHistoryItem = { role: 'user' | 'assistant'; content: string };
+export type PreparedAiChatRequest = {
+  message: string;
+  history: SafeAiChatHistoryItem[];
+  context?: SafeFormulaChatContext;
+};
+export type AiChatRequestValidation =
+  | { ok: true; value: PreparedAiChatRequest }
+  | { ok: false; status: 400 | 413; error: string };
+
+const CHAT_BODY_KEYS = new Set(['message', 'history', 'context']);
+const HISTORY_KEYS = new Set(['role', 'content']);
+
+/**
+ * Exact request-body boundary shared by the Express route and adversarial tests.
+ * Unknown top-level/history fields are rejected rather than forwarded downstream.
+ */
+export function prepareAiChatRequest(body: unknown): AiChatRequestValidation {
+  if (!isPlainRecord(body) || !hasOnlyKeys(body, CHAT_BODY_KEYS)) {
+    return { ok: false, status: 400, error: 'Request body must contain only message, history, and context.' };
+  }
+  if (typeof body.message !== 'string' || !body.message.trim()) {
+    return { ok: false, status: 400, error: 'Field "message" is required and must be a non-empty string.' };
+  }
+  if (body.message.length > 12_000) {
+    return { ok: false, status: 413, error: 'Message is too long. Maximum length is 12000 characters.' };
+  }
+
+  const history: SafeAiChatHistoryItem[] = [];
+  if (body.history !== undefined) {
+    if (!Array.isArray(body.history) || body.history.length > 6) {
+      return { ok: false, status: 400, error: 'History must contain at most 6 valid user/assistant messages.' };
+    }
+    for (const item of body.history) {
+      if (!isPlainRecord(item) || !hasOnlyKeys(item, HISTORY_KEYS) ||
+        !['user', 'assistant'].includes(String(item.role)) ||
+        !boundedString(item.content, 6000, true)) {
+        return { ok: false, status: 400, error: 'History must contain at most 6 valid user/assistant messages.' };
+      }
+      history.push({ role: item.role as 'user' | 'assistant', content: item.content });
+    }
+  }
+
+  const context = body.context === undefined ? undefined : validateFormulaChatContext(body.context);
+  if (body.context !== undefined && !context) {
+    return { ok: false, status: 400, error: 'Context does not match the supported formula-context schema or exceeds an allowed bound.' };
+  }
+  return { ok: true, value: { message: body.message, history, ...(context ? { context } : {}) } };
+}
