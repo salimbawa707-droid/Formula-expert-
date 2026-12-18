@@ -12,8 +12,8 @@
  * ============================================================================
  */
 
-import { AUTHORITATIVE_HLB_BENCHMARKS } from '../../utils/hlbEngine';
-import { STANDARD_ACTIVE_MATTER_REFERENCE_VALUES } from '../../utils/activeMatterEngine';
+import { AUTHORITATIVE_HLB_BENCHMARKS } from '../../utils/hlbEngine.ts';
+import { STANDARD_ACTIVE_MATTER_REFERENCE_VALUES } from '../../utils/activeMatterEngine.ts';
 
 export type IdentityStatus = 'IDENTIFIED' | 'PARTIALLY_IDENTIFIED' | 'AMBIGUOUS' | 'UNKNOWN';
 

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "reportType": "CURRENT_FORMULAS_STATUS_AUDIT",
-    "generationTimestamp": "2026-11-25T03:58:46.296Z",
+    "generationTimestamp": "2026-12-17T21:40:12.803Z",
     "formulaSource": "src/data/formulas.ts",
     "taxonomySource": "src/domain/productTaxonomy.ts",
     "scientificEngines": [
@@ -30,8 +30,9 @@
       "CAR_SHAMPOO"
     ],
     "statusDistribution": {
-      "INSUFFICIENT_DATA": 31,
-      "INCOMPATIBLE": 8
+      "SCIENTIFICALLY_INVALID": 13,
+      "INSUFFICIENT_DATA": 20,
+      "INCOMPATIBLE": 6
     }
   },
   "formulas": [
@@ -50,9 +51,13 @@
       "activeTarget": "10-25",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -76,9 +81,13 @@
       "activeTarget": "10-25",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -104,7 +113,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -128,9 +138,13 @@
       "activeTarget": "10-22",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -156,7 +170,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -182,7 +197,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -206,9 +222,13 @@
       "activeTarget": "12-28",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -232,9 +252,13 @@
       "activeTarget": "12-28",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -260,7 +284,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -281,19 +306,20 @@
       "phTarget": "8.5-11.5",
       "phPass": false,
       "activePct": null,
-      "activeTarget": "2-10",
+      "activeTarget": "4-10",
       "activePass": false,
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
         "Active Matter Inputs Are Not Fully Source-Verified",
         "Water Hardness Is an Assumed Screening Scenario"
       ],
-      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-11.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 2-10%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
+      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-11.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 4-10%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
     {
       "index": 11,
@@ -307,19 +333,20 @@
       "phTarget": "8.5-11.5",
       "phPass": false,
       "activePct": null,
-      "activeTarget": "2-10",
+      "activeTarget": "4-10",
       "activePass": false,
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
         "Active Matter Inputs Are Not Fully Source-Verified",
         "Water Hardness Is an Assumed Screening Scenario"
       ],
-      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-11.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 2-10%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
+      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-11.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 4-10%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
     {
       "index": 12,
@@ -338,7 +365,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -365,6 +393,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Cationic surfactant prohibited for Floor Cleaner"
       ],
       "majorWarnings": [
@@ -391,7 +420,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -415,9 +445,13 @@
       "activeTarget": "3-8",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -443,7 +477,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -469,7 +504,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -495,7 +531,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -519,14 +556,20 @@
       "activeTarget": "1-4",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INCOMPATIBLE",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
+        "Active Matter Conflicts With Commercial Grade (Hydrochloric Acid 33% (HCl Technical))",
+        "Active Matter Conflicts With Commercial Grade (Tallow Amine Ethoxylate / Amine Oxide Acid Thickener)",
         "Equilibrium pH Unavailable",
-        "Microbial Spoilage Risk (Unpreserved Aqueous System)"
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked",
+        "Microbial Spoilage Risk (Unpreserved Aqueous System)",
+        "Total Acid-Stable Surfactant Out of Specification"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
-        "Active Matter Inputs Are Not Fully Source-Verified"
+        "Active Matter Inputs Are Not Fully Source-Verified",
+        "Active Surfactant Below Category Minimum"
       ],
       "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 0-1.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 1-4%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
@@ -547,7 +590,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -570,9 +614,13 @@
       "activeTarget": "2-6",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INCOMPATIBLE",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
+        "Active Matter Conflicts With Commercial Grade (Hydrochloric Acid 33% (HCl Technical))",
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked",
         "Microbial Spoilage Risk (Unpreserved Aqueous System)",
         "Total Acid-Stable Surfactant Out of Specification"
       ],
@@ -600,7 +648,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -627,6 +676,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Microbial Spoilage Risk (Unpreserved Aqueous System)"
       ],
       "majorWarnings": [
@@ -654,6 +704,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Cationic surfactant prohibited for Bathroom Cleaner"
       ],
       "majorWarnings": [
@@ -675,18 +726,19 @@
       "phTarget": "8.5-10.5",
       "phPass": false,
       "activePct": null,
-      "activeTarget": "0.5-2.5",
+      "activeTarget": "1-2.5",
       "activePass": false,
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
         "Active Matter Inputs Are Not Fully Source-Verified"
       ],
-      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 0.5-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
+      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 1-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
     {
       "index": 26,
@@ -700,18 +752,19 @@
       "phTarget": "8.5-10.5",
       "phPass": false,
       "activePct": null,
-      "activeTarget": "0.5-2.5",
+      "activeTarget": "1-2.5",
       "activePass": false,
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
         "Active Matter Inputs Are Not Fully Source-Verified"
       ],
-      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 0.5-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
+      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 1-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
     {
       "index": 27,
@@ -725,18 +778,19 @@
       "phTarget": "8.5-10.5",
       "phPass": false,
       "activePct": null,
-      "activeTarget": "0.5-2.5",
+      "activeTarget": "1-2.5",
       "activePass": false,
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
         "Active Matter Inputs Are Not Fully Source-Verified"
       ],
-      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 0.5-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
+      "issuesSummary": "pH=INSUFFICIENT_DATA (tgt 8.5-10.5) | Active=INSUFFICIENT_DATA_OR_UNVERIFIED (tgt 1-2.5%) | Incompat=[pH unavailable; compatibility calculation not evaluated.]; NOT_LAB_VALIDATED"
     },
     {
       "index": 28,
@@ -755,7 +809,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -778,9 +833,13 @@
       "activeTarget": "4-15",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Amino-Functional Silicone Emulsion (35%))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -805,7 +864,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -828,9 +888,13 @@
       "activeTarget": "8-16",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -855,7 +919,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -878,9 +943,13 @@
       "activeTarget": "8-16",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -906,6 +975,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Microbial Spoilage Risk (Unpreserved Aqueous System)"
       ],
       "majorWarnings": [
@@ -933,6 +1003,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Microbial Spoilage Risk (Unpreserved Aqueous System)"
       ],
       "majorWarnings": [
@@ -960,6 +1031,7 @@
       "qgStatus": "INCOMPATIBLE",
       "blockingIssues": [
         "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
         "Microbial Spoilage Risk (Unpreserved Aqueous System)"
       ],
       "majorWarnings": [
@@ -986,7 +1058,8 @@
       "compatible": false,
       "qgStatus": "INSUFFICIENT_DATA",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -1010,9 +1083,13 @@
       "activeTarget": "8-18",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -1036,9 +1113,13 @@
       "activeTarget": "8-18",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
-        "Equilibrium pH Unavailable"
+        "Active Matter Conflicts With Commercial Grade (Sodium Chloride (Vacuum Salt))",
+        "Equilibrium pH Unavailable",
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",

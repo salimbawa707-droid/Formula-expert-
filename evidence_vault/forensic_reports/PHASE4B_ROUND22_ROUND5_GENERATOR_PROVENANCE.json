@@ -1,0 +1,44 @@
+{
+  "audit_id": "PHASE4B-ROUND22-ROUND5-GENERATOR-PROVENANCE",
+  "decision": "GENERATOR_NOT_ESTABLISHED_AS_PROVENANCE_SOURCE",
+  "historical_27982_status": "UNREPRODUCED_HISTORICAL_CLAIM",
+  "contract": {
+    "generator_target_dir": "data/evidence/zenodo_18961871",
+    "canonical_ledger_dir": "evidence_vault/datasets/zenodo_18961871",
+    "writes_to_canonical_ledger_directory": false,
+    "generator_output_headers": [
+      "filename",
+      "sheet_name",
+      "total_rows",
+      "header_rows",
+      "metadata_rows",
+      "blank_rows",
+      "computed_valid_observations"
+    ],
+    "committed_ledger_headers": [
+      "filename",
+      "sheet_name",
+      "used_range_rows",
+      "header_rows",
+      "metadata_rows",
+      "blank_rows",
+      "numeric_rows",
+      "numeric_cells"
+    ],
+    "generator_schema_matches_committed_ledger": false,
+    "author_reported_counts_are_metadata": true,
+    "generator_computes_numeric_bearing_rows": true,
+    "generator_derives_historical_27982_from_row_membership": false,
+    "generator_contract_reproduces_committed_ledger": false
+  },
+  "findings": [
+    "Generator writes to a different directory than the committed canonical ledger.",
+    "Generator CSV schema differs from the committed canonical ledger schema.",
+    "Historical reportedCount values are copied as metadata, not derived from source-row membership.",
+    "No conclusion is made about the original author's physical-observation counting rule."
+  ],
+  "governance": {
+    "phase4b": "OPEN",
+    "phase5": "LOCKED"
+  }
+}

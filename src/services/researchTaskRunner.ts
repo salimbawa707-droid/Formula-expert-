@@ -33,7 +33,7 @@ import {
   type ResearchRequest,
   type WebSearchResultSource
 } from './ingredientResearchService';
-import { buildStructuredResearchPlan, type StructuredResearchPlan } from './researchQueryPlanner';
+import { buildStructuredResearchPlan, type StructuredResearchPlan } from './ingredientResearchPlan';
 
 // =============================================================================
 // DISABLED-BY-DEFAULT EXTERNAL PROVIDER STATUS (EXA / FIRECRAWL)

@@ -1,4 +1,4 @@
-import { ProductCategoryId } from './domain/productTaxonomy';
+import type { ProductCategoryId } from './domain/productTaxonomy.ts';
 
 export type { ProductCategoryId };
 

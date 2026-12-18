@@ -1,5 +1,5 @@
-import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary';
-import { IngredientIdentitySSOT } from '../domain/ingredients/ingredientIdentitySSOT';
+import { UNIVERSAL_INGREDIENTS } from './universalIngredientLibrary.ts';
+import { IngredientIdentitySSOT } from '../domain/ingredients/ingredientIdentitySSOT.ts';
 
 export type IngredientIdentityCoverageStatus =
   | 'EXACT_CAS_INCI_SSOT_MATCH'

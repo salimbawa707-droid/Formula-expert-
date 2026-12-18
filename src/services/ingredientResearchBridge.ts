@@ -1,6 +1,7 @@
 import { db, ResearchedIngredientRecord } from '../db/database';
 import { FormulationIngredient } from '../types';
 import { IngredientResearchService, MultiSourceResearchResult } from './ingredientResearchService';
+import { buildResearchCacheKey } from './ingredientResearchPlan';
 import { UNIVERSAL_INGREDIENTS, resolveUniversalIngredientIdentity } from '../data/universalIngredientLibrary';
 
 /**
@@ -219,7 +220,12 @@ export class IngredientResearchBridge {
 
     const normProps = Array.from(new Set((options?.properties || []).map((p) => p.trim().toLowerCase()).filter(Boolean))).sort().join(',');
     const normJurisdiction = (options?.jurisdiction || '').trim().toUpperCase();
-    const scopedKey = `${this.normalize(name)}|${this.normalize(options?.grade || '')}|${normProps}|${normJurisdiction}`;
+    const scopedKey = buildResearchCacheKey({
+      ingredientName: this.normalize(name),
+      grade: this.normalize(options?.grade || ''),
+      properties: options?.properties,
+      jurisdiction: options?.jurisdiction
+    });
     const legacyKey = `${this.normalize(name)}|${this.normalize(options?.grade || '')}`;
 
     let cached: ResearchedIngredientRecord | undefined;

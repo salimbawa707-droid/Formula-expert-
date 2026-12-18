@@ -1,8 +1,8 @@
-import { FormulationIngredient } from '../types';
-import { UNIVERSAL_INGREDIENTS, UniversalIngredient } from '../data/universalIngredientLibrary';
-import { validateActiveMatterInput } from './activeMatterInputGuard';
-import { ActiveMatterResultObject } from './activeMatterValidation';
-import { resolveFunctionalRoutingForIngredient } from '../data/ingredientFunctionalRouting';
+import type { FormulationIngredient } from '../types.ts';
+import { UNIVERSAL_INGREDIENTS, type UniversalIngredient } from '../data/universalIngredientLibrary.ts';
+import { validateActiveMatterInput } from './activeMatterInputGuard.ts';
+import { ActiveMatterResultObject } from './activeMatterValidation.ts';
+import { resolveFunctionalRoutingForIngredient } from '../data/ingredientFunctionalRouting.ts';
 
 /**
  * ============================================================================
