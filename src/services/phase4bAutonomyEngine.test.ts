@@ -85,13 +85,15 @@ const forgedPlan = {
   blockers: []
 };
 assert.equal(forgedPlan.closureReady, true);
-const forgedAttempt = await runPhase4BAutomation(baseline, {
-  PHASE4B_CLOSURE_REVIEW: async () => ({
-    status: 'COMPLETED',
-    summary: 'This handler must not run for a forged plan.'
-  })
-});
-assert.equal(forgedAttempt.closureReady, false, 'runner must derive closure eligibility from evidence, not a caller-supplied plan');
-assert.equal(forgedAttempt.tasks.find(task => task.id === 'PHASE4B_CLOSURE_REVIEW')?.status, 'BLOCKED');
+await assert.rejects(
+  () => runPhase4BAutomation(forgedPlan as unknown as Phase4BEvidenceState, {
+    PHASE4B_CLOSURE_REVIEW: async () => ({
+      status: 'COMPLETED',
+      summary: 'This handler must never run for a forged plan.'
+    })
+  }),
+  /must be a non-negative safe integer/,
+  'runner must reject a caller-forged plan instead of accepting its closureReady flag'
+);
 
 console.log('phase4bAutonomyEngine.test: PASS');
