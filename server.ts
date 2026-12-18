@@ -28,6 +28,7 @@ import {
 import { canonicalHash, toCanonicalSafeValue } from './src/utils/eccSecurityEnvelope.ts';
 import { validateLabelOcrExtraction } from './src/services/labelOcrContract.ts';
 import { finalizeIngredientResearchCandidate } from './src/services/ingredientResearchEvidence.ts';
+import { prepareAiChatRequest } from './src/services/aiChatContextContract.ts';
 
 const app = express();
 
@@ -149,22 +150,11 @@ app.post(
   payloadSizeValidator(256 * 1024),
   async (req: Request, res: Response) => {
   try {
-    const { message, history, context } = req.body;
-
-    if (typeof message !== 'string' || !message.trim()) {
-      return res.status(400).json({ error: 'Field "message" is required and must be a non-empty string.' });
+    const prepared = prepareAiChatRequest(req.body);
+    if (prepared.ok === false) {
+      return res.status(prepared.status).json({ error: prepared.error });
     }
-    if (message.length > 12_000) {
-      return res.status(413).json({ error: 'Message is too long. Maximum length is 12000 characters.' });
-    }
-    if (history !== undefined && (!Array.isArray(history) || history.length > 6 ||
-      history.some((item: any) => !item || !['user', 'assistant'].includes(item.role) ||
-        typeof item.content !== 'string' || item.content.length > 6000))) {
-      return res.status(400).json({ error: 'History must contain at most 6 valid user/assistant messages.' });
-    }
-    if (context !== undefined && (!context || typeof context !== 'object' || Array.isArray(context))) {
-      return res.status(400).json({ error: 'Context must be a JSON object.' });
-    }
+    const { message, history, context } = prepared.value;
 
     const systemInstruction = `You are the Lead Scientific Formulator and Industrial Detergent Chemistry AI for Detergent Formula Expert.
 Your knowledge covers:
@@ -178,7 +168,7 @@ Format answers with precise scientific rationale, step-by-step chemical advice, 
 Support questions in English, Hindi, and Hinglish. Always maintain safety precautions for strong bases (NaOH/KOH) and acids (LABSA).`;
 
     let contextSnippet = '';
-    if (context && typeof context === 'object') {
+    if (context) {
       contextSnippet = `\n\n[ACTIVE FORMULATION CONTEXT]\n` +
         `Formula Name: ${context.formulaName || 'Unnamed'}\n` +
         `Product Category: ${context.productCategory || 'Detergent'}\n` +
