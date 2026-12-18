@@ -27,7 +27,7 @@ import {
 } from './src/services/ingredientResearchPlan.ts';
 import { canonicalHash, toCanonicalSafeValue } from './src/utils/eccSecurityEnvelope.ts';
 import { validateLabelOcrExtraction } from './src/services/labelOcrContract.ts';
-import { auditIngredientPropertyEvidence } from './src/services/ingredientResearchEvidence.ts';
+import { finalizeIngredientResearchCandidate } from './src/services/ingredientResearchEvidence.ts';
 
 const app = express();
 
@@ -758,51 +758,21 @@ Output valid JSON only with NO markdown fences, no conversational text.`;
       });
     }
 
-    // Model-extracted values remain candidate data until a human checks the
-    // original manufacturer TDS/COA. Never trust the model's self-declared
-    // VERIFIED flag or requiresUserApproval=false.
-    // Require a per-property attribution candidate to an exact HTTPS URL in
-    // Google grounding metadata. This is not proof that the excerpt supports
-    // the value; unsupported/unattributed values are withheld as null.
-    const propertyEvidenceAudit = auditIngredientPropertyEvidence(
-      parsed.parameters,
-      parsed.propertyEvidence,
-      groundedSources
-    );
-    parsed.parameters = propertyEvidenceAudit.parameters;
-    parsed.propertyEvidenceAudit = propertyEvidenceAudit.records;
-    parsed.withheldProperties = propertyEvidenceAudit.withheldProperties;
-    parsed.evidenceClassification = 'UNVERIFIED_PROPERTY_ATTRIBUTION';
-    delete parsed.propertyEvidence;
-
-    parsed.sources = groundedSources;
-    parsed.queryPlan = structuredPlan;
-    // Preserve the more specific property-attribution classification; these
-    // values remain unverified and are not supplier or laboratory evidence.
-    parsed.evidenceClassification = 'UNVERIFIED_PROPERTY_ATTRIBUTION';
-    parsed.requiresUserApproval = true;
-    parsed.status = 'NEEDS_VERIFICATION';
-    parsed.auditReceiptHash = canonicalHash(toCanonicalSafeValue({
+    // One deterministic boundary owns property attribution, provenance and
+    // fail-closed verification status. Model-supplied VERIFIED flags/provenance
+    // are discarded; the returned values remain unverified candidates.
+    const auditReceiptHash = canonicalHash(toCanonicalSafeValue({
       ingredientName: cleanName,
       grade: cleanGrade || null,
       jurisdiction: cleanJurisdiction,
       cacheKey: structuredPlan.cacheKey,
       sourceUrls: groundedSources.map((s: any) => s.url)
     }));
-    parsed.provenance = {
-      activeMatter: {
-        value: parsed.parameters.activeMatter ?? null,
-        source: 'Gemini extraction; original document requires human verification',
-        sourceUrl: '',
-        status: 'AI_SUMMARY'
-      },
-      pH: {
-        value: parsed.parameters.pH ?? null,
-        source: 'Gemini extraction; original document requires human verification',
-        sourceUrl: '',
-        status: 'AI_SUMMARY'
-      }
-    };
+    parsed = finalizeIngredientResearchCandidate(parsed, {
+      groundedSources,
+      queryPlan: structuredPlan,
+      auditReceiptHash
+    });
 
     return res.json(parsed);
   } catch (err: any) {
