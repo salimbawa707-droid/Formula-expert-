@@ -107,3 +107,59 @@ export function auditIngredientPropertyEvidence(
 
   return { parameters: safeParameters, records, withheldProperties };
 }
+
+
+export interface IngredientResearchCandidateContext {
+  groundedSources: GroundedResearchSource[];
+  queryPlan: unknown;
+  auditReceiptHash: string;
+}
+
+/**
+ * Final response boundary used by the research API. It deliberately discards
+ * model-asserted provenance/verification flags and always emits an unverified
+ * candidate. This is an attribution audit, not proof of source correctness.
+ */
+export function finalizeIngredientResearchCandidate(
+  candidate: Record<string, unknown>,
+  context: IngredientResearchCandidateContext
+): Record<string, unknown> {
+  const parameters = candidate.parameters && typeof candidate.parameters === 'object' &&
+    !Array.isArray(candidate.parameters)
+    ? candidate.parameters as Record<string, unknown>
+    : {};
+  const audit = auditIngredientPropertyEvidence(
+    parameters,
+    candidate.propertyEvidence,
+    context.groundedSources
+  );
+
+  const result: Record<string, unknown> = {
+    ...candidate,
+    parameters: audit.parameters,
+    propertyEvidenceAudit: audit.records,
+    withheldProperties: audit.withheldProperties,
+    sources: context.groundedSources,
+    queryPlan: context.queryPlan,
+    evidenceClassification: 'UNVERIFIED_PROPERTY_ATTRIBUTION',
+    requiresUserApproval: true,
+    status: 'NEEDS_VERIFICATION',
+    auditReceiptHash: context.auditReceiptHash,
+    provenance: {
+      activeMatter: {
+        value: audit.parameters.activeMatter ?? null,
+        source: 'Gemini extraction; original document requires human verification',
+        sourceUrl: '',
+        status: 'AI_SUMMARY'
+      },
+      pH: {
+        value: audit.parameters.pH ?? null,
+        source: 'Gemini extraction; original document requires human verification',
+        sourceUrl: '',
+        status: 'AI_SUMMARY'
+      }
+    }
+  };
+  delete result.propertyEvidence;
+  return result;
+}
