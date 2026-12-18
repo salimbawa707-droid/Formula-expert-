@@ -1,3 +1,5 @@
+import { buildPaperAppraisalSidecar } from './paperAppraisalResearchSidecar.ts';
+
 export interface GroundedResearchSource {
   url: string;
 }
@@ -118,7 +120,8 @@ export interface IngredientResearchCandidateContext {
 /**
  * Final response boundary used by the research API. It deliberately discards
  * model-asserted provenance/verification flags and always emits an unverified
- * candidate. This is an attribution audit, not proof of source correctness.
+ * candidate. Paper appraisal is preserved only as a validated sidecar and
+ * cannot alter ingredient properties, verification, or calculation readiness.
  */
 export function finalizeIngredientResearchCandidate(
   candidate: Record<string, unknown>,
@@ -133,6 +136,7 @@ export function finalizeIngredientResearchCandidate(
     candidate.propertyEvidence,
     context.groundedSources
   );
+  const paperAppraisalContext = buildPaperAppraisalSidecar(candidate.paperAppraisals);
 
   const result: Record<string, unknown> = {
     ...candidate,
@@ -160,6 +164,18 @@ export function finalizeIngredientResearchCandidate(
       }
     }
   };
+  if (paperAppraisalContext) result.paperAppraisalContext = paperAppraisalContext;
+  else delete result.paperAppraisalContext;
+  delete result.paperAppraisals;
   delete result.propertyEvidence;
+  // These are derived engine outputs, never model-authored research fields.
+  delete result.calculationReady;
+  delete result.authoritativeCalculationReady;
+  delete result.verified;
+  delete result.labVerified;
+  delete result.sourceIdentityVerified;
+  delete result.sourceContentVerified;
+  delete result.rightsCleared;
+  delete result.laboratoryValidation;
   return result;
 }
