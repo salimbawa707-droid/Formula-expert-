@@ -43,5 +43,13 @@ Tracks every reconciled PR #148 update, CI repair, adapted ECC module, and verif
 - `bun run src/services/formulaIngredientResearchPipeline.test.ts` & `ingredientResearchRouting.test.ts`: **PASS**
 - `bun run src/utils/__tests__/serverSecurityAndTruthfulHealth.test.ts`: **PASS**
 - `bun run scripts/test-phase4b-identity-source-audit-batch18-cmc.ts`: **PASS**
-- `bun run test:all`: **141/142 modules PASS (5734/5735 assertions PASS)** — P1-8 recovered to **17/17 PASS**; sole failure is pre-existing `p0RemediationScientificVsLabValidation.regression.test.ts` TEST 29 (`CANONICAL_LAB_INSTRUMENTS[0].nextCalibrationDate = '2026-12-15'` expired vs `2026-12-17`, intentionally kept fail-closed without faking calibration dates).
+- `bun run test:all`: **Historical result at the earlier reconciliation snapshot only** — 141/142 modules and 5734/5735 assertions passed; the single remaining failure was the synthetic calibration-date fixture subsequently repaired in PR #149. Do not treat this historical count as the current main-branch result.
 - Evidence guardrails (`verify_engine_inventory.mjs` 62/65/94, `audit_engine_import_graph.mjs`, `audit_93_candidate_capability_graph.mjs`, `audit_93_candidate_symbol_invocations.mjs`, and Python `evidence_vault` tests): **PASS**
+
+
+## Remote verification update — 2026-12-18
+
+- PR #149 (`0f55e08a5c71b966420638763b076f9613932210`) was merged by squash as `6285f44c78b12509537a9107877489fafd9f5ef5` after all 7 exact-head pull-request jobs passed, including Android WebView persistence/download instrumentation.
+- The post-merge `main` push workflow (`50245377220`) completed successfully: all 6 applicable jobs passed. Android instrumentation is a PR-only job and was already green in PR #149.
+- PR #148 remains open/draft at `d8f621b82fba7da619b08e9df51a050a84a4552e`, `mergeable=false`, 4 commits behind `main`; no exact-head pull-request workflow run was found. Its reconciliation and merge are still blocked.
+- These CI results establish software checks only. They do not establish supplier-grade SDS/received-lot CoA coverage or laboratory validation; Phase 4B remains OPEN and Phase 5 LOCKED.

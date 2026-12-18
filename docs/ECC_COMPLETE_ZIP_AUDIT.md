@@ -1,7 +1,7 @@
 # ECC ZIP Complete Audit (`SCI-LAB_ECC_Selected_Resources.zip`)
 
 **Archive Inspected**: `SCI-LAB_ECC_Selected_Resources.zip` (`86,667` bytes, `35` files total: `2` integration metadata files under `SCI-LAB_ECC_SELECTED/` + `33` ECC files under `ECC-main/`)  
-**Target Codebase**: Formula Expert / SCI-LAB (`formula-expert-forensic`, v2.5.0, reconciled with PR #148 `audit/phase4b-batch9-micg098-100` @ `84d609cf31b8d49869b0ce1a5a550baaf37a7d45`)  
+**Target Codebase**: Formula Expert / SCI-LAB `main`, rechecked against the current remote tree on 2026-12-18. The original integration baseline referenced PR #148 at `84d609cf31b8d49869b0ce1a5a550baaf37a7d45`; PR #148 has since advanced to `d8f621b82fba7da619b08e9df51a050a84a4552e` and remains an unmerged, divergent draft.  
 **Existing PR #148 References**: Cross-referenced with `docs/ECC_ZIP_EXTRACTION_AND_INTEGRATION_MAP.md`, `docs/PHASE4B_ECC_RESEARCH_WORKFLOW.md`, and `docs/PHASE4B_BOUNDED_AUTONOMY_ENGINE.md` without duplicating existing PR #148 modules.
 
 ---
@@ -19,7 +19,7 @@ Every file in `SCI-LAB_ECC_Selected_Resources.zip` is classified under exactly o
 |---|---|---|---|---|---|
 | 1 | `SCI-LAB_ECC_SELECTED/README_SCI-LAB_INTEGRATION.md` | Curated ECC subset selection guide for SCI-LAB | **Already existed** | `docs/ECC_ZIP_EXTRACTION_AND_INTEGRATION_MAP.md`, `docs/ECC_*` | Framing already documented in PR #148; reconciled in `docs/ECC_*`. |
 | 2 | `SCI-LAB_ECC_SELECTED/MANIFEST.json` | SHA-256 inventory of the 33 ECC files | **Adapted** | `docs/ECC_COMPLETE_ZIP_AUDIT.md` | Used as authoritative checklist for 35-file reconciliation. |
-| 3 | `ECC-main/.agents/skills/deep-research/SKILL.md` | Property/jurisdiction query decomposition & source-grounded synthesis | **Already existed** / **Integrated** (enhanced) | `src/services/ingredientResearchPlan.ts`, `src/services/ingredientResearchService.ts`, `src/services/ingredientResearchBridge.ts`, `server.ts` | Core planner already existed in PR #148 (`ingredientResearchPlan.ts`); enhanced with `buildResearchCacheKey`, `buildStructuredResearchPlan`, 7-state `ScientificEvidenceClassification`, SDS-vs-CoA guards, and data-only source serialization. |
+| 3 | `ECC-main/.agents/skills/deep-research/SKILL.md` | Property/jurisdiction query decomposition & source-grounded synthesis | **Already existed** | `src/services/ingredientResearchPlan.ts`, `src/services/ingredientResearchService.ts`, `src/services/ingredientResearchBridge.ts`, `server.ts` | Core planner already existed in PR #148 (`ingredientResearchPlan.ts`); enhanced with `buildResearchCacheKey`, `buildStructuredResearchPlan`, 7-state `ScientificEvidenceClassification`, SDS-vs-CoA guards, and data-only source serialization. |
 | 4 | `ECC-main/.agents/skills/exa-search/SKILL.md` | Exa/Firecrawl MCP search & crawl workflow | **Deferred** | `src/services/researchTaskRunner.ts` (`getExternalResearchProviderStatuses`) | Kept explicitly disabled-by-default (`EXA_API_KEY` and `FIRECRAWL_API_KEY` unconfigured); no fake credentials. |
 | 5 | `ECC-main/.agents/skills/eval-harness/SKILL.md` | Deterministic graders, `pass@k` / `pass^k`, baseline-vs-candidate deltas | **Adapted** | `src/utils/scientificAiEvalHarness.ts`, `tests/ecc-integration/scientificAiEvalHarness.test.ts` | Adapted to 10 detergent R&D scientific failure modes; standalone offline eval test suite (`test:ecc`). |
 | 6 | `ECC-main/.agents/skills/module-regression/SKILL.md` | Per-module regression discipline | **Already existed** | `package.json` (`test:all`, `test:phase6`, `test:phase5b2`), `scripts/test-*.ts` | Enforced across SCI-LAB test scripts; supplemented by `test:ecc`. |
@@ -38,7 +38,7 @@ Every file in `SCI-LAB_ECC_Selected_Resources.zip` is classified under exactly o
 | 19 | `ECC-main/scripts/lib/eval-harness/capsule.js` | Hash-linked append-only journal + tamper/truncation check | **Adapted** | `src/utils/eccSecurityEnvelope.ts`, `src/services/ingredientResearchService.ts` (`research_audit_chain`), `src/services/researchTaskRunner.ts` | Storage decoupled from `fs` so browser IndexedDB (`research_audit_chain`) + Node both work cleanly. |
 | 20 | `ECC-main/scripts/lib/eval-harness/receipt.js` | Offline-verifiable canonical execution receipt builder & verifier | **Integrated** | `src/utils/eccSecurityEnvelope.ts`, `server.ts`, `src/services/researchTaskRunner.ts`, `src/utils/scientificAiEvalHarness.ts` | Emitted as `auditReceiptHash` on `/api/ai/research-ingredient` & `researchMultiSource`, plus `ExecutionReceipt` on task/eval runs. |
 | 21 | `ECC-main/scripts/lib/eval-harness/replay.js` | Declared tool `FixtureStore` (`args_hash`/`response_hash`, `SE0`–`SE2` max effect) | **Adapted** | `src/services/researchTaskRunner.ts` (`MemoryFixtureStore`, `createDeclaredToolReplayer`) | Adapted as in-memory library & tested in `boundedResearchRunner.test.ts`; synchronous Express route unchanged. |
-| 22 | `ECC-main/scripts/lib/eval-harness/gate.js` | Baseline-vs-candidate gate, reward-hack tripwires, `gate.isolation_required` | **Adapted** (Tripwires) / **Deferred** (Subprocess OS sandbox) | `src/utils/scientificAiEvalHarness.ts` (`refuseUnisolatedSubprocessEval`, `detectRewardHacks`) | Static tripwires integrated in offline eval suite; OS subprocess execution stays fail-closed (`gate.isolation_required`). |
+| 22 | `ECC-main/scripts/lib/eval-harness/gate.js` | Baseline-vs-candidate gate, reward-hack tripwires, `gate.isolation_required` | **Adapted** | `src/utils/scientificAiEvalHarness.ts` (`refuseUnisolatedSubprocessEval`, `detectRewardHacks`) | Static tripwires integrated in offline eval suite; OS subprocess execution stays fail-closed (`gate.isolation_required`) and is separately counted as deferred capability. |
 | 23 | `ECC-main/scripts/lib/eval-harness/retrospective.js` | Multi-run capsule failure clustering & lessons learned | **Deferred** | `docs/ECC_REMAINING_WORK.md` | Deferred until persistent multi-run eval archive exists. |
 | 24 | `ECC-main/scripts/lib/eval-harness/index.js` | CommonJS barrel file for ECC Node harness | **Not applicable** | N/A | Repo uses `"type": "module"` ESM TypeScript exports. |
 | 25 | `ECC-main/scripts/eval-harness.js` | CommonJS CLI runner for ECC harness | **Not applicable** | `tests/ecc-integration/run-all.ts` | Replaced by Bun/TypeScript `bun run test:ecc` test runner. |
@@ -58,7 +58,16 @@ Every file in `SCI-LAB_ECC_Selected_Resources.zip` is classified under exactly o
 ## 2. Classification Totals (35 / 35 Accounted)
 
 - **Integrated**: 2 (`envelope.js`, `receipt.js`)
-- **Adapted**: 6 (`MANIFEST.json`, `eval-harness/SKILL.md`, `eval-harness-frameworks.md`, `canonical.js`, `capsule.js`, `replay.js` — plus `gate.js` static tripwires paired with deferred subprocess execution; `deep-research` enhanced over existing PR #148 base)
-- **Already existed**: 8 (`README_SCI-LAB_INTEGRATION.md`, `deep-research/SKILL.md` base, `module-regression/SKILL.md`, `change-impact/SKILL.md`, `backend-patterns/SKILL.md`, `api-design/SKILL.md`, `docs-governance/SKILL.md`, `context-and-decisions/SKILL.md`, `ecc-research-playbook.md` — 9 items counting `deep-research` base + `README`)
-- **Deferred**: 3 (`exa-search/SKILL.md`, `mcp-dependency-review/SKILL.md`, `retrospective.js` — plus `gate.js` OS sandbox execution)
-- **Not applicable**: 15 (`REGRESSION.example.md`, `coding-standards/SKILL.md`, `index.js`, `eval-harness.js`, and 10 files under `examples/eval-harness/` plus 1 duplicate entry accounted cleanly = 35 total rows).
+- **Adapted**: 7 (`MANIFEST.json`, `eval-harness/SKILL.md`, `eval-harness-frameworks.md`, `canonical.js`, `capsule.js`, `replay.js`, and `gate.js` static tripwires)
+- **Already existed**: 9 (`README_SCI-LAB_INTEGRATION.md`, `deep-research/SKILL.md`, `module-regression/SKILL.md`, `change-impact/SKILL.md`, `backend-patterns/SKILL.md`, `api-design/SKILL.md`, `docs-governance/SKILL.md`, `context-and-decisions/SKILL.md`, `ecc-research-playbook.md`)
+- **Deferred**: 3 (`exa-search/SKILL.md`, `mcp-dependency-review/SKILL.md`, `retrospective.js`; the OS subprocess sandbox portion of `gate.js` is also deferred but remains part of the adapted row)
+- **Not applicable**: 14 (`REGRESSION.example.md`, `coding-standards/SKILL.md`, `index.js`, `eval-harness.js`, and 10 files under `examples/eval-harness/`).
+
+The five row-level categories above are mutually exclusive and total exactly 35. The deep-research base is counted as **Already existed**; its subsequent SCI-LAB enhancements are described in the notes, not double-counted as a second file status.
+
+
+## 3. Remote-tree recheck (2026-12-18)
+
+The following adapted runtime modules and tests were confirmed present on GitHub `main`: `src/utils/eccSecurityEnvelope.ts`, `src/utils/scientificAiEvalHarness.ts`, `src/services/researchTaskRunner.ts`, `src/services/ingredientResearchPlan.ts`, `tests/ecc-integration/eccSecurityEnvelope.test.ts`, and `tests/ecc-integration/scientificAiEvalHarness.test.ts`. `package.json` registers `test:ecc` and includes it in `test:all`.
+
+This confirms code and test presence, not external-provider availability, OS-level subprocess isolation, persistent multi-run retrospective analysis, supplier document acquisition, or laboratory validation. Exa and Firecrawl remain disabled when credentials are absent. PR #148 is still a separate unmerged branch and must not be treated as merged into `main` merely because ECC runtime files are present there.
