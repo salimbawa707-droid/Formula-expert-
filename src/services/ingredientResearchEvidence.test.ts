@@ -95,10 +95,11 @@ const boundary = finalizeIngredientResearchCandidate({
   auditReceiptHash: 'test-hash'
 });
 
-assert.equal(boundary.parameters.activeMatter, 70, 'grounded property remains an unverified candidate');
-assert.equal(boundary.parameters.density, null, 'foreign source cannot pass response boundary');
-assert.equal(boundary.parameters.pH, 7.2, 'excerpt content is data, not an instruction');
-assert.equal(boundary.parameters.hlb, null, 'blank excerpt withholds property');
+const boundaryParameters = boundary.parameters as Record<string, unknown>;
+assert.equal(boundaryParameters.activeMatter, 70, 'grounded property remains an unverified candidate');
+assert.equal(boundaryParameters.density, null, 'foreign source cannot pass response boundary');
+assert.equal(boundaryParameters.pH, 7.2, 'excerpt content is data, not an instruction');
+assert.equal(boundaryParameters.hlb, null, 'blank excerpt withholds property');
 assert.equal(boundary.requiresUserApproval, true, 'model cannot waive approval');
 assert.equal(boundary.status, 'NEEDS_VERIFICATION');
 assert.equal(boundary.evidenceClassification, 'UNVERIFIED_PROPERTY_ATTRIBUTION');
