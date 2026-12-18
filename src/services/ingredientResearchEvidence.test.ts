@@ -183,8 +183,8 @@ assert.equal(withPaperContext.status, 'NEEDS_VERIFICATION');
 assert.equal(withPaperContext.evidenceClassification, 'UNVERIFIED_PROPERTY_ATTRIBUTION');
 assert.equal(withPaperContext.requiresUserApproval, true);
 assert.equal('paperAppraisals' in withPaperContext, false);
-assert.equal(withPaperContext.calculationReady, true, 'candidate calculation flags are not used as release authority');
-assert.equal(withPaperContext.authoritativeCalculationReady, true, 'candidate authority flags are not used as release authority');
+assert.equal('calculationReady' in withPaperContext, false, 'model cannot author calculation readiness');
+assert.equal('authoritativeCalculationReady' in withPaperContext, false, 'model cannot author authoritative readiness');
 
 // Invalid appraisal metadata is discarded, not allowed to change the property audit.
 const invalidPaperContext = finalizeIngredientResearchCandidate({
