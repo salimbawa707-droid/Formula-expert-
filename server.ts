@@ -28,6 +28,7 @@ import {
 import { canonicalHash, toCanonicalSafeValue } from './src/utils/eccSecurityEnvelope.ts';
 import { validateLabelOcrExtraction } from './src/services/labelOcrContract.ts';
 import { finalizeIngredientResearchCandidate } from './src/services/ingredientResearchEvidence.ts';
+import { validateFormulaChatContext } from './src/services/aiChatContextContract.ts';
 
 const app = express();
 
@@ -162,8 +163,11 @@ app.post(
         typeof item.content !== 'string' || item.content.length > 6000))) {
       return res.status(400).json({ error: 'History must contain at most 6 valid user/assistant messages.' });
     }
-    if (context !== undefined && (!context || typeof context !== 'object' || Array.isArray(context))) {
-      return res.status(400).json({ error: 'Context must be a JSON object.' });
+    const validatedContext = context === undefined ? undefined : validateFormulaChatContext(context);
+    if (context !== undefined && !validatedContext) {
+      return res.status(400).json({
+        error: 'Context does not match the supported formula-context schema or exceeds an allowed bound.'
+      });
     }
 
     const systemInstruction = `You are the Lead Scientific Formulator and Industrial Detergent Chemistry AI for Detergent Formula Expert.
@@ -180,13 +184,13 @@ Support questions in English, Hindi, and Hinglish. Always maintain safety precau
     let contextSnippet = '';
     if (context && typeof context === 'object') {
       contextSnippet = `\n\n[ACTIVE FORMULATION CONTEXT]\n` +
-        `Formula Name: ${context.formulaName || 'Unnamed'}\n` +
-        `Product Category: ${context.productCategory || 'Detergent'}\n` +
-        `Batch Size: ${context.batchSizeKg || 100} kg\n` +
-        `Water Hardness: ${typeof context.waterHardnessPpm === 'number' && Number.isFinite(context.waterHardnessPpm) && context.waterHardnessPpm >= 0 ? `${context.waterHardnessPpm} ppm CaCO3 (source not independently verified)` : 'UNKNOWN / NOT PROVIDED'}\n` +
-        `Current Ingredients: ${JSON.stringify(context.ingredients || [], null, 2)}\n` +
-        (context.warnings?.length ? `Active Warnings: ${context.warnings.join('; ')}\n` : '') +
-        (context.specVerdict ? `Specification Verdict: ${context.specVerdict}\n` : '');
+        `Formula Name: ${validatedContext.formulaName || 'Unnamed'}\n` +
+        `Product Category: ${validatedContext.productCategory || 'Detergent'}\n` +
+        `Batch Size: ${validatedContext.batchSizeKg || 100} kg\n` +
+        `Water Hardness: ${typeof validatedContext.waterHardnessPpm === 'number' && Number.isFinite(context.waterHardnessPpm) && context.waterHardnessPpm >= 0 ? `${context.waterHardnessPpm} ppm CaCO3 (source not independently verified)` : 'UNKNOWN / NOT PROVIDED'}\n` +
+        `Current Ingredients: ${JSON.stringify(validatedContext.ingredients || [], null, 2)}\n` +
+        (validatedContext.warnings?.length ? `Active Warnings: ${context.warnings.join('; ')}\n` : '') +
+        (validatedContext.specVerdict ? `Specification Verdict: ${context.specVerdict}\n` : '');
     }
 
     // Build contents array formatted for @google/genai
