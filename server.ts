@@ -151,7 +151,7 @@ app.post(
   async (req: Request, res: Response) => {
   try {
     const prepared = prepareAiChatRequest(req.body);
-    if (!prepared.ok) {
+    if (prepared.ok === false) {
       return res.status(prepared.status).json({ error: prepared.error });
     }
     const { message, history, context } = prepared.value;
