@@ -431,7 +431,7 @@ Output ONLY valid JSON. No markdown fences, no commentary, no additional keys.`;
     );
 
     const rawText = response.text || '';
-    const jsonMatch = rawText.match(/\\{[\\s\\S]*\\}/);
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     let parsedData: unknown;
     try {
       parsedData = JSON.parse(jsonMatch ? jsonMatch[0] : rawText.replace(/```json|```/g, '').trim());
