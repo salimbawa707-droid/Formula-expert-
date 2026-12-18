@@ -87,7 +87,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          NODE_ENV=production PORT=3000 node server.ts > server-smoke.log 2>&1 &
+          NODE_ENV=production PORT=3000 bun run start > server-smoke.log 2>&1 &
           server_pid=$!
           cleanup() {
             kill "$server_pid" 2>/dev/null || true
