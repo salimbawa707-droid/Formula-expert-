@@ -3,7 +3,7 @@ import {
   PaperApplicabilityResult,
   validatePaperAppraisal,
   PaperAppraisalResult
-} from './paperAppraisalContract';
+} from './paperAppraisalContract.ts';
 
 export interface PaperAppraisalSidecarRecord {
   paperRef: string;
