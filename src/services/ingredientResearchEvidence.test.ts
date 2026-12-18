@@ -111,3 +111,94 @@ assert.deepEqual(boundary.withheldProperties, ['density', 'hlb']);
 assert.equal(boundary.auditReceiptHash, 'test-hash');
 
 console.log('ingredientResearchEvidence.test: PASS');
+
+import { PAPER_APPRAISAL_DIMENSIONS } from './paperAppraisalContract';
+
+const completeDimensions = Object.fromEntries(PAPER_APPRAISAL_DIMENSIONS.map((d) => [
+  d.id,
+  { score: 3, rationale: 'Methods described in cited paper section.', evidenceRefs: ['paper:p4'], gaps: [] }
+]));
+const paperAppraisal = {
+  title: 'Illustrative surfactant study',
+  doi: '10.1234/example.paper',
+  publicationYear: 2024,
+  materialScope: 'SLES 70% in aqueous laundry formulation',
+  studyType: 'EXPERIMENTAL',
+  dimensions: completeDimensions,
+  conflictsOfInterest: null,
+  fundingDisclosure: null,
+  rightsStatus: 'UNKNOWN',
+  reviewerVersion: 'sidecar-test-1'
+};
+const paperApplicability = {
+  paperIngredientIdentity: 'SLES',
+  targetIngredientIdentity: 'SLES',
+  paperCommercialGrade: '70%',
+  targetCommercialGrade: '70%',
+  paperApplication: 'laundry detergent',
+  targetApplication: 'laundry detergent',
+  paperMatrix: 'aqueous surfactant solution',
+  targetMatrix: 'aqueous surfactant solution',
+  paperWaterHardnessPpm: 150,
+  targetWaterHardnessPpm: 150,
+  paperPh: 8,
+  targetPh: 8,
+  paperTemperatureC: 25,
+  targetTemperatureC: 25,
+  evidenceRefs: ['paper:p4']
+};
+
+// A valid appraisal is attached only as a separate research-context sidecar.
+// Even deliberately forged model flags cannot promote ingredient verification.
+const withPaperContext = finalizeIngredientResearchCandidate({
+  ingredientId: 'sles-70',
+  canonicalName: 'SLES',
+  parameters: { activeMatter: 70 },
+  propertyEvidence: {
+    activeMatter: {
+      sourceUrl: groundedSources[0].url,
+      excerpt: 'Active matter: 70% as supplied.'
+    }
+  },
+  paperAppraisals: [{ paperRef: 'doi:10.1234/example.paper', appraisal: paperAppraisal, applicability: paperApplicability }],
+  paperAppraisalContext: { status: 'VERIFIED', calculationReadinessChanged: true },
+  status: 'LAB_VERIFIED',
+  evidenceClassification: 'LAB_VERIFIED',
+  requiresUserApproval: false,
+  calculationReady: true,
+  authoritativeCalculationReady: true
+}, {
+  groundedSources,
+  queryPlan: { cacheKey: 'paper-sidecar-test' },
+  auditReceiptHash: 'paper-sidecar-hash'
+});
+const sidecar = withPaperContext.paperAppraisalContext as Record<string, unknown>;
+assert.equal(sidecar.status, 'PAPER_APPRAISAL_CONTEXT_ONLY');
+assert.equal((sidecar.disclosures as Record<string, unknown>).ingredientPropertiesVerified, false);
+assert.equal((sidecar.disclosures as Record<string, unknown>).supplierGradeVerified, false);
+assert.equal((sidecar.disclosures as Record<string, unknown>).calculationReadinessChanged, false);
+assert.equal((sidecar.disclosures as Record<string, unknown>).laboratoryValidation, false);
+assert.equal((withPaperContext.parameters as Record<string, unknown>).activeMatter, 70);
+assert.equal(withPaperContext.status, 'NEEDS_VERIFICATION');
+assert.equal(withPaperContext.evidenceClassification, 'UNVERIFIED_PROPERTY_ATTRIBUTION');
+assert.equal(withPaperContext.requiresUserApproval, true);
+assert.equal('paperAppraisals' in withPaperContext, false);
+assert.equal(withPaperContext.calculationReady, true, 'candidate calculation flags are not used as release authority');
+assert.equal(withPaperContext.authoritativeCalculationReady, true, 'candidate authority flags are not used as release authority');
+
+// Invalid appraisal metadata is discarded, not allowed to change the property audit.
+const invalidPaperContext = finalizeIngredientResearchCandidate({
+  parameters: { activeMatter: 70 },
+  propertyEvidence: {
+    activeMatter: { sourceUrl: groundedSources[0].url, excerpt: 'Active matter 70%.' }
+  },
+  paperAppraisals: [{ paperRef: 'bad', appraisal: { score: 100, laboratoryValidation: true }, applicability: {} }]
+}, {
+  groundedSources,
+  queryPlan: {},
+  auditReceiptHash: 'invalid-sidecar-hash'
+});
+assert.equal('paperAppraisalContext' in invalidPaperContext, false);
+assert.equal((invalidPaperContext.parameters as Record<string, unknown>).activeMatter, 70);
+
+console.log('paper appraisal ingredient sidecar isolation: PASS');
