@@ -1,7 +1,9 @@
 import {
   assessPaperApplicability,
+  validatePaperAppraisal
+} from './paperAppraisalContract.ts';
+import type {
   PaperApplicabilityResult,
-  validatePaperAppraisal,
   PaperAppraisalResult
 } from './paperAppraisalContract.ts';
 
