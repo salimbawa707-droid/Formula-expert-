@@ -95,8 +95,10 @@ export function validatePaperAppraisal(input: unknown): PaperAppraisalResult | n
   const conflictsOfInterest = cleanOptionalText(input.conflictsOfInterest);
   const fundingDisclosure = cleanOptionalText(input.fundingDisclosure);
   if (conflictsOfInterest === undefined || fundingDisclosure === undefined) return null;
-  if (!isPlainRecord(input.dimensions) || Object.keys(input.dimensions).length !== DIMENSION_IDS.length ||
-      DIMENSION_IDS.some((id) => !(id in input.dimensions!))) return null;
+  if (!isPlainRecord(input.dimensions)) return null;
+  const dimensionsInput = input.dimensions;
+  if (Object.keys(dimensionsInput).length !== DIMENSION_IDS.length ||
+      DIMENSION_IDS.some((id) => !(id in dimensionsInput))) return null;
 
   const dimensions = {} as Record<PaperAppraisalDimensionId, PaperAppraisalDimensionInput>;
   const blockers: string[] = [];
@@ -105,7 +107,7 @@ export function validatePaperAppraisal(input: unknown): PaperAppraisalResult | n
   let completeCount = 0;
 
   for (const definition of PAPER_APPRAISAL_DIMENSIONS) {
-    const raw = input.dimensions[definition.id];
+    const raw = dimensionsInput[definition.id];
     if (!isPlainRecord(raw) ||
         Object.keys(raw).some((key) => !['score', 'rationale', 'evidenceRefs', 'gaps'].includes(key)) ||
         !(raw.score === null || (Number.isInteger(raw.score) && (raw.score as number) >= 0 && (raw.score as number) <= 4)) ||
