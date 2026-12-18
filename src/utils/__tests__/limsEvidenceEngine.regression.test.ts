@@ -237,7 +237,7 @@ export function runLimsEvidenceEngineTestSuite(): TestResultSummary {
     instrumentType: 'pH_METER',
     calibrationCertificateReference: 'CAL-CERT-TEST-999',
     lastCalibrationDate: '2026-01-01',
-    nextCalibrationDate: '2027-01-01',
+    nextCalibrationDate: '2027-02-01',
     location: 'Lab',
     custodian: 'Tester',
     registeredBy: 'Tester',

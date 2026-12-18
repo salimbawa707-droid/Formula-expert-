@@ -334,6 +334,8 @@ export function runP0RemediationScientificVsLabValidationTestSuite(): {
     ...CANONICAL_LAB_INSTRUMENTS[0],
     instrumentId: 'INST-USER-VALID-001',
     classification: 'USER_REGISTERED' as const,
+    lastCalibrationDate: '2026-01-01',
+    nextCalibrationDate: '2027-02-01',
     calibrationCertificateReference: 'CERT-USER-001'
   };
   const validGate = canPromoteToLabValidated({
