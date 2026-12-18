@@ -1,65 +1,53 @@
-# SCI-LAB Agent / Research Security Boundary Audit — 2026-12-18
+# SCI-LAB Agent / Research Security Boundary Audit — refreshed 2026-12-19
 
 ## Scope and method
 
-This is a focused source audit of the ECC `agent-security-hardening` guidance against the SCI-LAB server and current security primitives. It is not a penetration test, full application security review, or proof of deployment configuration. The ECC skill itself says it is for agent runtimes and not a substitute for ordinary web-application security review.
+Focused source re-audit of the SCI-LAB AI/research trust boundaries after security fixes merged in PRs #154, #155 and #156. This is not a penetration test, complete application security review, or proof of live deployment configuration.
 
-Files inspected on `main`:
+Files inspected on current `main` include:
 - `server.ts`
+- `src/services/labelOcrContract.ts`
+- `src/services/ingredientResearchEvidence.ts`
+- `src/services/ingredientResearchPlan.ts`
 - `src/services/serverSecurity.ts`
 - `src/utils/eccSecurityEnvelope.ts`
 - `src/services/researchTaskRunner.ts`
-- `src/services/ingredientResearchPlan.ts`
 - `src/services/phase4bAutonomyEngine.ts`
 
-## Confirmed controls
+## Findings and current disposition
 
-| Boundary / route | Controls confirmed in source | Limits / notes |
-|---|---|---|
-| `GET /api/health` | Public health response; no user data or mutation in handler. | Intentionally unauthenticated; deployment exposure should be reviewed separately. |
-| `GET /api/phase4b/plan` | Firebase user authentication, per-IP rate limit, committed evidence snapshot; caller cannot submit evidence counts. | Rate limiter is process-local, not distributed. |
-| `POST /api/ai/chat` | Authentication, rate limit, 256 KB JSON parser/body bound, message/history validation and length limits, server-side API key. | Context validation is shallow (object check); nested context values are interpolated into model context. |
-| `POST /api/ai/analyze-recommend` | Authentication, rate limit, 256 KB body bound, ingredient count/name/percentage validation, bounded response count/field lengths, advisory disclaimer. | Model-generated recommendations remain hypotheses; response is not independent scientific validation. |
-| `POST /api/ai/analyze-label` | Authentication, rate limit, 12 MB JSON bound, accepted image MIME types, base64 syntax/length checks, output must be a JSON object. | OCR output is not deeply schema-validated in the inspected handler. Prompt wording asks for “100% industrial accuracy” and allows CAS “if visible or known”; these are unsafe expectations for OCR and should be replaced with “transcribe only what is legible; unknown = null” plus explicit candidate status. |
-| `POST /api/ai/research-ingredient` | Authentication, rate limit, bounded JSON, field limits/normalization, database-first resolution, Google Search grounding required, HTTPS grounding URLs only, no ungrounded fallback, no result accepted without grounding chunks, source records are rebuilt from grounding metadata, model `VERIFIED` / approval flags are not trusted, candidate remains `UNVERIFIED` and requires user approval. | The inspected path still needs adversarial tests for prompt injection inside retrieved pages and deep validation of every model-returned field before it can be persisted/consumed. Grounding presence alone does not prove a source supports each extracted value. |
-| Phase 4B automation | Plan is rebuilt from validated evidence at execution boundary; exact-grade SDS, matching-lot CoA and formula applicability are non-automatable. | This gate is a domain evidence gate, not a general authorization system for arbitrary external actions. |
-
-## Security primitives confirmed
-
-- `serverSecurity.ts` includes authentication middleware, admin middleware, request-size validation, rate limiting, error sanitization, strict origin normalization/allowlisting and security headers.
-- Rate-limit responses explicitly identify the scope as `instance-memory-single-process`; this is not multi-instance protection.
-- Production CORS handling is fail-closed when the middleware is enabled. `server.ts` installs it only when `ALLOWED_ORIGINS` or `APP_URL` is configured; actual production environment values were not inspected.
-- `eccSecurityEnvelope.ts` provides canonical serialization/hashing, hash-linked audit entries, execution receipts, effect classes and secret-canary redaction/scanning.
-- `researchTaskRunner.ts` documents bounded retries/tasks, deterministic replay and approval boundaries; Exa/Firecrawl are disabled by default.
-- The existence of a security primitive does not prove every route or side effect uses it.
-
-## Findings requiring code-level follow-up
-
-| ID | Finding | Priority | Required verification / remediation |
+| ID | Boundary | Current source evidence | Disposition |
 |---|---|---|---|
-| SEC-AI-01 | Label OCR prompt overstates certainty (“100% industrial accuracy”) and permits inferred known values rather than strictly visible transcription. | High | Change prompt contract to exact transcription; unknown/illegible values null; distinguish visible text from model interpretation; validate each output field and mark all OCR data unverified pending document review. |
-| SEC-AI-02 | Research grounding chunks establish that search was used, but do not by themselves prove that each extracted property is supported by a cited source. | High | Add property-to-source attribution validation; reject a property with no specific supporting reference; preserve conflicting values rather than selecting/averaging silently. |
-| SEC-AI-03 | Retrieved pages and OCR documents are untrusted content; explicit prompt-injection regression coverage was not confirmed in the inspected route tests. | High | Add adversarial fixtures containing instructions to ignore system rules, exfiltrate secrets, mark evidence verified, or alter output schema; assert no authority/approval/evidence-state changes. |
-| SEC-AI-04 | `/api/ai/chat` validates context only as a plain object boundary at the top level; nested fields can enter the model prompt. | Medium | Define a bounded allowlist schema for context keys, nested arrays/strings/numbers and maximum serialized size; test prototype-like and unexpected keys. |
-| SEC-AI-05 | Label OCR checks top-level JSON object shape but does not validate the complete extraction schema or numeric ranges in the inspected handler. | Medium | Add strict schema validation; reject non-finite/out-of-range values and unexpected enum values; never infer absent fields. |
-| SEC-OPS-01 | In-memory rate limiting is single-process only. | Medium / deployment-dependent | Confirm actual deployment topology. If multi-instance/serverless, require a shared limiter before claiming global abuse protection; do not invent a storage backend. |
-| SEC-OPS-02 | Production CORS depends on deployment-provided exact origins and whether middleware is activated. | Deployment decision | Verify production `ALLOWED_ORIGINS` / `APP_URL` and actual Android WebView origins in deployment config; no wildcard credentialed origin. |
+| SEC-AI-01 | Label OCR certainty and inference | PR #154 replaced the overclaiming prompt with visible-text-only extraction, unknown/illegible = null, strict allow-listed schema/ranges, and explicit unverified-transcription status. Client fallback heuristics that fabricated chemical values were removed. | **Addressed in code; transcription accuracy still requires document review.** Schema validation cannot prove the model read the image correctly. |
+| SEC-AI-02 | Property-to-source attribution | PR #155 requires each populated research parameter to carry a bounded excerpt and an exact HTTPS URL present in grounding metadata; otherwise the value is withheld/null. | **Addressed as an attribution gate, not source-truth verification.** Matching URL/excerpt do not prove the page supports the value or that the excerpt is authentic. |
+| SEC-AI-03 | Retrieved-content prompt injection / forged status | Research prompt treats retrieved content as untrusted. PR #156 routes the actual research response through `finalizeIngredientResearchCandidate`, overwriting model status, approval, evidence classification and provenance; a regression fixture includes hostile instruction text and forged verified fields. | **Partially addressed.** Deterministic response-boundary tests exist; a full live-route adversarial test against provider-returned hostile content remains desirable. |
+| SEC-AI-04 | Chat context allowlisting | `POST /api/ai/chat` bounds request size, message and history, and checks that context is a plain object. It then interpolates selected fields and serializes `context.ingredients`; nested keys, item counts and nested value shapes are not validated by a strict allow-list schema. | **Open — medium priority.** Add bounded schema validation for allowed keys, nested ingredient records, array sizes, string lengths and serialized context size. Reject unexpected/prototype-like keys. |
+| SEC-AI-05 | OCR extraction schema | PR #154 added `validateLabelOcrExtraction`: unknown keys rejected; bounded strings; finite assay/density/pH; enumerated role; bounded hazard list; missing values stay null. | **Addressed in code; source-image fidelity remains unverified.** |
+| SEC-OPS-01 | Rate limiting | Rate-limit implementation identifies its scope as `instance-memory-single-process`. | **Deployment-dependent.** Confirm topology. If multiple instances/serverless, a shared limiter is required before claiming global protection. |
+| SEC-OPS-02 | CORS configuration | `server.ts` installs CORS only when `ALLOWED_ORIGINS` or `APP_URL` is configured; source comments require exact web and Android WebView origins. | **Deployment verification open.** Live environment values and installed WebView origin were not inspected. |
 
-## What this audit does not establish
+## Other confirmed controls
 
-- It does not prove Firebase token verification, admin authorization, proxy trust, CORS, or rate limits are correctly configured in the live deployment; only source behavior was inspected.
-- It does not test DNS rebinding, redirect credential stripping, network egress, filesystem containment, symlink races, OS file permissions, subprocess isolation, or distributed rate limiting. No evidence was found that SCI-LAB exposes a general model-controlled filesystem or shell tool in the inspected path; these ECC controls must be mapped if such a capability is added.
-- It does not claim the app is hardened or vulnerability-free.
-- It does not change Phase 4B supplier evidence status or authorize Phase 5.
+- `GET /api/phase4b/plan` uses authentication, rate limiting and a committed evidence snapshot; callers cannot submit their own evidence counts.
+- Phase 4B automation rebuilds its plan from evidence state at the execution boundary. Exact-grade SDS, matching-lot CoA and formula applicability remain non-automatable evidence requirements.
+- Research candidates are returned as `NEEDS_VERIFICATION`, require user approval and do not accept model-asserted `VERIFIED` / `LAB_VERIFIED` flags.
+- Security primitives include request-size checks, authentication middleware, security headers, origin normalization/allowlisting, canonical hashing and audit-envelope utilities. Their existence does not prove every route or side effect uses every primitive.
+- `GET /api/health` is intentionally public and exposes service health/configuration status only; deployment exposure should be reviewed separately.
 
-## Implementation order
+## Android instrumentation note
 
-1. Fix and regression-test OCR “visible transcription only” semantics and strict schema validation.
-2. Add retrieved-content prompt-injection tests at the real research route boundary; preserve evidence state and require approval.
-3. Add field-level property-to-source attribution checks for grounded ingredient research.
-4. Add bounded allowlist validation for chat context.
-5. Verify production deployment settings and decide whether distributed rate limiting is required.
+The earlier PR #153 CI attempt failed in `DocumentRegisterWebViewPersistenceTest` with a JavaScript evaluation timeout after emulator/ADB startup diagnostics. The same Android instrumentation job passed on the exact PR #156 head during the later security-gate run. This is evidence that the test can pass in CI, not proof that the earlier failure was exclusively environmental or that the test is never flaky. No timeout was increased merely to hide the failure.
 
-## Verification status
+## Required remaining work
 
-Documentation-only audit. No runtime code, dependency, credential, provider, permission, or deployment configuration was changed. Each finding above is a source-review finding or a required verification item, not a claim that an exploit was demonstrated.
+1. Add strict allow-list validation for `/api/ai/chat` context, including nested ingredient objects and bounded serialization.
+2. Add a full route-level adversarial research test using hostile retrieved-content fixtures, while asserting no status, provenance, approval or evidence-state escalation.
+3. Verify production `ALLOWED_ORIGINS`, `APP_URL`, trusted proxy configuration and actual Android WebView origin from deployment configuration.
+4. Decide whether the deployed topology requires distributed rate limiting; do not claim cross-instance protection from the in-memory limiter.
+
+## Explicit limitations
+
+- This document does not claim a penetration test, complete hardening, vulnerability-free status, or live deployment verification.
+- Attribution metadata is not proof of source correctness or laboratory measurement.
+- No supplier SDS, matching-lot CoA, assay or physical laboratory result is created or upgraded by these software controls.
+- Phase 4B remains OPEN. Phase 5 remains LOCKED pending its independent evidence and lab sign-off requirements.
