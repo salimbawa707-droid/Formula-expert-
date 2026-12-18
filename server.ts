@@ -777,7 +777,9 @@ Output valid JSON only with NO markdown fences, no conversational text.`;
 
     parsed.sources = groundedSources;
     parsed.queryPlan = structuredPlan;
-    parsed.evidenceClassification = 'UNVERIFIED';
+    // Preserve the more specific property-attribution classification; these
+    // values remain unverified and are not supplier or laboratory evidence.
+    parsed.evidenceClassification = 'UNVERIFIED_PROPERTY_ATTRIBUTION';
     parsed.requiresUserApproval = true;
     parsed.status = 'NEEDS_VERIFICATION';
     parsed.auditReceiptHash = canonicalHash(toCanonicalSafeValue({
