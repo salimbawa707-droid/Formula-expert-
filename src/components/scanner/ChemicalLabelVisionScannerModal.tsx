@@ -431,11 +431,8 @@ export const ChemicalLabelVisionScannerModal: React.FC<ChemicalLabelVisionScanne
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={18} className="text-teal-400" />
                   <span className="text-sm font-bold text-white">Extracted Chemical Specifications</span>
-                  {false && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">
-                      {extractedData.confidenceScore}% Confidence
-                    </span>
-                  )}
+                  <span className="text-[10px] font-bold text-amber-300">UNVERIFIED OCR — compare every field with original label/COA</span>
+
                 </div>
                 <div className="flex items-center gap-2">
                   <button
