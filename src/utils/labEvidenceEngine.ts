@@ -869,7 +869,8 @@ export function evaluateFormulaScientificValidation(input: FormulaValidationEval
       hasOutdatedEvidence: false,
       provenanceMap: {},
       summaryMessage: 'Product category is unknown or missing. Mandatory category test battery and scientific validation cannot be evaluated.',
-      scientificDisclaimer: 'Calculated metrics are derived from theoretical chemical equilibria and empirical surfactant models. Laboratory physical testing (ASTM/ISO/AATCC) is mandatory to certify commercial claims and product safety.'
+      scientificDisclaimer: 'Calculated metrics are derived from theoretical chemical equilibria and empirical surfactant models. Laboratory physical testing (ASTM/ISO/AATCC) is mandatory to certify commercial claims and product safety.',
+      labValidationProximity: evaluateLabValidationProximity({ computationallyValid: false, requiredTestKeys: [], completedTestKeys: [], matchingMeasuredRecords: [], isLabValidated: false })
     };
   }
 
