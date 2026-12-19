@@ -12,6 +12,26 @@ async function main(): Promise<void> {
     'AI-discovered source labels must never claim manufacturer-primary evidence'
   );
 
+  const aiDiscoverySource = {
+    sourceId: 'gemini-discovery', url: 'https://manufacturer.example/claimed-tds',
+    domain: 'manufacturer.example', title: 'Claimed Manufacturer TDS',
+    publisher: 'Gemini discovery result', sourceType: 'AI_ESTIMATE' as const,
+    reportedSourceType: 'MANUFACTURER_TDS', retrievedAt: new Date().toISOString(),
+    extractedParameters: { activeMatter: 90 }, rawContent: 'Active matter 90%'
+  };
+  assert(
+    IngredientResearchService.filterEvidenceEligibleSources([aiDiscoverySource]).length === 0,
+    'AI discovery snippets must never enter independent evidence comparison'
+  );
+  const realManufacturerSource = {
+    ...aiDiscoverySource, sourceId: 'real-manufacturer-tds', sourceType: 'MANUFACTURER_TDS' as const,
+    reportedSourceType: undefined
+  };
+  assert(
+    IngredientResearchService.filterEvidenceEligibleSources([aiDiscoverySource, realManufacturerSource]).length === 1,
+    'only independently classified evidence sources may enter corroboration'
+  );
+
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
   try {
