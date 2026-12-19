@@ -45,5 +45,3 @@ export function runLabValidationProximityTestSuite() {
   console.log(`Lab validation proximity regression: ${passed}/${results.length} PASS`);
   return { passed, failed, total: results.length, results };
 }
-
-runLabValidationProximityTestSuite();
