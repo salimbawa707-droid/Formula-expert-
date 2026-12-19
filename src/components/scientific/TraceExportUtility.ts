@@ -1,11 +1,12 @@
 import { CanonicalFormulaEvaluationResult } from '../../utils/orchestrator/types';
+import { LabValidationProximityAssessment } from '../../utils/labValidationProximity';
 
 export class TraceExportUtility {
-  public static exportTraceJson(result: CanonicalFormulaEvaluationResult) {
+  public static exportTraceJson(result: CanonicalFormulaEvaluationResult, proximity?: LabValidationProximityAssessment | null) {
     const trace = result.executionTrace;
     if (!trace) return;
 
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(trace, null, 2));
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ executionTrace: trace, labValidationProximity: proximity ?? null }, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute('download', `scientific_trace_${trace.traceId}.json`);
@@ -14,7 +15,7 @@ export class TraceExportUtility {
     downloadAnchor.remove();
   }
 
-  public static exportScientificReportHtml(result: CanonicalFormulaEvaluationResult, formulaName: string) {
+  public static exportScientificReportHtml(result: CanonicalFormulaEvaluationResult, formulaName: string, proximity?: LabValidationProximityAssessment | null) {
     const p = result.pHResult;
     const a = result.activeMatterResult;
     const grade = result.aiGrade;
@@ -60,6 +61,10 @@ export class TraceExportUtility {
       <div class="card-value">${a.totalSurfactantActivePct.toFixed(2)}%</div>
     </div>
   </div>
+
+  <h2>Lab Validation Proximity</h2>
+  ${proximity ? `<p><strong>Evidence progress index:</strong> ${proximity.score}/100 — ${proximity.level.replaceAll('_', ' ')} (not a probability)</p><p><strong>Required tests:</strong> ${proximity.completedRequiredTests}/${proximity.requiredTests} completed</p><p><strong>Missing tests:</strong> ${proximity.missingTests.length ? proximity.missingTests.join(', ') : 'None in the configured category battery'}</p><p><strong>Next actions:</strong></p><ul>${proximity.nextRequiredActions.map(action => `<li>${action}</li>`).join('')}</ul><p><strong>Limitations:</strong></p><ul>${proximity.limitations.map(item => `<li>${item}</li>`).join('')}</ul><p><strong>Interpretation:</strong> ${proximity.interpretation}</p>` : '<p>Not available in this evaluation result. Do not infer laboratory readiness.</p>'}
+  <p><strong>Important:</strong> Formula/AI review is not laboratory validation. Only the authoritative LIMS evidence gate can establish LAB_VALIDATED.</p>
 
   <h2>Scientific Engine Execution Trace</h2>
   <table>
