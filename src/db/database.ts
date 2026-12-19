@@ -146,6 +146,8 @@ export interface ResearchedIngredientRecord {
     notes?: string;
   }>;
   evidenceClassification?: string;
+  /** Per-property six-tier evidence labels and supporting-source metadata. */
+  propertyEvidence?: Record<string, any>;
   auditReceiptHash?: string;
   sourceIds: string[];
   sourceUrls: string[];
