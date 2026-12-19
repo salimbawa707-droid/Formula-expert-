@@ -177,6 +177,46 @@ export const ScientificResultsPanel: React.FC<ScientificResultsPanelProps> = Rea
         </div>
       </div>
 
+      {/* LAB VALIDATION PROXIMITY — evidence progress, never a probability */}
+      {(() => {
+        const proximity = scientificResults?.qualityGateResult?.validationReport?.labValidationProximity;
+        if (!proximity) return null;
+        return (
+          <section className="bg-[#0b1324] border border-indigo-500/30 rounded-xl p-4 space-y-3" aria-label="Lab validation proximity assessment">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-extrabold text-white uppercase tracking-wide">Lab Validation Proximity</h3>
+                <p className="text-[11px] text-slate-400">Evidence and test-readiness progress index — not probability of success.</p>
+              </div>
+              <div className="text-right">
+                <div className="text-3xl font-mono font-black text-indigo-300">{proximity.score}<span className="text-sm text-slate-400">/100</span></div>
+                <span className="text-[10px] font-bold uppercase text-indigo-200">{String(proximity.level).replaceAll('_', ' ')}</span>
+              </div>
+            </div>
+            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div className="h-full bg-indigo-400" style={{ width: `${Math.max(0, Math.min(100, proximity.score))}%` }} />
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+              <div className="rounded-lg bg-slate-900 p-2"><span className="block text-slate-500">Calculation</span><b className="text-white">{proximity.components?.computationalScreening ?? 0}/20</b></div>
+              <div className="rounded-lg bg-slate-900 p-2"><span className="block text-slate-500">Test coverage</span><b className="text-white">{proximity.components?.requiredTestCoverage ?? 0}/50</b></div>
+              <div className="rounded-lg bg-slate-900 p-2"><span className="block text-slate-500">Traceability</span><b className="text-white">{proximity.components?.traceableMeasurementEvidence ?? 0}/20</b></div>
+              <div className="rounded-lg bg-slate-900 p-2"><span className="block text-slate-500">Acceptance criteria</span><b className="text-white">{proximity.components?.acceptanceCriteriaCoverage ?? 0}/10</b></div>
+            </div>
+            <p className="text-xs text-slate-300">{proximity.interpretation}</p>
+            <p className="text-[11px] text-slate-400">Completed required tests: {proximity.completedRequiredTests}/{proximity.requiredTests}. {proximity.missingTests?.length ? `Still required: ${proximity.missingTests.join(', ')}.` : 'No category-required test remains in the current battery.'}</p>
+            {proximity.nextRequiredActions?.length > 0 && (
+              <div>
+                <p className="text-[11px] font-bold text-amber-300 mb-1">Next actions</p>
+                <ul className="list-disc pl-5 space-y-1 text-[11px] text-slate-300">
+                  {proximity.nextRequiredActions.map((action: string, index: number) => <li key={index}>{action}</li>)}
+                </ul>
+              </div>
+            )}
+            <p className="text-[10px] text-amber-200/80">AI/formula review is not laboratory validation. Only the authoritative LIMS evidence gate can establish LAB_VALIDATED status.</p>
+          </section>
+        );
+      })()}
+
       {/* PHASE 6 LAYERED VIEW NAVIGATION */}
       <div className="flex items-center gap-2 bg-[#0e1629] border border-slate-800 p-1.5 rounded-xl overflow-x-auto">
         <button

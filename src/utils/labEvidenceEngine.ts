@@ -19,6 +19,7 @@ import { ProductCategoryId, normalizeProductCategory, getProductCategoryLabel } 
 import { LabMeasurementRecord, StandardUnit } from './specificationEngine/types';
 import { isValidNumber, convertUnitValue } from './specificationEngine/unitConversions';
 import { canPromoteToLabValidated } from './lims/limsEvidencePromotionEngine';
+import { evaluateLabValidationProximity, LabValidationProximityAssessment } from './labValidationProximity';
 
 // =============================================================================
 // TYPES & ENUMS
@@ -795,6 +796,7 @@ export interface FormulaValidationReport {
   provenanceMap: Record<string, EvidenceProvenance>;
   summaryMessage: string;
   scientificDisclaimer: string;
+  labValidationProximity: LabValidationProximityAssessment;
 }
 
 /**
@@ -867,7 +869,8 @@ export function evaluateFormulaScientificValidation(input: FormulaValidationEval
       hasOutdatedEvidence: false,
       provenanceMap: {},
       summaryMessage: 'Product category is unknown or missing. Mandatory category test battery and scientific validation cannot be evaluated.',
-      scientificDisclaimer: 'Calculated metrics are derived from theoretical chemical equilibria and empirical surfactant models. Laboratory physical testing (ASTM/ISO/AATCC) is mandatory to certify commercial claims and product safety.'
+      scientificDisclaimer: 'Calculated metrics are derived from theoretical chemical equilibria and empirical surfactant models. Laboratory physical testing (ASTM/ISO/AATCC) is mandatory to certify commercial claims and product safety.',
+      labValidationProximity: evaluateLabValidationProximity({ computationallyValid: false, requiredTestKeys: [], completedTestKeys: [], matchingMeasuredRecords: [], isLabValidated: false })
     };
   }
 
@@ -1001,6 +1004,21 @@ export function evaluateFormulaScientificValidation(input: FormulaValidationEval
   }
 
   const isLabValidated = validationState === 'LAB_VALIDATED';
+  const labValidationProximity = evaluateLabValidationProximity({
+    computationallyValid: Boolean(input.isComputationallyValid),
+    requiredTestKeys: requiredBattery,
+    completedTestKeys: completedTests,
+    matchingMeasuredRecords: validVersionRecords.map(record => ({
+      methodRef: record.methodRef || record.testMethod,
+      testDate: record.testDate,
+      instrumentId: record.instrumentId,
+      instrumentCalibrationReference: record.instrumentCalibrationReference,
+      sourceDocumentReference: record.sourceDocumentReference || record.evidenceRef,
+      targetRangeDisplay: record.targetRangeDisplay,
+      status: record.status
+    })),
+    isLabValidated
+  });
   const isComputationallyReady = Boolean(input.isComputationallyValid && !hasBlockingIssues);
   const isProductionReady = readinessLevel === 'PRODUCTION_READY';
 
@@ -1036,7 +1054,8 @@ export function evaluateFormulaScientificValidation(input: FormulaValidationEval
     hasOutdatedEvidence,
     provenanceMap,
     summaryMessage,
-    scientificDisclaimer
+    scientificDisclaimer,
+    labValidationProximity
   };
 }
 
