@@ -293,6 +293,11 @@ export class IngredientResearchService {
     return 'AI_UNVERIFIED';
   }
 
+  /** AI search snippets are discovery leads, never independent scientific evidence. */
+  public static filterEvidenceEligibleSources(sources: WebSearchResultSource[]): WebSearchResultSource[] {
+    return sources.filter(source => this.classifyEvidenceSource(source) !== 'AI_UNVERIFIED');
+  }
+
   /**
    * Detects when an SDS / safety datasheet or specification range is misused as a lot-specific CoA/assay.
    */
@@ -710,6 +715,24 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
       return true;
     });
 
+    // Discovery-model snippets cannot corroborate one another or supply properties.
+    const evidenceSources = this.filterEvidenceEligibleSources(uniqueSources);
+    if (evidenceSources.length === 0) {
+      return {
+        researchId: `res-unverified-discovery-${Date.now()}`,
+        query: queries[0],
+        ingredientName,
+        resolvedName,
+        confidence: resolution.confidence,
+        status: 'INSUFFICIENT_EVIDENCE',
+        sourcesRetrieved: [],
+        propertiesExtracted: {},
+        comparisonReport: ['activeMatter', 'pH', 'ionicNature', ...(request.properties || []).filter(p => ['density', 'hlb', 'nvr', 'cmc'].includes(p))].map(property => ({ property, comparisonStatus: 'INSUFFICIENT_DATA' as const, values: [], notes: 'AI discovery metadata is excluded from evidence comparison.' })),
+        requiresUserApproval: true,
+        notes: 'Search returned AI discovery metadata only. AI-generated snippets are not authenticated manufacturer, supplier, regulatory, or independent source documents and cannot corroborate one another. Obtain and verify the original documents before using any properties.'
+      };
+    }
+
     // Cross-Source Comparison & Conflict Detection
     const baseProperties = ['activeMatter', 'pH', 'ionicNature'];
     const extraRequested = (request.properties || []).filter((p) =>
@@ -720,7 +743,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
     const propertiesExtracted: Record<string, any> = {};
 
     propertiesToCompare.forEach(prop => {
-      const values = uniqueSources
+      const values = evidenceSources
         .filter(s => !this.detectSdsVsCoaConfusion(s).confused)
         .map(s => s.extractedParameters?.[prop])
         .filter(v => v !== undefined && v !== null);
@@ -736,7 +759,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
 
       // Numeric properties are comparable only when every contributing source states
       // the same grade, unit, measurement basis, method and test conditions.
-      const propertySources = uniqueSources.filter(source =>
+      const propertySources = evidenceSources.filter(source =>
         !this.detectSdsVsCoaConfusion(source).confused &&
         source.extractedParameters?.[prop] !== undefined && source.extractedParameters?.[prop] !== null
       );
@@ -805,8 +828,8 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
     for (const prop of propertiesToCompare) {
       const val = propertiesExtracted[prop];
       const matchedSrc = val !== undefined
-        ? uniqueSources.find(s => s.extractedParameters?.[prop] === val) || uniqueSources[0]
-        : uniqueSources[0];
+        ? evidenceSources.find(s => s.extractedParameters?.[prop] === val) || evidenceSources[0]
+        : evidenceSources[0];
       const propConflict = comparisonReport.some(c => c.property === prop && c.comparisonStatus === 'CONFLICT');
       propertyEvidence[prop] = this.validatePropertyEvidenceRecord(prop, val, matchedSrc, grade, propConflict);
     }
@@ -826,7 +849,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
       resolvedName,
       confidence: resolution.confidence,
       status: finalStatus,
-      sourcesRetrieved: uniqueSources,
+      sourcesRetrieved: evidenceSources,
       propertiesExtracted,
       comparisonReport,
       queryPlan,
@@ -839,7 +862,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
         properties: request.properties || [],
         status: finalStatus,
         propertiesExtracted,
-        sourceIds: uniqueSources.map(s => s.sourceId)
+        sourceIds: evidenceSources.map(s => s.sourceId)
       })),
       requiresUserApproval: isConflicting || comparisonReport.some(c => c.comparisonStatus === 'MINOR_VARIATION' || (c.comparisonStatus === 'INSUFFICIENT_DATA' && c.values.length > 0)),
       notes: isConflicting
@@ -938,9 +961,10 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
       const propValidation = this.validatePropertyEvidenceRecord(property, val, sourceRecord, grade, isConflict);
       const exactPropertyEvidence = propertySource !== undefined && sourceRecord.extractedParameters?.[property] === val;
       const verified = !isConflict && !sdsCheck.confused && exactPropertyEvidence && primaryManufacturerSource && activeMatterMetrologyComplete && /^https:\/\//i.test(sourceUrl) && validateUrl(sourceUrl);
+      const eligibleSource = propValidation.sourceHierarchy !== 'AI_UNVERIFIED';
       const status: ParameterVerificationStatus = isConflict
         ? 'EVIDENCE_CONFLICT'
-        : verified ? 'VERIFIED' : (val !== null && val !== undefined && exactPropertyEvidence ? 'SOURCE_BACKED' : 'UNKNOWN');
+        : verified ? 'VERIFIED' : (eligibleSource && val !== null && val !== undefined && exactPropertyEvidence ? 'SOURCE_BACKED' : 'UNKNOWN');
       const evidenceLevel: ResearchEvidenceLevel = verified ? 'VERIFIED_SOURCE' : (status === 'SOURCE_BACKED' ? 'SOURCE_BACKED' : 'UNKNOWN');
 
       return {
@@ -963,8 +987,10 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
         publicationDate: sourceRecord.publicationDate,
         retrievedAt: sourceRecord.retrievedAt,
         notes: verified ? notes : (sdsCheck.reason || (property === 'activeMatter' ? 'Not calculation-grade: exact property source, manufacturer primary source, as-supplied mass basis, unit, assay method, conditions and requested grade must all be evidenced.' : notes)),
-        verifiedAt: new Date().toISOString().split('T')[0],
-        verificationDate: new Date().toISOString().split('T')[0],
+        ...(verified ? {
+          verifiedAt: new Date().toISOString().split('T')[0],
+          verificationDate: new Date().toISOString().split('T')[0]
+        } : {}),
         confidenceScore: verified ? 0.95 : (status === 'SOURCE_BACKED' ? 0.7 : 0.3)
       };
     };
@@ -1102,8 +1128,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
         source: provenance?.activeMatter?.source || "Unverified Research Record",
         sourceUrl: provenance?.activeMatter?.sourceUrl || "",
         verificationStatus: 'UNVERIFIED',
-        verifiedAt: new Date().toISOString().split('T')[0],
-        notes: "Research data lacks validated primary manufacturer TDS evidence."
+        notes: "Research data lacks validated primary manufacturer TDS evidence; no verification timestamp is assigned."
       };
     }
 
