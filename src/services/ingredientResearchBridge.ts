@@ -294,6 +294,7 @@ export class IngredientResearchBridge {
             })),
         propertiesExtracted: cached.parameters,
         comparisonReport: (cached.comparisonReport as any) || [],
+        propertyEvidence: cached.propertyEvidence || {},
         auditReceiptHash: cached.auditReceiptHash,
         requiresUserApproval: cached.requiresUserApproval,
         notes: 'Loaded from the local researched-ingredient cache.'
@@ -358,6 +359,7 @@ export class IngredientResearchBridge {
         rawContent: source.rawContent
       })),
       comparisonReport: research.comparisonReport,
+      propertyEvidence: research.propertyEvidence,
       evidenceClassification: research.evidenceClassification,
       auditReceiptHash: research.auditReceiptHash,
       sourceIds: research.sourcesRetrieved.map(source => source.sourceId),
