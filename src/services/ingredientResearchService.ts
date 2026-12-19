@@ -70,6 +70,15 @@ export type SourceHierarchyTier =
   | 'INDEPENDENT_REFERENCE'
   | 'AI_UNVERIFIED';
 
+/** User-facing evidence labels; these describe evidence provenance, not automatic lab verification. */
+export type EvidenceClassificationLabel =
+  | 'MANUFACTURER_VERIFIED'
+  | 'SUPPLIER_DOCUMENTED'
+  | 'STANDARD_METHOD'
+  | 'LITERATURE_BACKED'
+  | 'TYPICAL_RANGE'
+  | 'AI_ESTIMATE';
+
 export interface PropertyEvidenceValidation {
   property: string;
   value: any;
@@ -291,6 +300,22 @@ export class IngredientResearchService {
       return 'INDEPENDENT_REFERENCE';
     }
     return 'AI_UNVERIFIED';
+  }
+
+  /**
+   * Maps a source/property record to the six explicit SCI-LAB evidence labels.
+   * A standard's test method does not, by itself, prove the supplied ingredient's assay.
+   */
+  public static classifyEvidenceLabel(
+    source: Pick<WebSearchResultSource, 'sourceType'>,
+    propertyClassification?: ScientificEvidenceClassification
+  ): EvidenceClassificationLabel {
+    if (propertyClassification === 'TYPICAL_RANGE') return 'TYPICAL_RANGE';
+    if (source.sourceType === 'MANUFACTURER_TDS' || source.sourceType === 'MANUFACTURER_SPECIFICATION') return 'MANUFACTURER_VERIFIED';
+    if (source.sourceType === 'SUPPLIER_TDS' || source.sourceType === 'SUPPLIER_SPECIFICATION' || source.sourceType === 'MANUFACTURER_SDS') return 'SUPPLIER_DOCUMENTED';
+    if (source.sourceType === 'BIS' || source.sourceType === 'REGULATORY_DOCUMENT') return 'STANDARD_METHOD';
+    if (source.sourceType === 'PEER_REVIEWED_PAPER' || source.sourceType === 'TEXTBOOK' || source.sourceType === 'TECHNICAL_REFERENCE' || source.sourceType === 'REPUTABLE_DATABASE') return 'LITERATURE_BACKED';
+    return 'AI_ESTIMATE';
   }
 
   /** AI search snippets are discovery leads, never independent scientific evidence. */
