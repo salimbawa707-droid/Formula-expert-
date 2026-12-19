@@ -45,6 +45,11 @@ async function main(): Promise<void> {
     'BIS/recognised standards must be explicitly classified as standard-method evidence'
   );
   assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ISO_STANDARD' }) === 'STANDARD_METHOD' &&
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ASTM_STANDARD' }) === 'STANDARD_METHOD',
+    'ISO and ASTM test-method sources must use the standard-method label'
+  );
+  assert(
     IngredientResearchService.classifyEvidenceLabel({ sourceType: 'PEER_REVIEWED_PAPER' }) === 'LITERATURE_BACKED',
     'peer-reviewed literature must remain eligible when supplier documents are absent'
   );
@@ -147,11 +152,25 @@ async function main(): Promise<void> {
           retrievedAt: new Date().toISOString(),
           extractedParameters: { activeMatter: 72 },
           rawContent: 'Manufacturer TDS'
+        }, {
+          sourceId: 'iso-ph-method-1',
+          url: 'https://standards.example/iso-ph-method',
+          domain: 'standards.example',
+          title: 'ISO pH test method',
+          publisher: 'ISO',
+          sourceType: 'ISO_STANDARD',
+          retrievedAt: new Date().toISOString(),
+          extractedParameters: { pH: 7.5, pHMethod: 'Potentiometric pH method', pHConditions: '25 C aqueous solution' },
+          rawContent: 'ISO pH test method potentiometric pH method 25 C aqueous solution pH 7.5'
         }],
-        propertiesExtracted: { activeMatter: 72 },
+        propertiesExtracted: { activeMatter: 72, pH: 7.5 },
+        propertyEvidence: {
+          activeMatter: { property: 'activeMatter', value: 72, classification: 'SOURCE_REPORTED', sourceHierarchy: 'MANUFACTURER_PRIMARY', calculationReady: false, sdsVsCoaConfusion: false, missingFields: [], notes: [] },
+          pH: { property: 'pH', value: 7.5, classification: 'SOURCE_REPORTED', sourceHierarchy: 'INDEPENDENT_REFERENCE', calculationReady: false, sdsVsCoaConfusion: false, missingFields: [], notes: ['Published method/reference; not a lot measurement.'] }
+        },
         comparisonReport: [],
         requiresUserApproval: false,
-        notes: 'Mocked grounded manufacturer evidence'
+        notes: 'Mocked manufacturer and standard-method research'
       } as MultiSourceResearchResult;
     }) as typeof IngredientResearchService.researchMultiSource;
 
@@ -168,6 +187,9 @@ async function main(): Promise<void> {
     assert(unknown.source === 'WEB_RESEARCH', 'unlisted ingredient must enter the research path');
     assert(researchCalls === 1, 'unlisted ingredient must trigger exactly one research call');
     assert(unknown.ingredient?.activeMatterPct === undefined, 'a trusted source elsewhere in the profile must not certify an active-matter value without property-level assay metadata');
+    assert(unknown.ingredient?.propertyEvidence?.pH?.label === 'STANDARD_METHOD', 'standard-method evidence label must survive research-to-formula handoff');
+    assert(unknown.ingredient?.propertyEvidence?.pH?.sourceId === 'iso-ph-method-1', 'property evidence must retain its exact supporting source identity');
+    assert(unknown.ingredient?.propertyEvidence?.activeMatter?.label === 'MANUFACTURER_VERIFIED', 'manufacturer property evidence label must survive formula handoff');
     assert(unknown.requiresUserApproval, 'unverified active matter must require review');
 
     const evidenceBase: MultiSourceResearchResult = {
