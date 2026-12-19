@@ -7,6 +7,11 @@ function assert(condition: unknown, message: string): void {
 }
 
 async function main(): Promise<void> {
+  assert(
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'AI_ESTIMATE' }) === 'AI_UNVERIFIED',
+    'AI-discovered source labels must never claim manufacturer-primary evidence'
+  );
+
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
   try {
@@ -20,12 +25,11 @@ async function main(): Promise<void> {
   } finally {
     IngredientResearchService.resolveIdentity = originalIdentityResolver;
   }
-  assert(metrologyRegression.propertiesExtracted.pH === undefined, 'numeric pH observations without matched unit/basis/method/conditions must not enter calculation properties');
-  assert(metrologyRegression.propertiesExtracted.activeMatter === undefined, 'active matter without explicit assay metrology must not enter calculation properties');
-  assert(
-    metrologyRegression.comparisonReport.some(item => item.property === 'pH' && item.comparisonStatus === 'INSUFFICIENT_DATA'),
-    'numeric cross-source variation must be marked insufficient rather than tolerated within an arbitrary percentage'
-  );
+  assert(metrologyRegression.sourcesRetrieved.length === 0, 'TEST_MODE must not load synthetic Aristo-9 manufacturer/supplier records');
+  assert(metrologyRegression.propertiesExtracted.pH === undefined, 'unverified Aristo-9 pH must remain absent');
+  assert(metrologyRegression.propertiesExtracted.activeMatter === undefined, 'unverified Aristo-9 active matter must remain absent');
+  assert(metrologyRegression.status === 'INSUFFICIENT_EVIDENCE', 'Aristo-9 without authenticated documents must remain insufficient evidence');
+  assert(metrologyRegression.requiresUserApproval, 'Aristo-9 without authenticated documents must require user approval');
   const directKnown = await IngredientResearchService.researchMultiSource({ ingredientName: 'LABSA 90% (Acid Slurry)' }, 'test-key');
   assert(directKnown.notes?.includes('intentionally skipped'), 'direct service call must short-circuit known local ingredient');
   assert(directKnown.sourcesRetrieved.length === 0, 'known local ingredient must not perform web retrieval');

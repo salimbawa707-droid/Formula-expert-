@@ -62,7 +62,7 @@ export async function runP1Phase8MultiSourceResearchTestSuite(): Promise<{ total
   
   // Use await for clean, sequential, synchronous-like promise resolution!
   const res1 = await IngredientResearchService.researchMultiSource(req1, 'TEST_MODE');
-  assert('Scenario 1: Unlisted commercial-grade variant retrieves independent sources and manufacturer TDS', res1.status === 'SUCCESS' && res1.sourcesRetrieved.length === 3 && res1.sourcesRetrieved[0].sourceType === 'MANUFACTURER_TDS', res1.status + ':' + res1.sourcesRetrieved.length, 'SUCCESS:3');
+  assert('Scenario 1: Aristo-9 without authenticated supplier documents remains insufficient and returns no synthetic sources', res1.status === 'INSUFFICIENT_EVIDENCE' && res1.sourcesRetrieved.length === 0 && res1.requiresUserApproval, res1.status + ':' + res1.sourcesRetrieved.length, 'INSUFFICIENT_EVIDENCE:0 + approval required');
   assert('Scenario 1: Dry-solids concentration is not promoted to active matter without grade-specific assay metrology', res1.propertiesExtracted.activeMatter === undefined && res1.requiresUserApproval, res1.propertiesExtracted.activeMatter, 'undefined + approval required');
 
   // --------------------------------------------------------------------------
@@ -180,7 +180,7 @@ export async function runP1Phase8MultiSourceResearchTestSuite(): Promise<{ total
   // 19. Fabricated source / fake URL cannot become VERIFIED_SOURCE
   const fakeSourceTest = await IngredientResearchService.researchIngredient('Aristo 9 Blue Chem commercial-grade lot', 'TEST_MODE');
   assert('Negative 19: Manufacturer TDS without exact property-level assay metadata is not promoted to VERIFIED_SOURCE', fakeSourceTest.provenance.activeMatter?.status !== 'VERIFIED' && fakeSourceTest.requiresUserApproval, true, true);
-  assert('Negative 19b: Unverified properties strictly remain UNKNOWN', fakeSourceTest.provenance.density?.status === 'UNKNOWN' && fakeSourceTest.provenance.density?.evidenceLevel === 'UNKNOWN', true, true);
+  assert('Negative 19b: Missing source evidence cannot create density provenance or a calculated density value', fakeSourceTest.provenance.density === undefined && fakeSourceTest.parameters.density === undefined, fakeSourceTest.provenance.density, 'no density provenance or parameter');
 
   // 20. AI-generated summary cannot be promoted to primary evidence
   const aiSummaryProvenance = {

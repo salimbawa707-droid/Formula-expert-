@@ -334,17 +334,17 @@ async function runTests() {
           IngredientResearchService.resolveIdentity = origResolveIdentity;
         }
 
+        const noSyntheticSources = conflicting.sourcesRetrieved.length === 0;
         const noSilentAverage = conflicting.propertiesExtracted.pH === undefined;
-        const flagged = conflicting.comparisonReport.some(
-          (r) => r.property === 'pH' && (r.comparisonStatus === 'CONFLICT' || r.comparisonStatus === 'INSUFFICIENT_DATA')
-        );
+        const insufficient = conflicting.status === 'INSUFFICIENT_EVIDENCE';
         return {
           passed:
             conflictCheck.status === 'CONFLICTING' &&
+            noSyntheticSources &&
             noSilentAverage &&
-            flagged &&
+            insufficient &&
             conflicting.requiresUserApproval === true,
-          details: `conflictStatus=${conflictCheck.status}, pH_extracted=${String(conflicting.propertiesExtracted.pH)}, flagged=${flagged}`
+          details: `conflictStatus=${conflictCheck.status}, syntheticSources=${conflicting.sourcesRetrieved.length}, pH_extracted=${String(conflicting.propertiesExtracted.pH)}, researchStatus=${conflicting.status}`
         };
       }
     },
