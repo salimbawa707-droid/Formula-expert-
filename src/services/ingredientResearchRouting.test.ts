@@ -7,6 +7,11 @@ function assert(condition: unknown, message: string): void {
 }
 
 async function main(): Promise<void> {
+  assert(
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'AI_ESTIMATE' }) === 'AI_UNVERIFIED',
+    'AI-discovered source labels must never claim manufacturer-primary evidence'
+  );
+
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
   try {
