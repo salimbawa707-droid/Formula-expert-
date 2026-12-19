@@ -70,7 +70,8 @@ export const ScientificResultsPanel: React.FC<ScientificResultsPanelProps> = Rea
         ...scientificResults,
         ...(orchestratorResult || {}),
         productCategoryLabel: productCategory,
-        majorWarnings: orchestratorResult?.majorWarnings || scientificResults?.qualityGateResult?.majorWarnings || scientificResults?.warnings || []
+        majorWarnings: orchestratorResult?.majorWarnings || scientificResults?.qualityGateResult?.majorWarnings || scientificResults?.warnings || [],
+        labValidationProximity
       };
       const dossier = DossierGenerator.generate(report as any, 'Current Formula', ingredients || []);
       const blob = new Blob([DossierGenerator.generateHtml(dossier)], { type: 'text/html' });
