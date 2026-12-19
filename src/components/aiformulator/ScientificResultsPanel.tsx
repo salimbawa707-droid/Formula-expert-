@@ -89,6 +89,9 @@ export const ScientificResultsPanel: React.FC<ScientificResultsPanelProps> = Rea
   const overallState = provenanceReport?.overallProvenanceState || (scientificResults?.isLabValidated ? 'LAB_VALIDATED' : (scientificResults?.screeningStatus && scientificResults.screeningStatus !== 'NOT_EVALUATED' ? 'SCIENTIFICALLY_SCREENED' : 'NOT_EVALUATED'));
   const fingerprint = provenanceReport?.formulaFingerprint || evalResult?.provenance?.fingerprint || 'PENDING — NOT EVALUATED';
   const trace = evalResult?.executionTrace;
+  const labValidationProximity = scientificResults?.qualityGateResult?.validationReport?.labValidationProximity
+    || orchestratorResult?.qualityGateResult?.validationReport?.labValidationProximity
+    || null;
 
   const handleCopyFingerprint = () => {
     navigator.clipboard.writeText(fingerprint);
@@ -156,13 +159,13 @@ export const ScientificResultsPanel: React.FC<ScientificResultsPanelProps> = Rea
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => TraceExportUtility.exportTraceJson(evalResult)}
+              onClick={() => TraceExportUtility.exportTraceJson(evalResult, labValidationProximity)}
               className="px-2.5 py-1 text-[10px] font-bold bg-[#131d35] hover:bg-slate-800 text-cyan-300 border border-slate-700 rounded-lg flex items-center gap-1 cursor-pointer"
             >
               <Download className="w-3 h-3" /> Export Trace JSON
             </button>
             <button
-              onClick={() => TraceExportUtility.exportScientificReportHtml(evalResult, productCategory)}
+              onClick={() => TraceExportUtility.exportScientificReportHtml(evalResult, productCategory, labValidationProximity)}
               className="px-2.5 py-1 text-[10px] font-bold bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-500/40 rounded-lg flex items-center gap-1 cursor-pointer"
             >
               <FileText className="w-3 h-3" /> Print Scientific Report
