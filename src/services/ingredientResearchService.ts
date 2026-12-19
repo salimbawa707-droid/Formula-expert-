@@ -39,6 +39,8 @@ export interface WebSearchResultSource {
   title: string;
   publisher: string;
   sourceType: SourceType;
+  /** Source type claimed by an external discovery model; never authoritative. */
+  reportedSourceType?: string;
   retrievedAt: string;
   publicationDate?: string;
   contentReference?: string;
@@ -665,6 +667,11 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
           if (resultJson.sources && resultJson.sources.length > 0) {
             retrievedSources = resultJson.sources.map((s: any) => ({
               ...s,
+              // Gemini Search returns discovery metadata, not authenticated documents.
+              // Preserve the model's label for display/audit only; never let it choose
+              // the evidence hierarchy or unlock calculation-grade verification.
+              reportedSourceType: typeof s.sourceType === 'string' ? s.sourceType : undefined,
+              sourceType: 'AI_ESTIMATE' as SourceType,
               retrievedAt: new Date().toISOString(),
               rawContent: this.sanitizeWebContent(s.rawContent || '')
             }));
