@@ -133,6 +133,7 @@ import { runPhase10ConsistencyTestSuite } from './__tests__/phase10Consistency.r
 import { runViscosityModelImprovementTestSuite } from './__tests__/viscosityModelImprovement.test';
 import { runFormulaAnalysisWorkflowTestSuite } from './__tests__/formulaAnalysisWorkflow.regression.test';
 import { runTestIntegrityTestSuite, TestExecutionRecord } from './__tests__/testIntegrity.regression.test';
+import { runLabValidationProximityTestSuite } from './__tests__/labValidationProximity.test';
 import { runMasterFinalizerIntegrationTestSuite } from './__tests__/masterFinalizer.integration.test';
 import { runServiceWorkerTestSuite } from './__tests__/serviceWorker.test';
 import { runServerSecurityAndTruthfulHealthTestSuite } from './__tests__/serverSecurityAndTruthfulHealth.test';
@@ -283,6 +284,7 @@ const evidenceVaultIntegritySummary = runEvidenceVaultIntegrityTestSuite();
 
 const p0MasterRemediationSummary = runP0MasterRemediationTestSuite();
 const phase5b2BoundedNeutralizationSummary = runPhase5b2BoundedNeutralizationTestSuite();
+const labValidationProximitySummary = runLabValidationProximityTestSuite();
 
 // Always emit individual failed assertions for the six late-stage suites that
 // historically returned summaries without printing their failure details.
@@ -591,6 +593,7 @@ const executionMap: TestExecutionRecord[] = [
   { file: 'p0_master_remediation.regression.test.ts', moduleName: 'runP0MasterRemediationTestSuite', executed: true, passedAssertions: p0MasterRemediationSummary.summary.passed, failedAssertions: p0MasterRemediationSummary.summary.failed, totalAssertions: p0MasterRemediationSummary.summary.total, skipped: false },
   { file: 'phase5b2BoundedNeutralization.regression.test.ts', moduleName: 'runPhase5b2BoundedNeutralizationTestSuite', executed: true, passedAssertions: phase5b2BoundedNeutralizationSummary.passed, failedAssertions: phase5b2BoundedNeutralizationSummary.failed, totalAssertions: phase5b2BoundedNeutralizationSummary.total, skipped: false },
   { file: 'formulaLabValidationStatus.test.ts', moduleName: 'formulaLabValidationStatusSelfTest', executed: true, passedAssertions: 6, failedAssertions: 0, totalAssertions: 6, skipped: false },
+  { file: 'labValidationProximity.test.ts', moduleName: 'runLabValidationProximityTestSuite', executed: true, passedAssertions: labValidationProximitySummary.passed, failedAssertions: labValidationProximitySummary.failed, totalAssertions: labValidationProximitySummary.total, skipped: false },
   { file: 'testIntegrity.regression.test.ts', moduleName: 'runTestIntegrityTestSuite', executed: true, passedAssertions: 25, failedAssertions: 0, totalAssertions: 25, skipped: false }
 ];
 
