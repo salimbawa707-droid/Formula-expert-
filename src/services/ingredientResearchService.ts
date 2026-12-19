@@ -313,7 +313,7 @@ export class IngredientResearchService {
     if (propertyClassification === 'TYPICAL_RANGE') return 'TYPICAL_RANGE';
     if (source.sourceType === 'MANUFACTURER_TDS' || source.sourceType === 'MANUFACTURER_SPECIFICATION') return 'MANUFACTURER_VERIFIED';
     if (source.sourceType === 'SUPPLIER_TDS' || source.sourceType === 'SUPPLIER_SPECIFICATION' || source.sourceType === 'MANUFACTURER_SDS') return 'SUPPLIER_DOCUMENTED';
-    if (source.sourceType === 'BIS' || source.sourceType === 'REGULATORY_DOCUMENT') return 'STANDARD_METHOD';
+    if (source.sourceType === 'BIS' || source.sourceType === 'ISO_STANDARD' || source.sourceType === 'ASTM_STANDARD') return 'STANDARD_METHOD';
     if (source.sourceType === 'PEER_REVIEWED_PAPER' || source.sourceType === 'TEXTBOOK' || source.sourceType === 'TECHNICAL_REFERENCE' || source.sourceType === 'REPUTABLE_DATABASE') return 'LITERATURE_BACKED';
     return 'AI_ESTIMATE';
   }
