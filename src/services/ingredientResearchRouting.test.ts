@@ -32,6 +32,36 @@ async function main(): Promise<void> {
     'only independently classified evidence sources may enter corroboration'
   );
 
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'MANUFACTURER_TDS' }) === 'MANUFACTURER_VERIFIED',
+    'manufacturer TDS/COA evidence must use the manufacturer-verified label'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'SUPPLIER_TDS' }) === 'SUPPLIER_DOCUMENTED',
+    'supplier documents must remain distinct from manufacturer verification'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'BIS' }) === 'STANDARD_METHOD',
+    'BIS/recognised standards must be explicitly classified as standard-method evidence'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'PEER_REVIEWED_PAPER' }) === 'LITERATURE_BACKED',
+    'peer-reviewed literature must remain eligible when supplier documents are absent'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'TECHNICAL_REFERENCE' }, 'TYPICAL_RANGE') === 'TYPICAL_RANGE',
+    'typical ranges must be labelled as ranges, not verified scalar assays'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'AI_ESTIMATE' }) === 'AI_ESTIMATE',
+    'AI estimates must remain explicitly unverified'
+  );
+  const independentReferences = IngredientResearchService.filterEvidenceEligibleSources([
+    { ...aiDiscoverySource, sourceId: 'bis-standard', sourceType: 'BIS' as const, rawContent: 'Retrieved BIS standard test method' },
+    { ...aiDiscoverySource, sourceId: 'paper', sourceType: 'PEER_REVIEWED_PAPER' as const, rawContent: 'Retrieved peer-reviewed paper' }
+  ]);
+  assert(independentReferences.length === 2, 'standards and scientific literature remain research-eligible without supplier TDS/COA');
+
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
   try {
