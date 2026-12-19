@@ -1,6 +1,7 @@
 
 import { FormulationIngredient } from '../types';
 import { MasterScientificQualityGateReport } from './scientificQualityGateEngine';
+import { LabValidationProximityAssessment } from './labValidationProximity';
 
 /**
  * Technical Dossier Report Structure
@@ -21,6 +22,7 @@ export interface TechnicalDossier {
   calibrationStatus: string;
   labRequestInstructions: string[];
   generatedAt: string;
+  labValidationProximity?: LabValidationProximityAssessment | null;
 }
 
 /**
@@ -112,7 +114,8 @@ export class DossierGenerator {
       safetyWarnings,
       calibrationStatus: safeEval?.validationState || safeEval?.verdictStatus || 'SCREENING',
       labRequestInstructions,
-      generatedAt: new Date().toISOString()
+      generatedAt: new Date().toISOString(),
+      labValidationProximity: safeEval?.labValidationProximity ?? safeEval?.qualityGateResult?.validationReport?.labValidationProximity ?? null
     };
   }
 
@@ -125,6 +128,7 @@ export class DossierGenerator {
     const viscVal = dossier?.predictedMetrics?.estimatedViscosityCp;
     const ings = dossier?.ingredients || [];
     const labReqs = dossier?.labRequestInstructions || [];
+    const proximity = dossier?.labValidationProximity;
 
     return `
       <div style="font-family: sans-serif; padding: 40px; max-width: 800px; margin: auto; border: 1px solid #ccc; background-color: #ffffff; color: #1e293b;">
@@ -144,7 +148,11 @@ export class DossierGenerator {
           <li><strong>Viscosity:</strong> ${viscVal ?? 'N/A'} cP</li>
         </ul>
         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
-        <h2 style="color: #1e293b;">3. Laboratory Test Requirements</h2>
+        <h2 style="color: #1e293b;">3. Lab Validation Proximity</h2>
+        ${proximity ? `<p><strong>Evidence progress index:</strong> ${proximity.score}/100 — ${proximity.level.replaceAll('_', ' ')} (not a probability)</p><p><strong>Required tests:</strong> ${proximity.completedRequiredTests}/${proximity.requiredTests} completed</p><p><strong>Missing tests:</strong> ${proximity.missingTests.length ? proximity.missingTests.join(', ') : 'None in the configured category battery'}</p><h3>Next actions</h3><ul>${proximity.nextRequiredActions.map(action => `<li>${action}</li>`).join('')}</ul><h3>Limitations</h3><ul>${proximity.limitations.map(item => `<li>${item}</li>`).join('')}</ul><p>${proximity.interpretation}</p>` : '<p>Assessment not available for this evaluation. Do not infer laboratory readiness.</p>'}
+        <p><strong>Important:</strong> AI/formula review is not laboratory validation. Only authoritative LIMS evidence can establish LAB_VALIDATED.</p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
+        <h2 style="color: #1e293b;">4. Laboratory Test Requirements</h2>
         <ul>
           ${labReqs.length > 0 ? labReqs.map(instr => `<li>${instr}</li>`).join('') : '<li>Standard formulation bench testing & 40°C stability protocol.</li>'}
         </ul>
