@@ -21,6 +21,26 @@ export interface IngredientInput {
   purity?: number;
 }
 
+export type IngredientEvidenceLabel =
+  | 'MANUFACTURER_VERIFIED'
+  | 'SUPPLIER_DOCUMENTED'
+  | 'STANDARD_METHOD'
+  | 'LITERATURE_BACKED'
+  | 'TYPICAL_RANGE'
+  | 'AI_ESTIMATE';
+
+export interface IngredientPropertyEvidence {
+  property: string;
+  value: unknown;
+  label: IngredientEvidenceLabel;
+  sourceType?: string;
+  sourceId?: string;
+  sourceUrl?: string;
+  method?: string;
+  conditions?: string;
+  notes: string[];
+}
+
 export interface FormulationIngredient {
   id?: string;
   name: string;
@@ -39,6 +59,8 @@ export interface FormulationIngredient {
   activeMatterEvidenceUrl?: string;
   /** Primary source class that supports the exact active-matter assay value. */
   activeMatterEvidenceSourceType?: 'MANUFACTURER_TDS' | 'MANUFACTURER_SPECIFICATION';
+  /** Property-level research evidence labels retained through formula preparation and reports. */
+  propertyEvidence?: Record<string, IngredientPropertyEvidence>;
   /** Property-level verification record created only after source excerpt and assay metadata checks. */
   provenance?: {
     sourceType?: string;

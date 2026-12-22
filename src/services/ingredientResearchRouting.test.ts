@@ -12,6 +12,68 @@ async function main(): Promise<void> {
     'AI-discovered source labels must never claim manufacturer-primary evidence'
   );
 
+  const aiDiscoverySource = {
+    sourceId: 'gemini-discovery', url: 'https://manufacturer.example/claimed-tds',
+    domain: 'manufacturer.example', title: 'Claimed Manufacturer TDS',
+    publisher: 'Gemini discovery result', sourceType: 'AI_ESTIMATE' as const,
+    reportedSourceType: 'MANUFACTURER_TDS', retrievedAt: new Date().toISOString(),
+    extractedParameters: { activeMatter: 90 }, rawContent: 'Active matter 90%'
+  };
+  assert(
+    IngredientResearchService.filterEvidenceEligibleSources([aiDiscoverySource]).length === 0,
+    'AI discovery snippets must never enter independent evidence comparison'
+  );
+  const realManufacturerSource = {
+    ...aiDiscoverySource, sourceId: 'real-manufacturer-tds', sourceType: 'MANUFACTURER_TDS' as const,
+    reportedSourceType: undefined
+  };
+  assert(
+    IngredientResearchService.filterEvidenceEligibleSources([aiDiscoverySource, realManufacturerSource]).length === 1,
+    'only independently classified evidence sources may enter corroboration'
+  );
+
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'MANUFACTURER_TDS' }) === 'MANUFACTURER_VERIFIED',
+    'manufacturer TDS/COA evidence must use the manufacturer-verified label'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'SUPPLIER_TDS' }) === 'SUPPLIER_DOCUMENTED',
+    'supplier documents must remain distinct from manufacturer verification'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'BIS' }) === 'STANDARD_METHOD',
+    'BIS/recognised standards must be explicitly classified as standard-method evidence'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'ISO_STANDARD' }) === 'INDEPENDENT_REFERENCE' &&
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'ASTM_STANDARD' }) === 'INDEPENDENT_REFERENCE',
+    'ISO and ASTM standards must be recognised as independent reference sources'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ISO_STANDARD' }) === 'STANDARD_METHOD' &&
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ASTM_STANDARD' }) === 'STANDARD_METHOD',
+    'ISO and ASTM test-method sources must use the standard-method label'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'PEER_REVIEWED_PAPER' }) === 'LITERATURE_BACKED',
+    'peer-reviewed literature must remain eligible when supplier documents are absent'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'TECHNICAL_REFERENCE' }, 'TYPICAL_RANGE') === 'TYPICAL_RANGE',
+    'typical ranges must be labelled as ranges, not verified scalar assays'
+  );
+  assert(
+    IngredientResearchService.classifyEvidenceLabel({ sourceType: 'AI_ESTIMATE' }) === 'AI_ESTIMATE',
+    'AI estimates must remain explicitly unverified'
+  );
+  const independentReferences = IngredientResearchService.filterEvidenceEligibleSources([
+    { ...aiDiscoverySource, sourceId: 'bis-standard', sourceType: 'BIS' as const, rawContent: 'Retrieved BIS standard test method' },
+    { ...aiDiscoverySource, sourceId: 'iso-standard', sourceType: 'ISO_STANDARD' as const, rawContent: 'Retrieved ISO standard test method' },
+    { ...aiDiscoverySource, sourceId: 'astm-standard', sourceType: 'ASTM_STANDARD' as const, rawContent: 'Retrieved ASTM standard test method' },
+    { ...aiDiscoverySource, sourceId: 'paper', sourceType: 'PEER_REVIEWED_PAPER' as const, rawContent: 'Retrieved peer-reviewed paper' }
+  ]);
+  assert(independentReferences.length === 4, 'BIS, ISO, ASTM standards and scientific literature remain research-eligible without supplier TDS/COA');
+
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
   try {
@@ -97,11 +159,25 @@ async function main(): Promise<void> {
           retrievedAt: new Date().toISOString(),
           extractedParameters: { activeMatter: 72 },
           rawContent: 'Manufacturer TDS'
+        }, {
+          sourceId: 'iso-ph-method-1',
+          url: 'https://standards.example/iso-ph-method',
+          domain: 'standards.example',
+          title: 'ISO pH test method',
+          publisher: 'ISO',
+          sourceType: 'ISO_STANDARD',
+          retrievedAt: new Date().toISOString(),
+          extractedParameters: { pH: 7.5, pHMethod: 'Potentiometric pH method', pHConditions: '25 C aqueous solution' },
+          rawContent: 'ISO pH test method potentiometric pH method 25 C aqueous solution pH 7.5'
         }],
-        propertiesExtracted: { activeMatter: 72 },
+        propertiesExtracted: { activeMatter: 72, pH: 7.5 },
+        propertyEvidence: {
+          activeMatter: { property: 'activeMatter', value: 72, classification: 'SOURCE_REPORTED', sourceHierarchy: 'MANUFACTURER_PRIMARY', calculationReady: false, sdsVsCoaConfusion: false, missingFields: [], notes: [] },
+          pH: { property: 'pH', value: 7.5, classification: 'SOURCE_REPORTED', sourceHierarchy: 'INDEPENDENT_REFERENCE', calculationReady: false, sdsVsCoaConfusion: false, missingFields: [], notes: ['Published method/reference; not a lot measurement.'] }
+        },
         comparisonReport: [],
         requiresUserApproval: false,
-        notes: 'Mocked grounded manufacturer evidence'
+        notes: 'Mocked manufacturer and standard-method research'
       } as MultiSourceResearchResult;
     }) as typeof IngredientResearchService.researchMultiSource;
 
@@ -118,6 +194,9 @@ async function main(): Promise<void> {
     assert(unknown.source === 'WEB_RESEARCH', 'unlisted ingredient must enter the research path');
     assert(researchCalls === 1, 'unlisted ingredient must trigger exactly one research call');
     assert(unknown.ingredient?.activeMatterPct === undefined, 'a trusted source elsewhere in the profile must not certify an active-matter value without property-level assay metadata');
+    assert(unknown.ingredient?.propertyEvidence?.pH?.label === 'STANDARD_METHOD', 'standard-method evidence label must survive research-to-formula handoff');
+    assert(unknown.ingredient?.propertyEvidence?.pH?.sourceId === 'iso-ph-method-1', 'property evidence must retain its exact supporting source identity');
+    assert(unknown.ingredient?.propertyEvidence?.activeMatter?.label === 'MANUFACTURER_VERIFIED', 'manufacturer property evidence label must survive formula handoff');
     assert(unknown.requiresUserApproval, 'unverified active matter must require review');
 
     const evidenceBase: MultiSourceResearchResult = {

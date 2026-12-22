@@ -103,11 +103,34 @@ export class IngredientResearchBridge {
   private static toFormulaIngredient(name: string, research: MultiSourceResearchResult, record?: ResearchedIngredientRecord, requestedGrade?: string): FormulationIngredient {
     const p = { ...(research.propertiesExtracted || record?.parameters || {}) };
     if (!this.hasCalculationGradeEvidence(research, requestedGrade)) delete p.activeMatter;
+    const propertyEvidence = Object.fromEntries(
+      Object.entries(research.propertyEvidence || {}).map(([property, validation]) => {
+        const source = research.sourcesRetrieved.find(candidate =>
+          candidate.extractedParameters?.[property] === validation.value
+        );
+        const label = IngredientResearchService.classifyEvidenceLabel(
+          source || { sourceType: 'AI_ESTIMATE' as const },
+          validation.classification
+        );
+        return [property, {
+          property,
+          value: validation.value,
+          label,
+          sourceType: source?.sourceType,
+          sourceId: source?.sourceId,
+          sourceUrl: source?.url || undefined,
+          method: source?.extractedParameters?.[property + 'Method'],
+          conditions: source?.extractedParameters?.[property + 'Conditions'],
+          notes: validation.notes
+        }];
+      })
+    );
     const ingredient: FormulationIngredient = {
       id: record?.id || `researched-${this.normalize(name)}`,
       name: research.resolvedName || record?.canonicalName || name,
       canonicalIngredientId: record?.id,
       casStatus: 'UNKNOWN',
+      propertyEvidence,
       notes: research.notes || 'Properties populated from source-backed ingredient research. Verify against the supplier TDS/COA before production use.'
     };
 
@@ -271,6 +294,7 @@ export class IngredientResearchBridge {
             })),
         propertiesExtracted: cached.parameters,
         comparisonReport: (cached.comparisonReport as any) || [],
+        propertyEvidence: cached.propertyEvidence || {},
         auditReceiptHash: cached.auditReceiptHash,
         requiresUserApproval: cached.requiresUserApproval,
         notes: 'Loaded from the local researched-ingredient cache.'
@@ -335,6 +359,7 @@ export class IngredientResearchBridge {
         rawContent: source.rawContent
       })),
       comparisonReport: research.comparisonReport,
+      propertyEvidence: research.propertyEvidence,
       evidenceClassification: research.evidenceClassification,
       auditReceiptHash: research.auditReceiptHash,
       sourceIds: research.sourcesRetrieved.map(source => source.sourceId),
