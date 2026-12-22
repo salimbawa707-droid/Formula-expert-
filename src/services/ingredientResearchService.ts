@@ -288,6 +288,8 @@ export class IngredientResearchService {
       [
         'REGULATORY_DOCUMENT',
         'BIS',
+        'ISO_STANDARD',
+        'ASTM_STANDARD',
         'EU_REGULATION',
         'EPA',
         'PEER_REVIEWED_PAPER',
@@ -624,7 +626,7 @@ Provide exactly 3 distinct sources in JSON format conforming to this schema:
       "domain": "string",
       "title": "string",
       "publisher": "string",
-      "sourceType": "MANUFACTURER_TDS" | "SUPPLIER_TDS" | "TECHNICAL_REFERENCE" | "REGULATORY_DOCUMENT",
+      "sourceType": "MANUFACTURER_TDS" | "SUPPLIER_TDS" | "TECHNICAL_REFERENCE" | "REGULATORY_DOCUMENT" | "BIS" | "ISO_STANDARD" | "ASTM_STANDARD" | "PEER_REVIEWED_PAPER" | "TEXTBOOK",
       "publicationDate": "string",
       "rawContent": "string_factual_content_snippet",
       "extractedParameters": {

@@ -45,6 +45,11 @@ async function main(): Promise<void> {
     'BIS/recognised standards must be explicitly classified as standard-method evidence'
   );
   assert(
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'ISO_STANDARD' }) === 'INDEPENDENT_REFERENCE' &&
+    IngredientResearchService.classifyEvidenceSource({ sourceType: 'ASTM_STANDARD' }) === 'INDEPENDENT_REFERENCE',
+    'ISO and ASTM standards must be recognised as independent reference sources'
+  );
+  assert(
     IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ISO_STANDARD' }) === 'STANDARD_METHOD' &&
     IngredientResearchService.classifyEvidenceLabel({ sourceType: 'ASTM_STANDARD' }) === 'STANDARD_METHOD',
     'ISO and ASTM test-method sources must use the standard-method label'
@@ -63,9 +68,11 @@ async function main(): Promise<void> {
   );
   const independentReferences = IngredientResearchService.filterEvidenceEligibleSources([
     { ...aiDiscoverySource, sourceId: 'bis-standard', sourceType: 'BIS' as const, rawContent: 'Retrieved BIS standard test method' },
+    { ...aiDiscoverySource, sourceId: 'iso-standard', sourceType: 'ISO_STANDARD' as const, rawContent: 'Retrieved ISO standard test method' },
+    { ...aiDiscoverySource, sourceId: 'astm-standard', sourceType: 'ASTM_STANDARD' as const, rawContent: 'Retrieved ASTM standard test method' },
     { ...aiDiscoverySource, sourceId: 'paper', sourceType: 'PEER_REVIEWED_PAPER' as const, rawContent: 'Retrieved peer-reviewed paper' }
   ]);
-  assert(independentReferences.length === 2, 'standards and scientific literature remain research-eligible without supplier TDS/COA');
+  assert(independentReferences.length === 4, 'BIS, ISO, ASTM standards and scientific literature remain research-eligible without supplier TDS/COA');
 
   const originalIdentityResolver = IngredientResearchService.resolveIdentity;
   let metrologyRegression: MultiSourceResearchResult;
