@@ -14,7 +14,7 @@ export interface IngredientResearchHttpBoundaryInput {
   ingredientName: string;
   grade?: string | null;
   jurisdiction: string;
-  queryPlan: { cacheKey?: unknown } & Record<string, unknown>;
+  queryPlan: { cacheKey?: unknown };
   researchModelUsed: string;
 }
 
