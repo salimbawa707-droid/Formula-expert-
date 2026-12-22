@@ -25,10 +25,9 @@ import {
   INGREDIENT_RESEARCH_SYSTEM_INSTRUCTION,
   serializeIngredientResearchRequest,
 } from './src/services/ingredientResearchPlan.ts';
-import { canonicalHash, toCanonicalSafeValue } from './src/utils/eccSecurityEnvelope.ts';
 import { validateLabelOcrExtraction } from './src/services/labelOcrContract.ts';
-import { finalizeIngredientResearchCandidate } from './src/services/ingredientResearchEvidence.ts';
 import { prepareAiChatRequest } from './src/services/aiChatContextContract.ts';
+import { finalizeIngredientResearchHttpResponse } from './src/services/ingredientResearchHttpBoundary.ts';
 
 const app = express();
 
@@ -720,52 +719,17 @@ Output valid JSON only with NO markdown fences, no conversational text.`;
     parsed.confidence = parsed.confidence || 'HIGH_CONFIDENCE_MATCH';
     parsed.parameters = parsed.parameters || {};
 
-    const groundedSources = groundingChunks.map((chunk: any, idx: number) => {
-      const uri = typeof chunk.web?.uri === 'string' ? chunk.web.uri : '';
-      let domain = '';
-      try {
-        const parsedUrl = new URL(uri);
-        if (parsedUrl.protocol !== 'https:') return null;
-        domain = parsedUrl.hostname.toLowerCase().replace(/^www\./, '');
-      } catch {
-        return null;
-      }
-      return {
-        sourceId: 'google-grounding-' + (idx + 1),
-        title: typeof chunk.web?.title === 'string' ? chunk.web.title : 'Google Search grounded page',
-        publisher: domain,
-        url: uri,
-        domain,
-        sourceType: 'TECHNICAL_REFERENCE'
-      };
-    }).filter(Boolean);
-
-    if (groundedSources.length === 0) {
-      return res.status(422).json({
-        success: false,
-        status: 'INSUFFICIENT_EVIDENCE',
-        requiresUserApproval: true,
-        error: 'Search returned no valid HTTPS source references. No ingredient profile was saved.'
-      });
-    }
-
-    // One deterministic boundary owns property attribution, provenance and
-    // fail-closed verification status. Model-supplied VERIFIED flags/provenance
-    // are discarded; the returned values remain unverified candidates.
-    const auditReceiptHash = canonicalHash(toCanonicalSafeValue({
+    const routeResponse = finalizeIngredientResearchHttpResponse({
+      candidate: parsed,
+      groundingChunks,
       ingredientName: cleanName,
       grade: cleanGrade || null,
       jurisdiction: cleanJurisdiction,
-      cacheKey: structuredPlan.cacheKey,
-      sourceUrls: groundedSources.map((s: any) => s.url)
-    }));
-    parsed = finalizeIngredientResearchCandidate(parsed, {
-      groundedSources,
       queryPlan: structuredPlan,
-      auditReceiptHash
+      researchModelUsed
     });
 
-    return res.json(parsed);
+    return res.status(routeResponse.statusCode).json(routeResponse.body);
   } catch (err: any) {
     console.error('[API /api/ai/research-ingredient] Error:', err);
     return res.status(500).json({
