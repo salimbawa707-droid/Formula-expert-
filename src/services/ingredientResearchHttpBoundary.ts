@@ -32,7 +32,7 @@ function normalizeGroundedSources(chunks: unknown): GroundedResearchSource[] {
     try {
       const parsed = new URL(uri);
       if (parsed.protocol !== 'https:') return [];
-      const domain = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+      const domain = parsed.hostname.toLowerCase().replace(/^www\./, '');
       if (!domain) return [];
       return [{
         sourceId: `google-grounding-${index + 1}`,
