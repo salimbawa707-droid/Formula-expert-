@@ -232,6 +232,198 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     sourceUrls: ['https://www.cir-safety.org/sites/default/files/styren092014final.pdf', 'https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=STYRENEMETHACRYLICACIDCOPOLYMER&set=indirectadditives', 'https://pubchem.ncbi.nlm.nih.gov/compound/Styrene_Acrylates-Copolymer'],
     caveats: ['Catalog description identifies a milky-white polymeric opacifier emulsion; it is not established as a primary detergent surfactant and must not contribute to surfactant active matter.', 'CAS 9010-92-8 alone does not distinguish acid-form, sodium-salt or styrene-methacrylic-acid descriptions across public records; require supplier composition, monomer identity, counterion/neutralization state and product code.', 'Catalog activeDefault 30 for powder-like variants and 15 for custom solution is unverified; it is not proof of polymer solids, nonvolatile content or lot assay.', 'HLB and pure-component surfactant CMC are not applicable/assigned to this polymeric opacifier; do not infer them from the catalog.', 'Obtain exact-grade TDS, SDS, matching-lot CoA, solids/nonvolatile method, pH, particle size, residual monomers, preservative package and storage limits before compatibility or dose modelling.', 'No laundry or dishwash compatibility, foam, cleaning, fabric safety, hard-water tolerance, stability or formula approval is established.']
   },
+  ingredientIds: ['cellulase-liquid', 'cellulase-liquid-tech', 'cellulase-liquid-pure', 'cellulase-liquid-sol'],
+    expectedCategory: 'Enzymes', expectedInci: 'Cellulase',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 9012-54-8 and EC 3.2.1.4 identify the cellulase / endo-(1→4)-β-D-glucanase activity family. Cellulase preparations may contain multiple enzyme activities and are produced from different organisms; CAS/INCI do not identify a unique protein sequence, source organism, enzyme blend, liquid carrier, stabilizer or declared activity basis. Exact supplier product identity and activity specification remain unresolved.',
+    sourceUrls: ['https://www.oiv.int/de/node/1718/download/pdf', 'https://www.tga.gov.au/resources/resources/compositional-guidelines/cellulase', 'https://echa.europa.eu/substance-information/-/substanceinfo/100.029.746', 'https://www.merckmillipore.com/IN/en/product/SIGMA/C8546', 'https://www.enzymebio.net/detergent-enzymes-detzyme.html'],
+    caveats: ['Catalog name includes Carezyme but no manufacturer authorization, exact product code, current TDS/SDS or supplier statement was verified; do not assume the catalog record is an authentic Carezyme grade.', 'Catalog activeDefault 100 for three variants and 50 for the solution are not cellulase activity units, enzyme protein assay, total solids, or lot-specific potency. Enzyme dosing must be activity-based with method and unit definition.', 'Cellulase is an enzyme activity family (EC 3.2.1.4), not one universal pure molecular species. Organism/source, enzyme sequence/isoenzyme profile, accessory enzyme activities and fermentation-derived constituents can differ.', 'Activity units from different assays are not interchangeable. The OIV method uses a specified CMC substrate, pH 4.2 acetate buffer and 40°C incubation; supplier EBU/CU/CMCU/ECU units require their own exact definitions and test conditions.', 'Enzyme is not a primary surfactant; do not count its mass or protein content as surfactant active matter. HLB and pure-component surfactant CMC are not applicable.', 'No detergent pH/temperature operating window, protease compatibility, surfactant/builder tolerance, shelf stability, fabric anti-pilling effect, color-care benefit, cleaning gain, dose or finished-formula approval is established for these catalog variants.', 'Enzyme preparations can present respiratory sensitization hazards; use the exact supplier SDS and avoid aerosol/mist generation. Sigma cellulase example carries H334 / Resp. Sens. 1; this is a comparator hazard, not a substitute for the unidentified grade SDS.']
+  },
+];
+
+export function getFunctionalRoutingDecisions(): FunctionalRoutingDecision[] {
+  return DECISIONS.map(item => ({ ...item, ingredientIds: [...item.ingredientIds], sourceUrls: [...item.sourceUrls], caveats: [...item.caveats] }));
+}
+const ROUTE_FAMILY_ALIASES: Record<string, string> = {
+  labsa: 'labsa-90',
+  sles: 'sles-70',
+  aos: 'aos-38',
+  capb: 'capb-30-uni'
+};
+
+export function resolveFunctionalRouting(ingredientId: string): FunctionalRoutingDecision | null {
+  const found = DECISIONS.find(item => item.ingredientIds.includes(ingredientId))
+    ?? DECISIONS.find(item => item.ingredientIds.includes(ROUTE_FAMILY_ALIASES[ingredientId] || ''));
+  return found ? { ...found, ingredientIds: [...found.ingredientIds], sourceUrls: [...found.sourceUrls], caveats: [...found.caveats] } : null;
+}
+const ROUTE_NAME_ALIASES: Record<string, string> = {
+  'labsa 90%': 'labsa-90',
+  'labsa (90%)': 'labsa-90',
+  'labsa (acid slurry 90%)': 'labsa-90',
+  'labsa 90% (acid slurry)': 'labsa-90',
+  'labsa 96%': 'labsa-96',
+  'labsa (96%)': 'labsa-96',
+  'labsa (acid slurry 96%)': 'labsa-96',
+  'labsa 96% (acid slurry)': 'labsa-96',
+  'linear alkylbenzene sulfonic acid': 'labsa-90',
+  'dodecylbenzene sulfonic acid': 'labsa-90'
+};
+
+export function isIngredientSurfactantByRouting(
+  input: { id?: unknown; canonicalIngredientId?: unknown; ingredientId?: unknown; name?: unknown },
+  fallbackRole?: unknown,
+  fallbackHlb?: unknown
+): boolean {
+  const route = resolveFunctionalRoutingForIngredient(input);
+  if (route) return Boolean(route.activeMatterEligible) && route.role !== 'POLYMERIC_DISPERSANT' && route.role !== 'IDENTITY_UNRESOLVED';
+  const role = String(fallbackRole || '').toLowerCase();
+  return role.includes('surfactant') || role.includes('detergent') || (fallbackHlb !== undefined && fallbackHlb !== null);
+}
+
+export function summarizeRoutedSurfactantSystem(
+  ingredients: Array<{
+    id?: unknown;
+    canonicalIngredientId?: unknown;
+    ingredientId?: unknown;
+    name?: unknown;
+    role?: unknown;
+    category?: unknown;
+    hlbValue?: unknown;
+    percentage?: unknown;
+  }>
+): SurfactantSystemSummary {
+  const classes = new Set<'ANIONIC' | 'AMPHOTERIC' | 'NONIONIC'>();
+  let hasUnresolvedIdentity = false;
+  let hasConditionalAmineOxide = false;
+
+  for (const ingredient of ingredients) {
+    const percentage = Number(ingredient.percentage);
+    if (!Number.isFinite(percentage) || percentage <= 0) continue;
+
+    const route = resolveFunctionalRoutingForIngredient(ingredient);
+    if (route?.role === 'IDENTITY_UNRESOLVED') {
+      if (route.expectedCategory.toLowerCase().includes('surfactant')) {
+        hasUnresolvedIdentity = true;
+      }
+      continue;
+    }
+    if (route?.role === 'POLYMERIC_DISPERSANT') continue;
+    if (route?.activeMatterEligible) {
+      if (route.routingClass === 'ANIONIC') classes.add('ANIONIC');
+      if (route.routingClass === 'NONIONIC') classes.add('NONIONIC');
+      if (route.chargeBehavior === 'ZWITTERIONIC') classes.add('AMPHOTERIC');
+      if (route.chargeBehavior === 'PH_DEPENDENT_AMINE_OXIDE') hasConditionalAmineOxide = true;
+      continue;
+    }
+
+    if (!route) {
+      const roleOrCategory = `${String(ingredient.role || '')} ${String(ingredient.category || '')}`.toLowerCase();
+      if (
+        roleOrCategory.includes('surfactant') ||
+        roleOrCategory.includes('detergent') ||
+        (ingredient.hlbValue !== undefined && ingredient.hlbValue !== null)
+      ) {
+        hasUnresolvedIdentity = true;
+      }
+    }
+  }
+  ingredientIds: ['protease-liquid', 'protease-liquid-tech', 'protease-liquid-pure', 'protease-liquid-sol'],
+    expectedCategory: 'Enzymes', expectedInci: 'Subtilisin',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 9014-01-1 and EC 3.4.21.62 support the subtilisin serine-endopeptidase family identity. The catalog name combines Savinase / Alcalase, which are commercial product-family names and do not establish one identical strain, enzyme sequence/variant, fermentation process, formulation, activity unit, stabilizer system or lot potency. Subtilisins occur across Bacillus species and commercial enzyme preparations differ by source and grade.',
+    sourceUrls: ['https://www.brenda-enzymes.org/enzyme.php?ecno=3.4.21.62', 'https://www.fda.gov/media/107462/download', 'https://www.merckmillipore.com/IN/en/product/sigma/p8038', 'https://www.sigmaaldrich.cn/deepweb/assets/sigmaaldrich/product/documents/122/381/p5459pis.pdf', 'https://www.cdc.gov/niosh/npg/npgd0572.html', 'https://www.osha.gov/chemicaldata/257'],
+    caveats: ['Catalog activeDefault 100 for standard/technical/pure and 50 for solution is not protease activity, enzyme protein assay, total solids or matching-lot potency.', 'Savinase and Alcalase must not be treated as interchangeable product grades solely because both are associated with subtilisin / EC 3.4.21.62; exact producer, strain, enzyme variant, formulation and activity specification are unresolved.', 'Published supplier comparators show substantial grade and assay variation: Sigma/Merck Bacillus licheniformis preparations list 7–14 or 7–15 units/mg solid, while a separate P5459 sheet defines casein hydrolysis in a different unit system and a 50% glycerol formulation. These figures are product-specific and cannot be transferred or converted without method equivalence.', 'Activity units such as supplier proprietary units, casein units, Kunitz units and other protease units are not interchangeable unless substrate, pH, temperature, reaction time, calibration and unit definition are equivalent.', 'Subtilisin is a proteolytic enzyme, not a primary surfactant. Never count enzyme mass or protein mass as LAS/SLES/AOS/APG/CAPB surfactant active matter. HLB and pure-component surfactant CMC are not applicable.', 'No exact detergent-grade enzyme activity, pH/temperature operating window, dose, alkaline stability, surfactant/builder compatibility, protease-preservative compatibility, shelf life, stain removal gain or finished-formula approval is established for these catalog variants.', 'Protease enzymes can cause respiratory sensitization and asthma following inhalation exposure. NIOSH identifies inhalation exposure and respiratory sensitization symptoms for subtilisins; exact handling controls and classification must be taken from the exact supplier SDS. Avoid aerosols/mists and enzyme dust.']
+  },
+];
+
+export function getFunctionalRoutingDecisions(): FunctionalRoutingDecision[] {
+  return DECISIONS.map(item => ({ ...item, ingredientIds: [...item.ingredientIds], sourceUrls: [...item.sourceUrls], caveats: [...item.caveats] }));
+}
+const ROUTE_FAMILY_ALIASES: Record<string, string> = {
+  labsa: 'labsa-90',
+  sles: 'sles-70',
+  aos: 'aos-38',
+  capb: 'capb-30-uni'
+};
+
+export function resolveFunctionalRouting(ingredientId: string): FunctionalRoutingDecision | null {
+  const found = DECISIONS.find(item => item.ingredientIds.includes(ingredientId))
+    ?? DECISIONS.find(item => item.ingredientIds.includes(ROUTE_FAMILY_ALIASES[ingredientId] || ''));
+  return found ? { ...found, ingredientIds: [...found.ingredientIds], sourceUrls: [...found.sourceUrls], caveats: [...found.caveats] } : null;
+}
+const ROUTE_NAME_ALIASES: Record<string, string> = {
+  'labsa 90%': 'labsa-90',
+  'labsa (90%)': 'labsa-90',
+  'labsa (acid slurry 90%)': 'labsa-90',
+  'labsa 90% (acid slurry)': 'labsa-90',
+  'labsa 96%': 'labsa-96',
+  'labsa (96%)': 'labsa-96',
+  'labsa (acid slurry 96%)': 'labsa-96',
+  'labsa 96% (acid slurry)': 'labsa-96',
+  'linear alkylbenzene sulfonic acid': 'labsa-90',
+  'dodecylbenzene sulfonic acid': 'labsa-90'
+};
+
+export function isIngredientSurfactantByRouting(
+  input: { id?: unknown; canonicalIngredientId?: unknown; ingredientId?: unknown; name?: unknown },
+  fallbackRole?: unknown,
+  fallbackHlb?: unknown
+): boolean {
+  const route = resolveFunctionalRoutingForIngredient(input);
+  if (route) return Boolean(route.activeMatterEligible) && route.role !== 'POLYMERIC_DISPERSANT' && route.role !== 'IDENTITY_UNRESOLVED';
+  const role = String(fallbackRole || '').toLowerCase();
+  return role.includes('surfactant') || role.includes('detergent') || (fallbackHlb !== undefined && fallbackHlb !== null);
+}
+
+export function summarizeRoutedSurfactantSystem(
+  ingredients: Array<{
+    id?: unknown;
+    canonicalIngredientId?: unknown;
+    ingredientId?: unknown;
+    name?: unknown;
+    role?: unknown;
+    category?: unknown;
+    hlbValue?: unknown;
+    percentage?: unknown;
+  }>
+): SurfactantSystemSummary {
+  const classes = new Set<'ANIONIC' | 'AMPHOTERIC' | 'NONIONIC'>();
+  let hasUnresolvedIdentity = false;
+  let hasConditionalAmineOxide = false;
+
+  for (const ingredient of ingredients) {
+    const percentage = Number(ingredient.percentage);
+    if (!Number.isFinite(percentage) || percentage <= 0) continue;
+
+    const route = resolveFunctionalRoutingForIngredient(ingredient);
+    if (route?.role === 'IDENTITY_UNRESOLVED') {
+      if (route.expectedCategory.toLowerCase().includes('surfactant')) {
+        hasUnresolvedIdentity = true;
+      }
+      continue;
+    }
+    if (route?.role === 'POLYMERIC_DISPERSANT') continue;
+    if (route?.activeMatterEligible) {
+      if (route.routingClass === 'ANIONIC') classes.add('ANIONIC');
+      if (route.routingClass === 'NONIONIC') classes.add('NONIONIC');
+      if (route.chargeBehavior === 'ZWITTERIONIC') classes.add('AMPHOTERIC');
+      if (route.chargeBehavior === 'PH_DEPENDENT_AMINE_OXIDE') hasConditionalAmineOxide = true;
+      continue;
+    }
+
+    if (!route) {
+      const roleOrCategory = `${String(ingredient.role || '')} ${String(ingredient.category || '')}`.toLowerCase();
+      if (
+        roleOrCategory.includes('surfactant') ||
+        roleOrCategory.includes('detergent') ||
+        (ingredient.hlbValue !== undefined && ingredient.hlbValue !== null)
+      ) {
+        hasUnresolvedIdentity = true;
+      }
+    }
+  }
 ];
 
 export function getFunctionalRoutingDecisions(): FunctionalRoutingDecision[] {
