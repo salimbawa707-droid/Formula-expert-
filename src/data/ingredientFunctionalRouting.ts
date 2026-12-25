@@ -328,7 +328,8 @@ export function summarizeRoutedSurfactantSystem(
       }
     }
   }
-  ingredientIds: ['protease-liquid', 'protease-liquid-tech', 'protease-liquid-pure', 'protease-liquid-sol'],
+  {
+    ingredientIds: ['protease-liquid', 'protease-liquid-tech', 'protease-liquid-pure', 'protease-liquid-sol'],
     expectedCategory: 'Enzymes', expectedInci: 'Subtilisin',
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
