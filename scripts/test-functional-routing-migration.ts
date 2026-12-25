@@ -3,7 +3,7 @@ import { getFunctionalRoutingDecisions, resolveFunctionalRouting, resolveFunctio
 
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(), []);
 const decisions = getFunctionalRoutingDecisions();
-assert.equal(decisions.length, 21, '21 source-backed functional-routing decisions are registered, including Phase 4B Batch 18 CMC and Batch 22 styrene/acrylates identity-block decisions');
+assert.equal(decisions.length, 23, '23 source-backed functional-routing decisions are registered, including Batch 22 styrene/acrylates, Batch 23 cellulase and Batch 24 subtilisin identity-block decisions');
 assert(decisions.some(item => item.ingredientIds.includes('amino-silicone-emulsion')));
 assert(decisions.some(item => item.ingredientIds.includes('hcl-33-uni')));
 assert(decisions.some(item => item.ingredientIds.includes('sodium-chloride-uni-sol')));
