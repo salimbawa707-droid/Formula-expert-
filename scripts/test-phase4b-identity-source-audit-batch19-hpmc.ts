@@ -55,7 +55,7 @@ const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SO
 assert(report.includes('0 matching-lot CoAs verified'));
 assert(report.includes('substitution type'));
 assert(report.includes('100,000 cps'));
-assert(report.includes('activeDefault: 50'));
+assert(report.includes('50% is not verified HPMC solids'));
 assert(report.includes('not a primary detergent surfactant'));
 assert(report.includes('Phase 4B remains OPEN; Phase 5 remains LOCKED'));
 
