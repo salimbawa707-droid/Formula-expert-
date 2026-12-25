@@ -308,5 +308,16 @@ const unresolvedWithoutUserAssay = ActiveMatterEngine.resolveIngredientActive({
   percentage: 4
 } as any);
 assert.equal(unresolvedWithoutUserAssay.activeMatterPct, null, 'missing assay must remain insufficient data');
+const unresolvedCatalogAssay = ActiveMatterEngine.resolveIngredientActive({
+  id: 'tallow-amine-oxide',
+  canonicalIngredientId: 'tallow-amine-oxide',
+  name: 'Tallow Amine Oxide Acid Thickener',
+  category: 'Polymer & Thickener',
+  percentage: 4,
+  activeMatterPct: 42,
+  activeMatterInputSource: 'CATALOG_DEFAULT'
+} as any);
+assert.equal(unresolvedCatalogAssay.activeMatterPct, null, 'catalog default must not bypass unresolved chemical identity');
+
 
 console.log('FUNCTIONAL ROUTING SELECTOR / MATRIX / FORMULA INTELLIGENCE CONSUMERS PASS');
