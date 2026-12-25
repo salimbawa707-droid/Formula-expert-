@@ -308,6 +308,19 @@ const unresolvedWithoutUserAssay = ActiveMatterEngine.resolveIngredientActive({
   percentage: 4
 } as any);
 assert.equal(unresolvedWithoutUserAssay.activeMatterPct, null, 'missing assay must remain insufficient data');
+const intentionallyClearedUserAssay = ActiveMatterEngine.resolveIngredientActive({
+  id: 'tallow-amine-oxide',
+  canonicalIngredientId: 'tallow-amine-oxide',
+  name: 'Tallow Amine Oxide Acid Thickener',
+  category: 'Polymer & Thickener',
+  percentage: 4,
+  activeMatterPct: undefined,
+  activePercent: 42,
+  activeMatterInputSource: 'USER_ENTERED'
+} as any);
+assert.equal(intentionallyClearedUserAssay.activeMatterPct, null, 'cleared user assay must not fall through to a stale legacy alias');
+assert.equal(intentionallyClearedUserAssay.dataSource, 'missing', 'cleared user assay must remain missing rather than reusing catalog or alias data');
+
 const unresolvedCatalogAssay = ActiveMatterEngine.resolveIngredientActive({
   id: 'tallow-amine-oxide',
   canonicalIngredientId: 'tallow-amine-oxide',
