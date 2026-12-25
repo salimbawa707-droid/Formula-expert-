@@ -55,7 +55,7 @@ for (const [id, expectedDefault] of Object.entries(expectedDefaults)) {
 }
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(), [], 'functional routing must remain internally consistent');
 const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH22_STYRENE_ACRYLATES_2026-12-26.md', 'utf8');
-assert(report.includes('CAS 9010-92-8 alone does not resolve'));
+assert(report.includes('cannot be resolved from CAS plus INCI alone'));
 assert(report.includes('0/4 grades'));
 assert(report.includes('not as LAS, SLES, AOS'));
 assert(report.includes('Phase 4B remains OPEN; Phase 5 remains LOCKED'));
