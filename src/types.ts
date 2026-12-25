@@ -61,6 +61,8 @@ export interface FormulationIngredient {
   activeMatterEvidenceSourceType?: 'MANUFACTURER_TDS' | 'MANUFACTURER_SPECIFICATION';
   /** Property-level research evidence labels retained through formula preparation and reports. */
   propertyEvidence?: Record<string, IngredientPropertyEvidence>;
+  /** Input provenance for user-editable specification values; this is not verification evidence. */
+  propertyInputSources?: Record<string, 'USER_ENTERED' | 'CATALOG_DEFAULT' | 'SOURCE_BACKED'>;
   /** Property-level verification record created only after source excerpt and assay metadata checks. */
   provenance?: {
     sourceType?: string;
