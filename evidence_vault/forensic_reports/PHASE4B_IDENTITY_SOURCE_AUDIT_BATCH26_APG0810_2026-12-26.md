@@ -15,11 +15,11 @@
 | `apg-0810-pure` | High Purity / R&D Grade | 50 | 13.0 |
 | `apg-0810-sol` | Custom Concentrated Solution | 25 | 13.0 |
 
-Catalog declarations are not manufacturer specifications. Exact supplier-grade verification: **0/4**; matching-lot CoAs: **0/4**; independent assays: **0/4**.
+Catalog declarations are not manufacturer specifications. Supplier-grade verification: **0/4** (exact commercial grade unresolved); matching-lot CoAs: **0/4**; independent assays: **0/4**.
 
 ## 2. Identity and supplier comparison
 
-- Dow identifies TRITON CG-50 as a nonionic alkyl polyglucoside surfactant for household/industrial detergents, cleaners and personal care. Its own product-specific typical properties include 50% actives, CMC 870 ppm at 25°C and cloud point 100°C at 1% aqueous by ASTM D2024. These data belong only to TRITON CG-50 and must not be transferred to the four catalog IDs. Source: https://www.dow.com/en-us/pdp.triton-cg-50-surfactant.120754z.html
+- Dow identifies TRITON CG-50 as a nonionic alkyl polyglucoside surfactant for household/industrial detergents, cleaners and personal care. Its own product-specific typical properties include 50% actives, CMC 870 ppm at 25°C and cloud point 100°C at 1% aqueous by ASTM D2024. TRITON CG-50 only: these data belong to that named product and must not be transferred to the four catalog IDs. Source: https://www.dow.com/en-us/pdp.triton-cg-50-surfactant.120754z.html
 - Rongze APG 0810 lists INCI Caprylyl/Capryl Glucoside, CAS 68515-73-1, solids 50.0–50.2%, pH 11.5–12.5 in 10% aqueous solution, free fatty alcohol below 1%, sulfated ash below 3%, and viscosity 200–600 mPa·s at 20°C. The same supplier lists higher-solids H60/H65/H70 variants with different viscosity ranges, demonstrating that product suffix and grade matter. Source: https://www.rongzecn.com/Surfactant/359.html
 - Transfar's APG0810 TDS identifies Caprylyl/Capryl Glucoside, CAS 68515-73-1 and R=C8-C10; it specifies 50.0–51.0% solids, free alcohol ≤1%, sulfated ash ≤3%, and viscosity ≥200 mPa·s at 20°C. Its pH method is 20% in 15% IPA at 25°C, not interchangeable with a 10% aqueous pH result. Source: https://pt.ecotransfar.com/uploads/file/20251223/alkyl-glucoside-apg0810-tds.pdf
 - Brenntag's CosVivet APG CCG range identifies Caprylyl/Capryl Glucoside and provides separate CCG50/60/65/70 grades, with solids and viscosity changing by grade. The source notes grade-specific documentation and CoA availability. Source: https://www.brenntag.com/en-de/products/product-ranges/cosvivet/apg-ccgrange/
