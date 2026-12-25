@@ -19,12 +19,14 @@ These are catalog declarations only. No supplier product code, grade TDS/SDS, ma
 
 ## 2. Identity evidence and ambiguity
 
-- **CIR literature-backed identity:** the CIR amended acrylates-copolymer assessment defines Styrene/Acrylates Copolymer (CAS 9010-92-8) as a polymer of styrene and a monomer consisting of acrylic acid, methacrylic acid or one of their simple esters. It separately describes Sodium Styrene/Acrylates Copolymer as the sodium salt of such a polymer. The report associates CAS 9010-92-8 with both naming forms. This supports a broad family candidate, not one exact polymer architecture or counterion state. Source: https://www.cir-safety.org/sites/default/files/Acrylates%20Copolymers.pdf
+- **CIR literature-backed identity:** the CIR amended acrylates-copolymer assessment defines Styrene/Acrylates Copolymer (CAS 9010-92-8) as a polymer of styrene and a monomer consisting of acrylic acid, methacrylic acid or one of their simple esters. It separately describes Sodium Styrene/Acrylates Copolymer as the sodium salt of such a polymer. The report associates CAS 9010-92-8 with both naming forms. This supports a broad family candidate, not one exact polymer architecture or counterion state. Source: https://www.cir-safety.org/sites/default/files/styren092014final.pdf
 - **FDA database cross-reference:** FDA's food-contact inventory identifies CAS 9010-92-8 as Styrene-Methacrylic Acid Copolymer and lists polymer-name synonyms. Its listed CFR references are for specified food-contact uses only; they do not authorize this home-care ingredient or prove equivalence to the catalog product. Source: https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=STYRENEMETHACRYLICACIDCOPOLYMER&set=indirectadditives
 - **PubChem:** the record is a reference-collection substance with no discrete CID and a repeat-unit-style formula; that is consistent with a polymer record, not a unique small-molecule structure or universal molecular weight. Source: https://pubchem.ncbi.nlm.nih.gov/compound/Styrene_Acrylates-Copolymer
 - **SCCS nano opinion:** the EU SCCS opinion concerns specified nano-entities and reports insufficient data to conclude on the safety of those submitted nano-entities. It is not a safety verdict for this catalog emulsion; do not transfer the nano-specific conclusion to an unidentified non-nano commercial grade. Source: https://health.ec.europa.eu/publications/styreneacrylates-copolymer-nano-and-sodium-styreneacrylates-copolymer-nano_en
 
 **Identity conclusion:** CAS/INCI are plausible at the broad polymer-family level, but public sources show a naming/counterion ambiguity. Exact monomer composition, acid/sodium form, polymer architecture, dispersion carrier, solids and residuals cannot be resolved from CAS plus INCI alone. Do not silently normalize the record to one specific polymer composition.
+
+CIR also reports different commercial styrene/acrylates trade materials with polymer content ranging from about 26% to 41% (for example, named Sunspheres, OPULYN and ACUDYNE products), alongside different carrier, pH and residual-monomer profiles. These are other manufacturers' named grades and are **not** evidence that this catalog's 30%/15% defaults are correct; they demonstrate why the exact product code and matching CoA matter.
 
 ## 3. Functional and property disposition
 
@@ -60,7 +62,7 @@ This is a source audit and software routing safeguard, not a lab validation or s
 
 ## Sources
 
-- CIR, *Amended Safety Assessment of Acrylates Copolymers as Used in Cosmetics*: https://www.cir-safety.org/sites/default/files/Acrylates%20Copolymers.pdf
+- CIR, *Amended Safety Assessment of Acrylates Copolymers as Used in Cosmetics*: https://www.cir-safety.org/sites/default/files/styren092014final.pdf
 - U.S. FDA, *Inventory of Food Contact Substances Listed in 21 CFR — Styrene-Methacrylic Acid Copolymer*: https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=STYRENEMETHACRYLICACIDCOPOLYMER&set=indirectadditives
 - PubChem, *Styrene/Acrylates Copolymer*: https://pubchem.ncbi.nlm.nih.gov/compound/Styrene_Acrylates-Copolymer
 - European Commission SCCS, *Opinion on Styrene/Acrylates Copolymer (nano) and Sodium Styrene/Acrylates Copolymer (nano)*: https://health.ec.europa.eu/publications/styreneacrylates-copolymer-nano-and-sodium-styreneacrylates-copolymer-nano_en
