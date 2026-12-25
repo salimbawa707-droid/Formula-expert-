@@ -379,7 +379,10 @@ export class ActiveMatterEngine {
     const isSolvent = this.isSolventIngredient(rawName, rawCategory, rawRole);
 
     // 1. Check explicit formula override inputs
-    const explicitActiveRaw = ing?.activeMatterPct ?? (ing as any)?.activePercent ?? (ing as any)?.activeMatterPurity ?? (ing as any)?.activePct ?? (ing as any)?.purity;
+    const explicitActiveRaw = (ing as any)?.activeMatterInputSource === 'USER_ENTERED' &&
+      Object.prototype.hasOwnProperty.call(ing, 'activeMatterPct')
+      ? ing.activeMatterPct
+      : ing?.activeMatterPct ?? (ing as any)?.activePercent ?? (ing as any)?.activeMatterPurity ?? (ing as any)?.activePct ?? (ing as any)?.purity;
     const explicitActive = normalizeActiveMatterInputValue(explicitActiveRaw);
     
     // Canonical master lookup by canonical ID, ID, Name, or deterministic alias
