@@ -125,7 +125,7 @@ export function computeFormulaFingerprint(inputs: {
   productSubProfileId?: string;
   batchSizeKg: number;
   waterHardnessPpm: number | null;
-  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; role?: string; costPerKg?: number | null }>;
+  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; activeMatterInputSource?: string; role?: string; costPerKg?: number | null; density?: number; hlb?: number; phMin?: number; phMax?: number; nonVolatileFraction?: number; notes?: string }>;
   powderLabInputs?: PowderLabMeasurementInputs;
 }): string {
   const cleanCat = (inputs.productCategory || '').trim().toLowerCase();
@@ -143,8 +143,10 @@ export function computeFormulaFingerprint(inputs: {
       const numericActive = rawActive === undefined || rawActive === null ? Number.NaN : Number(rawActive);
       const act = Number.isFinite(numericActive) && numericActive >= 0 && numericActive <= 100 ? numericActive.toFixed(2) : 'UNKNOWN_AM';
       const assaySource = String((ing as any).activeMatterInputSource || 'UNSPECIFIED');
+      const specFingerprint = ['density', 'hlb', 'phMin', 'phMax', 'nonVolatileFraction'].map(key => { const value = Number((ing as any)[key]); return Number.isFinite(value) ? value.toString() : 'NA'; }).join(',');
+      const notesFingerprint = String((ing as any).notes || '').trim().toLowerCase();
       const cost = ing.costPerKg !== undefined && ing.costPerKg !== null && !isNaN(Number(ing.costPerKg)) ? Number(ing.costPerKg).toFixed(2) : 'null';
-      return `${name}:${pct}:${act}:${assaySource}:${cost}`;
+      return `${name}:${pct}:${act}:${assaySource}:${specFingerprint}:${notesFingerprint}:${cost}`;
     })
     .sort()
     .join('|');
