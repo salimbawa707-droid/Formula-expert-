@@ -25,6 +25,10 @@ for(const [id,active] of Object.entries(expected)){
  assert.equal(route.activeMatterEligible,false); assert.equal(route.hlbEligible,false); assert.equal(route.pureComponentCmcEligible,false);
 }
 assert.equal(getFunctionalRoutingDecisions().filter(x=>x.ingredientIds.includes('apg-0810')).length,1);
+const apgRoute=resolveFunctionalRouting('apg-0810');
+assert.equal(apgRoute?.routingClass,'NONIONIC');
+assert.equal(apgRoute?.activeMatterEligible,false,'APG surfactant family identity must not enable unverified active matter');
+
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(),[]);
 const report=readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH26_APG0810_2026-12-26.md','utf8');
 for(const phrase of ['Supplier-grade verification: **0/4**','TRITON CG-50 only','20% in 15% IPA','Phase 4B remains OPEN; Phase 5 remains LOCKED']) assert(report.includes(phrase),phrase);
