@@ -272,4 +272,41 @@ const blockedMixedCmc = calculateMixedCMC([{
 assert.equal(blockedMixedCmc.available, false);
 assert(blockedMixedCmc.eligibilityReasons.some(reason => reason.includes('identity is unresolved')), 'mixed-CMC engine must explicitly block conflicting ingredient identity');
 
+// A user-entered assay may support arithmetic even when chemical identity remains unresolved.
+// This must never silently promote the material into a surfactant class or compatibility verdict.
+const userSuppliedUnknownAssay = ActiveMatterEngine.resolveIngredientActive({
+  id: 'tallow-amine-oxide',
+  canonicalIngredientId: 'tallow-amine-oxide',
+  name: 'Tallow Amine Oxide Acid Thickener',
+  category: 'Polymer & Thickener',
+  percentage: 4,
+  activeMatterPct: 42,
+  activeMatterInputSource: 'USER_ENTERED'
+} as any);
+assert.equal(userSuppliedUnknownAssay.activeMatterPct, 42, 'valid user-entered assay must be usable for mass-balance arithmetic');
+assert.equal(userSuppliedUnknownAssay.dataSource, 'explicit_override', 'user-entered assay must retain its explicit provenance');
+assert.equal(userSuppliedUnknownAssay.isSurfactant, false, 'unresolved identity must not gain a surfactant classification from user assay alone');
+assert.equal(userSuppliedUnknownAssay.surfactantType, 'none');
+assert(Boolean(userSuppliedUnknownAssay.identityWarning), 'identity limitation must remain explicit');
+const userSuppliedUnknownReport = ActiveMatterEngine.calculateActiveMatterReport([{
+  id: 'tallow-amine-oxide',
+  canonicalIngredientId: 'tallow-amine-oxide',
+  name: 'Tallow Amine Oxide Acid Thickener',
+  category: 'Polymer & Thickener',
+  percentage: 4,
+  activeMatterPct: 42,
+  activeMatterInputSource: 'USER_ENTERED'
+} as any], 100);
+assert.equal(userSuppliedUnknownReport.activeMatterStatus, 'COMPLETE', 'user assay should complete arithmetic without claiming authoritative verification');
+assert.equal(userSuppliedUnknownReport.totalActiveMatter, 1.68);
+assert.equal(userSuppliedUnknownReport.surfactants.totalActiveSurfactants, 0, 'unknown identity must not be counted as surfactant active');
+assert(userSuppliedUnknownReport.warnings.some(w => w.includes('USER_ASSAY_USED_FOR_MASS_BALANCE_ONLY')));
+const unresolvedWithoutUserAssay = ActiveMatterEngine.resolveIngredientActive({
+  id: 'tallow-amine-oxide',
+  canonicalIngredientId: 'tallow-amine-oxide',
+  name: 'Tallow Amine Oxide Acid Thickener',
+  percentage: 4
+} as any);
+assert.equal(unresolvedWithoutUserAssay.activeMatterPct, null, 'missing assay must remain insufficient data');
+
 console.log('FUNCTIONAL ROUTING SELECTOR / MATRIX / FORMULA INTELLIGENCE CONSUMERS PASS');
