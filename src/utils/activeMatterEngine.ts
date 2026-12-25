@@ -410,7 +410,7 @@ export class ActiveMatterEngine {
       // User-supplied numeric assay data may still support transparent mass-balance
       // arithmetic. It must NOT resolve chemical identity, surfactant class, HLB,
       // compatibility, regulatory status, or performance claims.
-      const inputSource = ing.activeMatterInputSource || 'USER_ENTERED';
+      const inputSource = ing.activeMatterInputSource;
       const userAssay = validateActiveMatterInput(explicitActive);
       if (explicitActive !== undefined && explicitActive !== null &&
           inputSource === 'USER_ENTERED' && userAssay.status === 'VALID') {
