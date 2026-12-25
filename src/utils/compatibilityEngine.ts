@@ -718,16 +718,22 @@ export function calculateFormulationCompatibility(
   // ============================================================================
   // MECHANISM 5b: INGREDIENT pH STABILITY LIMITS (F-07: Evidence-Gated)
   // ============================================================================
-  // Only evaluate when both phMin and phMax are verified numbers backed by evidence.
-  // Uncharacterized ingredients with null/undefined boundaries produce ZERO false warnings.
+  // Only evaluate catalog/source-backed pH stability limits here. User-entered
+  // pH bounds are retained as screening inputs, but are not verified evidence and
+  // must not create a compatibility penalty or be described as established stability.
+  // Uncharacterized ingredients with null/undefined boundaries also produce no warning.
   for (const ing of safeIngs) {
+    const propertyInputSources = (ing as any).propertyInputSources || {};
+    const hasUserEnteredPHBoundary =
+      propertyInputSources.phMin === 'USER_ENTERED' ||
+      propertyInputSources.phMax === 'USER_ENTERED';
     const min = (ing as any).phMin;
     const max = (ing as any).phMax;
     const isUnneutralizedPrecursor =
       ((ing.name || '').toLowerCase().includes('labsa') || (ing.name || '').toLowerCase().includes('acid slurry')) &&
       hasStrongAlkali;
 
-    if (!isUnneutralizedPrecursor && typeof min === 'number' && typeof max === 'number' && !isNaN(min) && !isNaN(max)) {
+    if (!hasUserEnteredPHBoundary && !isUnneutralizedPrecursor && typeof min === 'number' && typeof max === 'number' && !isNaN(min) && !isNaN(max)) {
       if (phVal < min || phVal > max) {
         penaltySum += 10;
         const ingSlug = (ing.name || 'ingredient').toLowerCase().replace(/[^a-z0-9]/g, '-');

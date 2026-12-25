@@ -67,6 +67,8 @@ export interface IngredientActiveResolution {
   isSolvent: boolean;
   canonicalMatch?: UniversalIngredient;
   conflict?: { message: string };
+  /** Identity remains unresolved even when a user-entered assay is usable for mass-balance arithmetic. */
+  identityWarning?: string;
 }
 
 export interface IngredientActiveContribution {
@@ -377,7 +379,10 @@ export class ActiveMatterEngine {
     const isSolvent = this.isSolventIngredient(rawName, rawCategory, rawRole);
 
     // 1. Check explicit formula override inputs
-    const explicitActiveRaw = ing?.activeMatterPct ?? (ing as any)?.activePercent ?? (ing as any)?.activeMatterPurity ?? (ing as any)?.activePct ?? (ing as any)?.purity;
+    const explicitActiveRaw = (ing as any)?.activeMatterInputSource === 'USER_ENTERED' &&
+      Object.prototype.hasOwnProperty.call(ing, 'activeMatterPct')
+      ? ing.activeMatterPct
+      : ing?.activeMatterPct ?? (ing as any)?.activePercent ?? (ing as any)?.activeMatterPurity ?? (ing as any)?.activePct ?? (ing as any)?.purity;
     const explicitActive = normalizeActiveMatterInputValue(explicitActiveRaw);
     
     // Canonical master lookup by canonical ID, ID, Name, or deterministic alias
@@ -405,6 +410,25 @@ export class ActiveMatterEngine {
     const { isSurfactant, surfactantType } = this.classifySurfactantCharge(resolvedCategory, rawRole, rawName, routeId);
 
     if (routed?.role === 'IDENTITY_UNRESOLVED') {
+      // User-supplied numeric assay data may still support transparent mass-balance
+      // arithmetic. It must NOT resolve chemical identity, surfactant class, HLB,
+      // compatibility, regulatory status, or performance claims.
+      const inputSource = ing.activeMatterInputSource;
+      const userAssay = validateActiveMatterInput(explicitActive);
+      if (explicitActive !== undefined && explicitActive !== null &&
+          inputSource === 'USER_ENTERED' && userAssay.status === 'VALID') {
+        return {
+          activeMatterPct: userAssay.value,
+          dataSource: 'explicit_override',
+          category: resolvedCategory,
+          isSurfactant: false,
+          surfactantType: 'none',
+          isWater,
+          isSolvent,
+          canonicalMatch,
+          identityWarning: 'USER_ASSAY_USED_FOR_MASS_BALANCE_ONLY: chemical identity and functional classification remain unresolved; compatibility, HLB, cleaning-performance and regulatory calculations must not infer a class from this entry.'
+        };
+      }
       return {
         activeMatterPct: null,
         dataSource: 'missing',
@@ -634,6 +658,7 @@ export class ActiveMatterEngine {
       totalRawMatter += rawPct;
 
       const resolution = this.resolveIngredientActive(ing);
+      if (resolution.identityWarning) warnings.push(`${resolution.identityWarning}: ${ing?.name || 'Unknown'}.`);
       const gradeAssay = resolution.canonicalMatch?.activeMatterGradeAssayEvidence;
       const canonicalSourceVerified = Boolean(
         gradeAssay &&
