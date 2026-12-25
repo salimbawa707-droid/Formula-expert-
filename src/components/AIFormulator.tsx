@@ -88,6 +88,16 @@ function readFormulaPercentage(ingredient: any): number {
 }
 
 function readFormulaActiveMatter(ingredient: any): number | undefined {
+  // Once a user edits the assay field, that value (including an intentional blank)
+  // takes precedence over catalog aliases/defaults. Never resurrect a catalog value
+  // after the user clears their own entry.
+  if (ingredient?.activeMatterInputSource === 'USER_ENTERED' &&
+      Object.prototype.hasOwnProperty.call(ingredient, 'activeMatterPct')) {
+    const userValue = ingredient.activeMatterPct;
+    return userValue === undefined || userValue === null || userValue === ''
+      ? undefined
+      : Number(userValue);
+  }
   const explicit = ingredient?.activeMatterPct ?? ingredient?.activePercent ?? ingredient?.activeMatterPurity ?? ingredient?.activePct ?? ingredient?.purity;
   const resolved = explicit === undefined || explicit === null || explicit === ''
     ? getDefaultActiveMatter(ingredient?.name || '')
@@ -132,8 +142,9 @@ export function computeFormulaFingerprint(inputs: {
       const rawActive = ing.activeMatterPct ?? (ing as any).activePercent ?? (ing as any).activeMatterPurity;
       const numericActive = rawActive === undefined || rawActive === null ? Number.NaN : Number(rawActive);
       const act = Number.isFinite(numericActive) && numericActive >= 0 && numericActive <= 100 ? numericActive.toFixed(2) : 'UNKNOWN_AM';
+      const assaySource = String((ing as any).activeMatterInputSource || 'UNSPECIFIED');
       const cost = ing.costPerKg !== undefined && ing.costPerKg !== null && !isNaN(Number(ing.costPerKg)) ? Number(ing.costPerKg).toFixed(2) : 'null';
-      return `${name}:${pct}:${act}:${cost}`;
+      return `${name}:${pct}:${act}:${assaySource}:${cost}`;
     })
     .sort()
     .join('|');
@@ -881,6 +892,11 @@ export default function FormulaExpert({
           }
         }
         if (field === 'activeMatterPct' || field === 'activePercent' || field === 'activeMatterPurity') {
+          // Keep legacy aliases synchronized so a cleared primary field cannot
+          // fall through to a stale catalog/user alias in downstream engines.
+          updated.activeMatterPct = val === '' || val === null || val === undefined ? undefined : Number(val);
+          updated.activePercent = updated.activeMatterPct;
+          updated.activeMatterPurity = updated.activeMatterPct;
           updated.activeMatterInputSource = 'USER_ENTERED';
           updated.activeMatterEvidenceId = undefined;
           updated.activeMatterEvidenceUrl = undefined;
