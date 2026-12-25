@@ -222,6 +222,16 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     sourceUrls: ['https://pubchem.ncbi.nlm.nih.gov/compound/sea-salt', 'https://echa.europa.eu/substance-information/-/substanceinfo/100.028.726'],
     caveats: ['All four variants remain blocked for grade-specific dosing until supplier specification and lot CoA are available; the solution variant additionally requires verified concentration and density.', 'Sodium chloride is an electrolyte/viscosity modifier, not a surfactant: exclude it from active surfactant %, HLB and pure-component CMC calculations.', 'Do not assume universal applicability or monotonic thickening; validate salt-curve response, phase stability and compatibility for each surfactant system and finished formula.']
   },
+
+  {
+    ingredientIds: ['opacifier-emulsion-30', 'opacifier-emulsion-30-tech', 'opacifier-emulsion-30-pure', 'opacifier-emulsion-30-sol'],
+    expectedCategory: 'Additive & Performance', expectedInci: 'Styrene/Acrylates Copolymer',
+    routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
+    activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
+    identityScope: 'CAS 9010-92-8 is associated in public references with Styrene/Acrylates Copolymer, Sodium Styrene/Acrylates Copolymer and Styrene-Methacrylic Acid Copolymer descriptions. CIR explicitly describes the sodium styrene/acrylates form as a sodium salt and the non-sodium form as a styrene/acrylic-or-methacrylic acid/simple-ester copolymer. CAS alone therefore does not resolve the exact polymer/counterion composition or the commercial aqueous dispersion.',
+    sourceUrls: ['https://www.cir-safety.org/sites/default/files/styren092014final.pdf', 'https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=STYRENEMETHACRYLICACIDCOPOLYMER&set=indirectadditives', 'https://pubchem.ncbi.nlm.nih.gov/compound/Styrene_Acrylates-Copolymer'],
+    caveats: ['Catalog description identifies a milky-white polymeric opacifier emulsion; it is not established as a primary detergent surfactant and must not contribute to surfactant active matter.', 'CAS 9010-92-8 alone does not distinguish acid-form, sodium-salt or styrene-methacrylic-acid descriptions across public records; require supplier composition, monomer identity, counterion/neutralization state and product code.', 'Catalog activeDefault 30 for powder-like variants and 15 for custom solution is unverified; it is not proof of polymer solids, nonvolatile content or lot assay.', 'HLB and pure-component surfactant CMC are not applicable/assigned to this polymeric opacifier; do not infer them from the catalog.', 'Obtain exact-grade TDS, SDS, matching-lot CoA, solids/nonvolatile method, pH, particle size, residual monomers, preservative package and storage limits before compatibility or dose modelling.', 'No laundry or dishwash compatibility, foam, cleaning, fabric safety, hard-water tolerance, stability or formula approval is established.']
+  },
 ];
 
 export function getFunctionalRoutingDecisions(): FunctionalRoutingDecision[] {
