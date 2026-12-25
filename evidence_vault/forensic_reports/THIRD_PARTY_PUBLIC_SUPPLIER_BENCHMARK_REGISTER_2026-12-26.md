@@ -9,8 +9,8 @@ These are third-party public references, NOT the user's supplier documents, cont
 ## Findings and unresolved gaps
 
 - Public references found for LABSA 90, SLES 70, CAPB, AOS (but 92% needle grade, not exact 90%), AEO-9 range, NaOH flakes, soda ash, CBS-X, SCS-40, BIT 20, PVP K30, EDTA and HEDP.
-- Aristo 9: no exact public product-specific composition/TDS/SDS/CoA located; remains an identity/grade hold.
-- Acrylic-maleic 50%: a supplier page lists polymer families and PAAS 50%, but does not prove a specific 50% MA/AA grade; no grade substitution allowed.
+- Aristo 9: Blue Chem India publicly lists two distinct offerings: a 12-ingredient liquid-detergent raw-material blend and a separate enzyme/thickener blend. The enzyme listing claims 96% purity and 2% dosage, but does not define the purity basis. This is not an active-matter assay and must not be applied to the user's reported 90% without exact product-code/lot matching.
+- Acrylic-maleic 50%: public suppliers now list MA/AA sodium salt in a 50% liquid grade (WaycooChem) and a distinct MA/AA acid-form 48–50% grade (ZEELCHEM 3000). Salt and acid forms are not interchangeable; the sodium-salt listing is the closer nominal match to the user's reported sodium salt, but supplier/grade/lot are still not linked.
 - Fragrance: no generic single-grade benchmark is meaningful; require actual fragrance-house SDS, IFRA certificate for intended product category, allergen declaration and batch identity.
 - Some sources are supplier pages or distributor TDS, not manufacturer-issued documents. Source class is labelled in the CSV and must not be upgraded to MANUFACTURER_VERIFIED unless issuer and document provenance are confirmed.
 
@@ -22,6 +22,8 @@ These are third-party public references, NOT the user's supplier documents, cont
 - Stepan and Dolphin SCS-40 values are separate products. SCS hydrotrope active must not be counted as primary surfactant active.
 - EDTA anhydrous and dihydrate are distinct assay/molecular-weight bases.
 - BIT 20% public listing cannot establish the user's supplied preservative concentration.
+- Aristo 9's 96% public 'purity' statement is not a declared active-matter assay; keep the detergent-chemical and enzyme product listings as separate variants.
+- ZEELCHEM 3000 is an acid-form MA/AA benchmark (48–50% active); do not transfer its pH 2–3/density data to MA/AA sodium salt. WaycooChem separately lists MA/AA sodium salt at 50% liquid solids.
 
 ## Next steps
 
