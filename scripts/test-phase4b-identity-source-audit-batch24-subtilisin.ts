@@ -62,6 +62,8 @@ assert(report.includes('casein'));
 assert(report.includes('Kunitz units'));
 assert(report.includes('respiratory sensitization'));
 assert(report.includes('Supplier-grade verification: 0/4'));
+assert(report.includes('No exact detergent-grade enzyme activity'));
+assert(report.includes('No dose-response, wash-condition benefit'));
 assert(report.includes('Phase 4B remains OPEN; Phase 5 remains LOCKED'));
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 24 PASS');
 console.log(JSON.stringify({ candidateGroups: 1, catalogRecords: 4, subtilisinFamilyIdentitySupported: 1, exactCommercialProductResolved: 0, supplierGradesVerified: 0, matchingLotCoAsVerified: 0, activityAssaysVerified: 0, primarySurfactantActiveMatterEligible: 0, formulaApprovals: 0 }, null, 2));
