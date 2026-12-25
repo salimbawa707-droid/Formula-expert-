@@ -329,6 +329,12 @@ export function summarizeRoutedSurfactantSystem(
       continue;
     }
     if (route?.role === 'POLYMERIC_DISPERSANT') continue;
+    // Identity-level class fingerprinting is separate from assay eligibility.
+    // APG identity is nonionic even while active matter remains fail-closed pending lot evidence.
+    if (route?.role === 'NONIONIC_APG' && route.routingClass === 'NONIONIC') {
+      classes.add('NONIONIC');
+      continue;
+    }
     if (route?.activeMatterEligible) {
       if (route.routingClass === 'ANIONIC') classes.add('ANIONIC');
       if (route.routingClass === 'NONIONIC') classes.add('NONIONIC');
