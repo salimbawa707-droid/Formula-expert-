@@ -1770,6 +1770,45 @@ export default function FormulaExpert({
                           }
                           return null;
                         })()}
+
+                        <details className="mt-2 rounded-lg border border-slate-700/70 bg-slate-950/40 p-2">
+                          <summary className="cursor-pointer select-none text-[10px] font-bold tracking-wide text-cyan-300">
+                            Additional ingredient specifications
+                          </summary>
+                          <div className="mt-2 grid grid-cols-2 gap-2">
+                            {([
+                              ['density', 'Density (g/mL)', '0.001'],
+                              ['hlb', 'HLB', '0.1'],
+                              ['phMin', 'pH min', '0.1'],
+                              ['phMax', 'pH max', '0.1'],
+                              ['nonVolatileFraction', 'Non-volatile %', '0.1']
+                            ] as const).map(([field, label, step]) => (
+                              <label key={field} className="flex flex-col gap-1 text-[10px] text-slate-400">
+                                {label}
+                                <input
+                                  type="number"
+                                  step={step}
+                                  value={typeof (ing as any)[field] === 'number' ? (ing as any)[field] : ''}
+                                  onChange={(e) => handleUpdateIngredient(ingId, field as keyof FormulationIngredient, e.target.value.trim() === '' ? undefined : Number(e.target.value))}
+                                  className="w-full rounded border border-slate-700 bg-[#131d35] px-2 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                                />
+                              </label>
+                            ))}
+                            <label className="col-span-2 flex flex-col gap-1 text-[10px] text-slate-400">
+                              Supplier / grade / lot notes
+                              <input
+                                type="text"
+                                value={ing.notes || ''}
+                                onChange={(e) => handleUpdateIngredient(ingId, 'notes', e.target.value)}
+                                placeholder="Supplier, trade grade, lot number, test conditions..."
+                                className="w-full rounded border border-slate-700 bg-[#131d35] px-2 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                              />
+                            </label>
+                            <p className="col-span-2 text-[10px] leading-relaxed text-amber-300/90">
+                              User-entered specifications are recorded as supplied information, not independently verified TDS or lot-CoA evidence. Enter test conditions in the notes.
+                            </p>
+                          </div>
+                        </details>
                       </td>
 
                       {/* Role / Function */}
