@@ -125,7 +125,7 @@ export function computeFormulaFingerprint(inputs: {
   productSubProfileId?: string;
   batchSizeKg: number;
   waterHardnessPpm: number | null;
-  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; activeMatterInputSource?: string; role?: string; costPerKg?: number | null; density?: number; hlb?: number; phMin?: number; phMax?: number; nonVolatileFraction?: number; notes?: string }>;
+  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; activeMatterInputSource?: string; propertyInputSources?: Record<string, string>; role?: string; costPerKg?: number | null; density?: number; hlb?: number; phMin?: number; phMax?: number; nonVolatileFraction?: number; notes?: string }>;
   powderLabInputs?: PowderLabMeasurementInputs;
 }): string {
   const cleanCat = (inputs.productCategory || '').trim().toLowerCase();
@@ -145,8 +145,9 @@ export function computeFormulaFingerprint(inputs: {
       const assaySource = String((ing as any).activeMatterInputSource || 'UNSPECIFIED');
       const specFingerprint = ['density', 'hlb', 'phMin', 'phMax', 'nonVolatileFraction'].map(key => { const value = Number((ing as any)[key]); return Number.isFinite(value) ? value.toString() : 'NA'; }).join(',');
       const notesFingerprint = String((ing as any).notes || '').trim().toLowerCase();
+      const propertySourcesFingerprint = Object.entries((ing as any).propertyInputSources || {}).sort(([a], [b]) => a.localeCompare(b)).map(([key, source]) => `${key}=${source}`).join(',');
       const cost = ing.costPerKg !== undefined && ing.costPerKg !== null && !isNaN(Number(ing.costPerKg)) ? Number(ing.costPerKg).toFixed(2) : 'null';
-      return `${name}:${pct}:${act}:${assaySource}:${specFingerprint}:${notesFingerprint}:${cost}`;
+      return `${name}:${pct}:${act}:${assaySource}:${specFingerprint}:${propertySourcesFingerprint}:${notesFingerprint}:${cost}`;
     })
     .sort()
     .join('|');
@@ -906,6 +907,12 @@ export default function FormulaExpert({
         if (field === 'hlb') {
           updated.hlb = val === '' || val === null || val === undefined ? undefined : Number(val);
           updated.hlbValue = updated.hlb;
+        }
+        if (['density', 'hlb', 'phMin', 'phMax', 'nonVolatileFraction'].includes(String(field))) {
+          const nextSources = { ...(ing.propertyInputSources || {}) };
+          if (val === '' || val === null || val === undefined) delete nextSources[String(field)];
+          else nextSources[String(field)] = 'USER_ENTERED';
+          updated.propertyInputSources = nextSources;
         }
         return updated;
       })
