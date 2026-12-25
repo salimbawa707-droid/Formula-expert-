@@ -38,11 +38,11 @@ These are test targets to reconcile with the exact supplier specification and va
 | CAPB 30 | Active matter; sodium chloride; free amidoamine/free amine; pH; color |
 | AOS 90 | Exact grade/form; active matter; unsulfated matter; sodium sulfate/chloride; water |
 | AEO-9 | EO distribution; hydroxyl value; water; cloud point with concentration and method; color; identity/assay basis |
-| Aristo 9 | Exact Blue Chem product code; product composition/functional disclosure; active/solids basis; pH; density/viscosity; matching-lot CoA. Keep on hold if disclosure is insufficient. |
+| Aristo 9 | Blue Chem publicly lists two variants: a 12-ingredient detergent raw-material blend and a separate enzyme/thickener blend (public listing states 96% purity and 2% dosage, but does not define the purity basis). Match the exact product code/variant; request composition/functional disclosure, active/solids basis, pH, density/viscosity and matching-lot CoA. Do not treat 96% purity as active matter or assume it matches the user's reported 90%. |
 | NaOH flakes | NaOH assay by titration; sodium carbonate; chloride; iron; moisture |
 | Soda ash | Sodium carbonate assay; chloride; iron; insolubles; moisture; light/dense grade |
 | CBS-X | Exact CI/chemical identity and salt form; assay by specified UV-visible method; moisture; insolubles; color strength |
-| Acrylic-maleic polymer | Exact copolymer identity/salt; solids; pH; viscosity; molecular-weight/performance grade where supplied |
+| Acrylic-maleic polymer | Exact copolymer identity/salt; solids; pH; viscosity; molecular-weight/performance grade. Public 50% MA/AA sodium-salt and 48–50% acid-form listings are separate grades; do not transfer acid-form properties to sodium salt. |
 | SCS | Confirm sodium cumene sulfonate vs other hydrotrope; exact 40/45% product; active/solids; sulfate; pH; density |
 | BIT | Exact preservative product and active concentration; carrier/solvent; pH; assay; SDS and permitted-use review |
 | Fragrance | SDS; IFRA conformity certificate for intended product category; allergen declaration; flash point where relevant; lot/batch identity |
@@ -50,7 +50,7 @@ These are test targets to reconcile with the exact supplier specification and va
 | EDTA | Exact salt and hydrate state; assay; water; insolubles and relevant impurities |
 | HEDP | Exact acid/salt form; assay basis; phosphonate content; pH; density; relevant impurities |
 
-The CSV is an intake worksheet, not an approval register. Keep missing values blank or explicitly unknown. Do not populate active matter from a trade-name suffix, catalog default or generic CAS.
+The CSV is an intake worksheet, not an approval register. Keep missing values blank or explicitly unknown. Do not populate active matter from a trade-name suffix, catalog default or generic CAS. Public product listings improve identity and grade matching, but they do not verify the user's received lot.
 
 ## 4. Finished-formula validation prerequisites
 
