@@ -32,14 +32,19 @@ assert(cells[10].includes('MIXTURE'));
 assert(cells[12].includes('NOT_A_SUPPLIER_ASSAY'));
 assert(cells[13].includes('CMC_NOT_ASSIGNED'));
 
-const expectedIds = ['polysorbate-20', 'polysorbate-20-tech', 'polysorbate-20-pure', 'polysorbate-20-sol'];
-for (const id of expectedIds) {
+const expectedDefaults: Record<string, number> = {
+  'polysorbate-20': 100,
+  'polysorbate-20-tech': 100,
+  'polysorbate-20-pure': 100,
+  'polysorbate-20-sol': 50
+};
+for (const [id, expectedDefault] of Object.entries(expectedDefaults)) {
   const ingredient = UNIVERSAL_INGREDIENTS.find(row => row.id === id);
   assert(ingredient, id + ' must exist in canonical catalog');
   assert.equal(ingredient.casNumber, '9005-64-5');
   assert.equal(ingredient.inciName, 'Polysorbate 20');
   assert.equal(ingredient.category, 'Nonionic Surfactant');
-  assert.equal(ingredient.activeDefault, 100, 'catalog default is not supplier assay or lot release evidence');
+  assert.equal(ingredient.activeDefault, expectedDefault, 'catalog default is not supplier assay or lot release evidence');
   assert.equal(ingredient.hlb, 16.7, 'catalog HLB is a nominal value, not grade identity evidence');
   assert.equal(resolveFunctionalRouting(id), null, 'do not silently infer a new production route from identity research');
 }
