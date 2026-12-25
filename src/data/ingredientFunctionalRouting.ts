@@ -232,7 +232,8 @@ const DECISIONS: FunctionalRoutingDecision[] = [
     sourceUrls: ['https://www.cir-safety.org/sites/default/files/styren092014final.pdf', 'https://hfpappexternal.fda.gov/scripts/fdcc/index.cfm?id=STYRENEMETHACRYLICACIDCOPOLYMER&set=indirectadditives', 'https://pubchem.ncbi.nlm.nih.gov/compound/Styrene_Acrylates-Copolymer'],
     caveats: ['Catalog description identifies a milky-white polymeric opacifier emulsion; it is not established as a primary detergent surfactant and must not contribute to surfactant active matter.', 'CAS 9010-92-8 alone does not distinguish acid-form, sodium-salt or styrene-methacrylic-acid descriptions across public records; require supplier composition, monomer identity, counterion/neutralization state and product code.', 'Catalog activeDefault 30 for powder-like variants and 15 for custom solution is unverified; it is not proof of polymer solids, nonvolatile content or lot assay.', 'HLB and pure-component surfactant CMC are not applicable/assigned to this polymeric opacifier; do not infer them from the catalog.', 'Obtain exact-grade TDS, SDS, matching-lot CoA, solids/nonvolatile method, pH, particle size, residual monomers, preservative package and storage limits before compatibility or dose modelling.', 'No laundry or dishwash compatibility, foam, cleaning, fabric safety, hard-water tolerance, stability or formula approval is established.']
   },
-  ingredientIds: ['cellulase-liquid', 'cellulase-liquid-tech', 'cellulase-liquid-pure', 'cellulase-liquid-sol'],
+  {
+    ingredientIds: ['cellulase-liquid', 'cellulase-liquid-tech', 'cellulase-liquid-pure', 'cellulase-liquid-sol'],
     expectedCategory: 'Enzymes', expectedInci: 'Cellulase',
     routingClass: 'BLOCKED', role: 'IDENTITY_UNRESOLVED', chargeBehavior: 'UNRESOLVED',
     activeMatterEligible: false, hlbEligible: false, pureComponentCmcEligible: false,
