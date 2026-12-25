@@ -59,7 +59,7 @@ const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SO
 assert(report.includes('CAS identifies an activity family, not one universal protein'));
 assert(report.includes('not cellulase activity units'));
 assert(report.includes('CU, EBU, CMCU, ECU'));
-assert(report.includes('never add enzyme mass or protein mass'));
+assert(report.includes('Never add enzyme mass or protein mass'));
 assert(report.includes('Supplier-grade verification: 0/4'));
 assert(report.includes('Phase 4B remains OPEN; Phase 5 remains LOCKED'));
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 23 PASS');
