@@ -50,7 +50,7 @@ for (const [id, expectedDefault] of Object.entries(expectedDefaults)) {
 }
 
 const report = readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH20_POLYSORBATE_20_2026-12-26.md', 'utf8');
-assert(report.includes('mixture of related ester/ethoxylate species'));
+assert(report.includes('distribution of related ester/ethoxylate species'));
 assert(report.includes('not a supplier assay'));
 assert(report.includes('HLB is an empirical formulation descriptor'));
 assert(report.includes('No formula approval'));
