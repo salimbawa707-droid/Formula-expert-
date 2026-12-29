@@ -48,7 +48,10 @@ const COMMON_REQUIRED: (keyof QuantitativeTestMethodEvidence)[] = [
   "concentrationBasis",
   "units",
   "criticalConditions",
-  "calculationReportingBasis"
+  "calculationReportingBasis",
+  "sourceEvidenceReference",
+  "currencyStatusEvidence",
+  "scopeApplicabilityEvidence"
 ];
 
 function present(value: string | null): boolean {
@@ -56,8 +59,8 @@ function present(value: string | null): boolean {
 }
 
 /**
- * Verifies the method record itself and its declared analyte/matrix applicability.
- * ScopeApplicability must be supported by source review; it is never inferred here.
+ * Checks record completeness only; it does not authenticate cited sources.
+ * Separate AI dual-pass source review must confirm references and scope. Applicability is never inferred here.
  */
 export function assessQuantitativeTestMethod(
   evidence: QuantitativeTestMethodEvidence
@@ -107,7 +110,7 @@ export function assessQuantitativeTestMethod(
   }
 
   return {
-    status: "METHOD_VERIFIED",
+    status: "METHOD_RECORD_COMPLETE",
     blockers: [],
     methodLabel: evidence.sourceKind === "RECOGNIZED_STANDARD"
       ? evidence.standardIdentifier
