@@ -103,7 +103,10 @@ class ExecutionReceiptTests(unittest.TestCase):
 
     def test_pass_b_bundle_containing_pass_a_result_fails(self):
         record = self.pair["pass_b"]
-        bundle = json.dumps({"included_artifacts": [self.pair["pass_a"]["result_ref"]]}).encode()
+        bundle = json.dumps({
+            "included_artifacts": [self.pair["pass_a"]["result_ref"]],
+            "source_manifest_sha256": record["source_manifest_sha256"],
+        }).encode()
         ref = self.vault / record["input_bundle_ref"].removeprefix("evidence_vault/ai_review/")
         ref.write_bytes(bundle)
         record["input_bundle_sha256"] = self._hash(bundle)
