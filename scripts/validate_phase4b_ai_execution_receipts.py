@@ -132,7 +132,9 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
             try:
                 parsed = json.loads(bundle)
                 included = parsed.get("included_artifacts")
-                if not isinstance(included, list) or not all(isinstance(x, str) for x in included):
+                if not isinstance(parsed, dict) or set(parsed.keys()) != {"included_artifacts", "source_manifest_sha256"}:
+                    errors.append(f"{label} input bundle must use the minimal manifest-only schema")
+                elif not isinstance(included, list) or not all(isinstance(x, str) for x in included):
                     errors.append(f"{label} input bundle must declare included_artifacts as a string list")
                 elif label == "pass_b" and a["result_ref"] in included:
                     errors.append("Pass B input bundle includes Pass A result; blinding claim is invalid")
