@@ -5,6 +5,7 @@ import type {
   DatasetRecord,
 } from '../../domain/vault/types.ts';
 import { INITIAL_HISTORICAL_RECONCILIATIONS, INITIAL_INVENTORY_METRICS } from '../../domain/vault/schemaDefaults.ts';
+import { validatePhase4BAIReview } from './phase4bAIReview.ts';
 
 export interface VaultMetrics {
   currentPhaseId: string;
@@ -231,10 +232,25 @@ export function canUnlockPhase5(state: VaultState): { allowed: boolean; reason: 
     };
   }
 
-  if (phase4B.independentVerificationStatus !== 'CONFIRMED') {
+  if (phase4B.independentVerificationStatus === 'REJECTED') {
     return {
       allowed: false,
-      reason: 'Phase 4B AI dual-pass review status is UNESTABLISHED or REJECTED.',
+      reason: 'A recorded independent-review rejection cannot be overridden by AI.',
+    };
+  }
+
+  const registeredReferenceIds = new Set([
+    ...state.evidence.map(record => record.id),
+    ...state.datasets.map(record => record.id),
+    ...state.engines.map(record => record.id),
+    ...state.audits.map(record => record.id),
+  ]);
+  const aiReviewCheck = validatePhase4BAIReview(phase4B.aiReview, registeredReferenceIds);
+  const humanVerificationPassed = phase4B.independentVerificationStatus === 'CONFIRMED';
+  if (!humanVerificationPassed && !aiReviewCheck.passed) {
+    return {
+      allowed: false,
+      reason: `Gate blocked: neither optional human confirmation nor the complete AI-only review route passed. ${aiReviewCheck.reason}`,
     };
   }
 
