@@ -24,6 +24,16 @@ Do not synthesize a COA. Never label routes 2–4 as a supplier COA or measured 
 - There is no generic or "standard" COA fallback. A COA must report results for the actual received lot/batch. If that document is missing, keep `lotCoAState = NOT_PROVIDED`, lot assay `null`, and dependent release decisions blocked or provisional.
 - Never copy specification limits into lot-result fields or present an AI-generated document as a supplier COA.
 
+### International method and document-conformity requirements
+
+For every quantitative TDS or CoA parameter used in a scientific decision, the record must identify the test method and its exact revision/edition where an applicable recognised international or national standard method exists. Prefer the method whose published scope directly covers the analyte, material class and matrix (for example the applicable ISO, ASTM, EN, AOCS, USP/Ph. Eur./BP, JECFA or other competent standards-body method). The standard family name alone is not enough.
+
+Record at minimum: issuing body; standard identifier and edition/year; clause or method number; analyte and matrix scope; sample preparation and concentration basis; units; temperature and other critical conditions; calculation/reporting basis; and any known method limitations. Confirm that the method is current or record its withdrawal/supersession status. Do not transfer a method across surfactant classes or from a raw ingredient to a finished detergent matrix unless the method scope supports that use or equivalence has been demonstrated.
+
+A supplier's in-house method may be recorded when no suitable standard method exists or the supplier explicitly uses a validated internal method. It must be labelled as an internal method, include its complete method reference/version and validation or equivalence evidence, and must not be described as ISO/ASTM-compliant without support. If method identity, revision, analyte scope or matrix applicability is missing or unresolved, the parameter remains `METHOD_UNVERIFIED` / `REFERENCE_ONLY` as appropriate and cannot silently pass a quantitative conformity gate.
+
+TDS and CoA have different roles: a TDS describes the named grade and may state typical values or specification limits; a CoA reports measured results for the exact batch/lot. International standard methods define how a parameter is measured or specified; they do not themselves prove the supplier's identity, the delivered lot's assay, or conformity. The CoA must retain its actual reported result and method separately from the standard's acceptance limit. Never copy a TDS/standard limit into a lot-result field.
+
 ## Validation dimensions
 
 For every ingredient/formula result, record separate statuses and evidence for:
