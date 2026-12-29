@@ -174,13 +174,14 @@ try {
     sourceManifestSha256: partialA.sourceManifestSha256, resultSha256: partialA.resultSha256,
   });
   const partialReceiptHash = put(partialA.executionReceiptRef, partialReceipt);
+  const partialAWithReceipt = { ...partialA, executionReceiptSha256: partialReceiptHash };
   const partialComparison = JSON.stringify({
     passAResultSha256: partialA.resultSha256, passBResultSha256: b.resultSha256,
     completedAt: comparisonTime, discrepancyLedger: [],
   });
   const partialComparisonHash = put(comparisonRef, partialComparison);
   const falseCoverage = validateAIReviewArtifacts({
-    ...baseReview, reviewPasses: [partialA, b],
+    ...baseReview, reviewPasses: [partialAWithReceipt, b],
     comparisonArtifactSha256: partialComparisonHash,
   }, root);
   assert.equal(falseCoverage.valid, false);
