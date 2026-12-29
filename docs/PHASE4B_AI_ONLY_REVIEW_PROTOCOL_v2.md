@@ -49,8 +49,8 @@ Execution receipts must be hash-pinned JSON whose execution ID, timestamps, inpu
 
 ## 4. Derived metrics — never trust submitted percentages
 
-The source manifest contains the authoritative checklist:
-`{ "items": [{ "id": "...", "sourceRef": "...", "sourceSha256": "...", "required": true }] }`.
+The hash-pinned source manifest must explicitly declare `scope: "PHASE_4B_COMPLETE"` and contain the authoritative, non-empty checklist:
+`{ "scope": "PHASE_4B_COMPLETE", "items": [{ "id": "...", "sourceRef": "...", "sourceSha256": "...", "required": true }] }`. Item IDs must be unique and every item must carry a source reference, SHA-256, and required/optional disposition.
 
 Each pass result contains `reviewed_item_ids`. Coverage is computed from the number of required manifest items reviewed by **both** passes divided by all required manifest items. A submitted `coveragePct` is accepted only when it equals this derived value.
 
