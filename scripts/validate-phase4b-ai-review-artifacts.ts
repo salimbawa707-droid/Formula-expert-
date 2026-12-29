@@ -78,7 +78,20 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
   const bundle = parseJson(bundleBytes, `Pass ${label} input bundle`);
   const result = parseJson(resultBytes, `Pass ${label} result`);
   const receipt = parseJson(receiptBytes, `Pass ${label} receipt`);
-  if (!Array.isArray(manifest.items)) throw new Error('Pinned source manifest must contain an items checklist.');
+  if (manifest.scope !== 'PHASE_4B_COMPLETE') {
+    throw new Error('Pinned source manifest must explicitly declare PHASE_4B_COMPLETE scope.');
+  }
+  if (!Array.isArray(manifest.items) || manifest.items.length === 0) {
+    throw new Error('Pinned source manifest must contain a non-empty items checklist.');
+  }
+  const manifestIds = manifest.items.map((item: any) => item?.id);
+  if (new Set(manifestIds).size !== manifestIds.length ||
+      manifest.items.some((item: any) => !item || typeof item.id !== 'string' || !item.id.trim() ||
+        typeof item.sourceRef !== 'string' || !item.sourceRef.trim() ||
+        typeof item.required !== 'boolean' || typeof item.sourceSha256 !== 'string' ||
+        !/^[a-f0-9]{64}$/i.test(item.sourceSha256))) {
+    throw new Error('Pinned source manifest checklist has duplicate IDs or invalid item metadata.');
+  }
   const included = bundle.included_artifacts;
   if (!Array.isArray(included) || included.length !== 1 || included[0] !== pass.sourceManifestRef ||
       bundle.source_manifest_sha256 !== pass.sourceManifestSha256) {
