@@ -134,10 +134,10 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
                 included = parsed.get("included_artifacts")
                 if not isinstance(included, list) or not all(isinstance(x, str) for x in included):
                     errors.append(f"{label} input bundle must declare included_artifacts as a string list")
-                elif included != [record["source_manifest_ref"]] or parsed.get("source_manifest_sha256") != record["source_manifest_sha256"]:
-                    errors.append(f"{label} input bundle must contain only its pinned source manifest")
                 elif label == "pass_b" and a["result_ref"] in included:
                     errors.append("Pass B input bundle includes Pass A result; blinding claim is invalid")
+                elif included != [record["source_manifest_ref"]] or parsed.get("source_manifest_sha256") != record["source_manifest_sha256"]:
+                    errors.append(f"{label} input bundle must contain only its pinned source manifest")
             except (json.JSONDecodeError, AttributeError):
                 errors.append(f"{label} input bundle is not a valid JSON object")
 
