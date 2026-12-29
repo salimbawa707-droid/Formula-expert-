@@ -8,6 +8,11 @@ export interface DerivedAIReviewMetrics {
 }
 
 const SHA256 = /^[a-f0-9]{64}$/i;
+const isSafeReviewRef = (value: string): boolean =>
+  value.startsWith('evidence_vault/ai_review/') &&
+  !value.includes('\\\\') &&
+  /^[A-Za-z0-9._/-]+$/.test(value) &&
+  value.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..');
 const safeTime = (value: string): number => {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : Number.NaN;
@@ -74,8 +79,8 @@ export function validatePhase4BAIReview(
       return fail(`Pass ${label} is missing a valid pinned SHA-256 hash.`);
     }
     if (![pass.sourceManifestRef, pass.inputBundleRef, pass.protocolVersionRef,
-          pass.resultArtifactRef, pass.executionReceiptRef].every(ref => ref.startsWith('evidence_vault/ai_review/'))) {
-      return fail(`Pass ${label} references an artifact outside evidence_vault/ai_review/.`);
+          pass.resultArtifactRef, pass.executionReceiptRef].every(isSafeReviewRef)) {
+      return fail(`Pass ${label} references an unsafe artifact path outside the AI review vault.`);
     }
     if (!Array.isArray(pass.reviewedItemIds) || new Set(pass.reviewedItemIds).size !== pass.reviewedItemIds.length) {
       return fail(`Pass ${label} reviewed item ledger is invalid.`);
@@ -111,7 +116,7 @@ export function validatePhase4BAIReview(
       return fail('Discrepancy comparison must occur after both pass results exist.');
     }
     if (!SHA256.test(review.comparisonArtifactSha256) ||
-        !review.comparisonArtifactRef.startsWith('evidence_vault/ai_review/')) {
+        !isSafeReviewRef(review.comparisonArtifactRef)) {
       return fail('Discrepancy comparison artifact reference or SHA-256 is invalid.');
     }
   } else {
