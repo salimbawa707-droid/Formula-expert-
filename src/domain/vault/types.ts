@@ -232,6 +232,7 @@ export interface AIReviewPassRecord {
   reviewedItemIds: string[];
   executionReceiptRef: string;
   executionReceiptSha256: string;
+  /** Self-declared metadata only; isolation is checked from the pinned input bundle and receipt. */
   blindToOtherPasses: boolean;
 }
 
