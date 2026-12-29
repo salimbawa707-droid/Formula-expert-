@@ -19,7 +19,7 @@ for (const protocol of protocols) {
   assert.ok(protocol.lotCoARequiredFields.length >= 7);
   assert.ok(protocol.quantitativeMethodRequiredFields.length >= 5);
   assert.match(protocol.methodRecordRule, /exact method revision.*analyte\/matrix scope/i);
-  assert.match(protocol.methodVerificationRule, /never proves supplier grade, lot assay/i);
+  assert.match(protocol.methodRecordRule, /never proves supplier grade, lot assay/i);
   assert.ok(protocol.incomingIdentityAndQualityChecks.length >= 2);
   assert.ok(protocol.formulaApplicabilityChecks.length >= 5);
   assert.match(protocol.releaseRule, /exact supplier-grade TDS review.*matching received-lot CoA review.*named formula/i);
