@@ -263,6 +263,7 @@ export interface ProjectPhase {
   reportedClosed: boolean;
   /** AI dual-pass audit state for the complete phase scope; CONFIRMED is not human approval or laboratory validation. */
   independentVerificationStatus: 'UNESTABLISHED' | 'CONFIRMED' | 'REJECTED';
+  aiReview?: AIReviewGateRecord;
   blockers: string[];
   description: string;
   keyDeliverables: KeyDeliverable[];
