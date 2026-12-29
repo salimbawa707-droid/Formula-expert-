@@ -68,7 +68,7 @@ function readPinned(root: string, ref: string, expectedHash: string, label: stri
   return bytes;
 }
 
-function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B') {
+function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', passAResultRef?: string) {
   const manifestBytes = readPinned(root, pass.sourceManifestRef, pass.sourceManifestSha256, `Pass ${label} source manifest`);
   const protocolBytes = readPinned(root, pass.protocolVersionRef, pass.protocolVersionHash, `Pass ${label} protocol`);
   const bundleBytes = readPinned(root, pass.inputBundleRef, pass.inputBundleSha256, `Pass ${label} input bundle`);
@@ -99,6 +99,15 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B') 
   };
   for (const [key, value] of Object.entries(receiptExpected)) {
     if (receipt[key] !== value) throw new Error(`Pass ${label} execution receipt does not attest matching ${key}.`);
+  }
+  if (JSON.stringify(receipt.allowedInputRefs) !== JSON.stringify([pass.sourceManifestRef])) {
+    throw new Error(`Pass ${label} execution receipt must allow only the pinned source manifest.`);
+  }
+  if (!Array.isArray(receipt.excludedArtifactRefs)) {
+    throw new Error(`Pass ${label} execution receipt must declare excludedArtifactRefs.`);
+  }
+  if (label === 'B' && (!passAResultRef || !receipt.excludedArtifactRefs.includes(passAResultRef))) {
+    throw new Error('Pass B execution receipt must explicitly exclude the Pass A result path.');
   }
   return { manifest, result, protocolBytes };
 }
@@ -133,7 +142,7 @@ export function validateAIReviewArtifacts(
     const passA = review.reviewPasses.find(pass => pass.method === 'SOURCE_FIRST_TRANSCRIPTION')!;
     const passB = review.reviewPasses.find(pass => pass.method === 'INDEPENDENT_SOURCE_RECHECK')!;
     const a = validatePass(rootDir, passA, 'A');
-    const b = validatePass(rootDir, passB, 'B');
+    const b = validatePass(rootDir, passB, 'B', passA.resultArtifactRef);
     const manifestItems = a.manifest.items;
     if (JSON.stringify(manifestItems) !== JSON.stringify(b.manifest.items)) {
       throw new Error('Pass A and Pass B source manifest item checklists differ.');
