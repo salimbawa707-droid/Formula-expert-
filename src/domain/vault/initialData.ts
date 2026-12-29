@@ -196,9 +196,9 @@ export const INITIAL_VAULT_STATE: VaultState = {
         },
         {
           title: 'AI Dual-Pass Review & Phase 4B Closure Gate Approval',
-          status: 'PENDING',
+          status: 'IN_PROGRESS',
           verified: false,
-          notes: 'Mandatory gate before Phase 5 can be unlocked.',
+          notes: 'Owner-authorized AI-only route requires a distinct source-first Pass A and blind independent source re-check Pass B, full manifest-derived coverage, pinned execution receipts, zero unresolved discrepancies, and passing automated validation. Human review is optional and is not claimed.',
         },
       ],
     },
