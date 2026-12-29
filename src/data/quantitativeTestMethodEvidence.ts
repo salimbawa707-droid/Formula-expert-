@@ -7,7 +7,7 @@
 export type MethodSourceKind = "RECOGNIZED_STANDARD" | "SUPPLIER_INTERNAL";
 export type MethodCurrencyStatus = "CURRENT" | "WITHDRAWN" | "SUPERSEDED" | "UNKNOWN";
 export type MethodScopeApplicability = "MATCHED" | "NOT_MATCHED" | "NOT_DEMONSTRATED";
-export type QuantitativeMethodStatus = "METHOD_VERIFIED" | "METHOD_UNVERIFIED" | "REFERENCE_ONLY";
+export type QuantitativeMethodStatus = "METHOD_RECORD_COMPLETE" | "METHOD_UNVERIFIED" | "REFERENCE_ONLY";
 
 export interface QuantitativeTestMethodEvidence {
   sourceKind: MethodSourceKind;
@@ -27,6 +27,9 @@ export interface QuantitativeTestMethodEvidence {
   calculationReportingBasis: string | null;
   currencyStatus: MethodCurrencyStatus;
   scopeApplicability: MethodScopeApplicability;
+  sourceEvidenceReference: string | null;
+  currencyStatusEvidence: string | null;
+  scopeApplicabilityEvidence: string | null;
   validationOrEquivalenceEvidence: string | null;
 }
 
