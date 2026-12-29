@@ -78,7 +78,7 @@ There are 12 `EXPERIMENTAL` records in the canonical registry. Ten are marked `N
 
 For this nine-record batch:
 - **9/9** are present in the canonical registry and now have source-register rows.
-- **8/8 quantitative or numerical-specification sources** are marked numerically inspected (EVD-014 through EVD-021, excluding qualitative EVD-022). EVD-019's table transcription has an AI second-pass text/arithmetic cross-check; independent human review remains pending. EVD-022 is a qualitative product-description page with no quantitative detergent-performance dataset, so it is not counted in this numerical denominator.
+- **8/8 quantitative or numerical-specification sources** are marked numerically inspected (EVD-014 through EVD-021, excluding qualitative EVD-022). EVD-019's table transcription has an AI second-pass text/arithmetic cross-check; optional human comparison was not performed; the required AI dual-pass review is documented separately in PHASE4B_AI_ONLY_REVIEW_GOVERNANCE_ADDENDUM_2026-11-27.md. EVD-022 is a qualitative product-description page with no quantitative detergent-performance dataset, so it is not counted in this numerical denominator.
 - **0/9** source documents are archived and hash-pinned in the repository.
 - Rights are dispositioned for **9/9**: one permitted with attribution (EVD-014), seven pending (EVD-015, 016, 018, 019, 020, 021, 022), and one unknown (EVD-017). Therefore only **1/9** is currently cleared for commercial reuse.
 
@@ -112,7 +112,7 @@ Thus the inventory has **4/4 dataset records numerically inspected**, but **0/4 
 
 ## 5. Governance and remaining blockers
 
-1. **Human review policy remains active.** `PHASE4B_AI_ASSISTED_VERIFICATION_POLICY_ASSESSMENT.md` is explicitly a formal proposal only and rejects fully automated AI-only acceptance. Mandatory independent second-human review remains the current policy. An AI-only receipt cannot silently replace that rule.
+1. **AI dual-pass review policy governs.** The owner-authorized `PHASE4B_AI_ONLY_REVIEW_GOVERNANCE_ADDENDUM_2026-11-27.md` supersedes the earlier human-second-review proposal for project code audits, scientific-contract reviews and source-transcription review. Pass 1 reviews scientific correctness and evidence scope; Pass 2 separately reviews implementation, data flow, fail-closed behavior, tests and reproducible verification. Human blind review remains optional where a source protocol supports it; it is not a project completion requirement. No human sign-off or laboratory validation is implied.
 2. **EVD-019 exact numerical review remains open.** The scanned table OCR is unreliable; original PDF visual transcription and discrepancy logging remain necessary.
 3. **EVD-015 re-fetch/archive remains open.** The publisher record is confirmed, but the current retrieval attempt for the CORE PDF returned 403. The existing vault’s numeric-inspection status is retained as a prior review record; this audit did not independently reproduce all 30 rows.
 4. **Commercial rights remain uncleared for eight of nine new records.** Do not copy protected tables/figures or redistribute source extracts in the commercial app while rights are pending.
