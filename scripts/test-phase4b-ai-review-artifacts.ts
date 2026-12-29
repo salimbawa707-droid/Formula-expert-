@@ -196,6 +196,24 @@ try {
   assert.equal(falseCoverage.valid, false);
   assert.match(falseCoverage.errors.join('; '), /coveragePct does not match manifest-derived/);
 
+  // Restore the original valid fixture bytes after the partial-coverage mutation.
+  const originalResult = JSON.stringify({ reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  put(a.resultArtifactRef, originalResult);
+  const originalAReceipt = JSON.stringify({
+    executionId: a.executionId, startedAt: a.startedAt, completedAt: a.completedAt,
+    inputBundleSha256: a.inputBundleSha256, protocolVersionHash: a.protocolVersionHash,
+    sourceManifestSha256: a.sourceManifestSha256, resultSha256: a.resultSha256,
+  });
+  put(a.executionReceiptRef, originalAReceipt);
+  const originalBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
+  put(b.inputBundleRef, originalBInput);
+  const originalBReceipt = JSON.stringify({
+    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
+    sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+  });
+  put(b.executionReceiptRef, originalBReceipt);
+
   // A lexically in-vault symlink must never resolve to an external artifact.
   const outside = join(root, 'outside-result.json');
   writeFileSync(outside, JSON.stringify({ reviewed_item_ids: ['ITEM-1', 'ITEM-2'] }));
@@ -207,7 +225,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 8/8 PASS');
+  console.log('Phase 4B AI review execution provenance tests: 9/9 PASS');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
