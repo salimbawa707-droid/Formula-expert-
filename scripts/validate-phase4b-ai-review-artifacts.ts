@@ -24,9 +24,17 @@ function safeVaultPath(rootDir: string, reference: string): string {
   if (typeof reference !== 'string' || !reference.startsWith('evidence_vault/ai_review/')) {
     throw new Error(`Artifact path is outside evidence_vault/ai_review/: ${String(reference)}`);
   }
-  if (reference.includes('\\\\')) throw new Error('Artifact path contains an unsupported path separator.');
+  if (reference.includes('\\')) throw new Error('Artifact path contains an unsupported path separator.');
+  if (reference.split('/').some(segment => segment === '' || segment === '.' || segment === '..')) {
+    throw new Error('Artifact path contains an empty or traversal segment.');
+  }
   const root = realpathSync(rootDir);
-  const allowedRootLexical = resolve(root, 'evidence_vault', 'ai_review');
+  const evidenceRoot = resolve(root, 'evidence_vault');
+  const evidenceRootStat = lstatSync(evidenceRoot);
+  if (evidenceRootStat.isSymbolicLink() || !evidenceRootStat.isDirectory()) {
+    throw new Error('The evidence_vault root must be a real directory, not a symlink.');
+  }
+  const allowedRootLexical = resolve(evidenceRoot, 'ai_review');
   const rootStat = lstatSync(allowedRootLexical);
   if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
     throw new Error('The evidence_vault/ai_review root must be a real directory, not a symlink.');
