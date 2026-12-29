@@ -1,64 +1,95 @@
-# Phase 4B Identity Source Audit — Batch 4: SAS and SLES
+# Phase 4B Identity Source Audit — Batch 4: SLES and SAS-60
+**Date:** 2026-11-28  
+**Candidate groups:** MICG-073 and MICG-085  
+**Catalog coverage:** 12 records (4 SAS-60 variants; 8 SLES variants)  
+**Review type:** Owner-authorized AI dual-pass public-source identity and implementation review. This is not supplier qualification or laboratory validation; no human sign-off is claimed.
 
-Date: 2026-11-28  
-Review route: AI dual-pass source and implementation review; no human approval or laboratory validation is claimed.  
-Scope: MICG-073 (SAS-60; 4 catalog records) and MICG-085 (SLES-70/28; 8 catalog records).
+## 1. Scope
 
-## 1. Executive result
+This batch examines two unresolved catalog groups:
+- MICG-073: CAS 68037-49-0; catalog INCI Sodium C14-17 Sec-Alkyl Sulfonate; four SAS-60 variants.
+- MICG-085: CAS 68585-34-2; catalog INCI Sodium Laureth Sulfate; eight SLES-70/SLES-28 variants.
 
-Two candidate groups and 12 catalog variants were source-screened. Neither group is promoted to supplier-grade or lot identity. One group has a family-scope ambiguity requiring an exact CAS/EC/supplier crosswalk; the other has supported family-level CAS/INCI evidence but unresolved chain/EO distribution and commercial-grade provenance.
+The purpose is to separate substance-level name/CAS associations from commercial grade identity, EO/alkyl distribution, active matter, and lot conformity.
 
-| Group | Records | Finding | Disposition |
-|---|---:|---|---|
-| MICG-073 — SAS-60 | 4 | CAS 68037-49-0 is associated by ECHA with C10-18 alkane sodium salts. ECHA separately identifies C14-17-sec-alkane sodium salts as EC 307-055-2. Clariant confirms Hostapur SAS 60 as C14-17 secondary alkyl sulfonate sodium salt, 60% paste, but the public page does not expose its CAS. | Ambiguous CAS/EC scope; do not auto-correct or promote. |
-| MICG-085 — SLES | 8 | ECHA supports CAS 68585-34-2 for C10-16 ethoxylated sodium alkyl sulfates with 1–2.5 EO and includes Sodium Laureth Sulfate naming. Separate named-supplier TDS examples show SLES 70 at 70±2% and SLES 28 at 28±1%. | Family identity supported; exact catalog EO/chain distribution, supplier grade and lot assays remain unverified. |
-
-## 2. MICG-073 — Sodium C14-17 Sec-Alkyl Sulfonate
-
-### Evidence
-
-1. ECHA substance infocard, CAS 68037-49-0. The listed substance is “Sulfonic acids, C10-18-alkane, sodium salts” (EC 268-213-3). This is a broad C10–18 sodium alkane sulfonate family identity, not an exact supplier declaration for a C14–17 secondary grade. Source: https://echa.europa.eu/substance-information/-/substanceinfo/100.061.994
-2. ECHA 2023 compliance-check document. It separately names “Sulfonic acids, C14-17-sec-alkane, sodium salts” with EC/List number 307-055-2. The publicly available document does not provide a CAS number for that specific EC identity in the inspected header. Source: https://chem.echa.europa.eu/api-activity-list/v1/dossierEvaluation/documents?name=039ae7a57d174591afe15e448d1ca744_final_reg_public_cch_d_2114641371-57-01_en.pdf
-3. Clariant HOSTAPUR SAS 60 product page. Clariant identifies the named product as C14–17 secondary alkyl sulfonate, sodium salt and says it is supplied as a 60% paste. The page's product documentation is login/permission restricted and does not publicly display a CAS. This evidence is specific to Hostapur SAS 60, not the catalog's four SAS-60 variants. Source: https://www.clariant.com/en/Solutions/Products/2025/06/12/13/50/HOSTAPUR-SAS-60
-4. Australian NICNAS/industrial chemicals assessment. The 2014 assessment distinguishes CAS 68037-49-0 (C10–18 alkane sodium salts) from other secondary alkane sulfonate identities/CAS entries. This supports preserving distinctions rather than assuming CAS-only interchangeability. Source: https://www.industrialchemicals.gov.au/sites/default/files/Secondary%20alkane%20sulfonates%20%28SAS%29_Human%20health%20tier%20II%20assessment.pdf
-
-### Interpretation
-
-The catalog pair (CAS 68037-49-0 + INCI “Sodium C14-17 Sec-Alkyl Sulfonate”) is not proven wrong, because the broad C10–18 family range overlaps C14–17. It is also not proven exact, because authoritative sources identify a separate C14–17-sec substance under EC 307-055-2 and do not provide the CAS crosswalk in the inspected public record. The correct disposition is ambiguity requiring exact supplier confirmation—not a guessed CAS replacement.
-
-Clariant's 60% value is a product-specific supplied-form claim for Hostapur SAS 60. It must not be transferred to sas-60, sas-60-tech, sas-60-pure, or sas-60-sol as a verified supplier/lot assay.
-
-## 3. MICG-085 — Sodium Laureth Sulfate (SLES)
+## 2. MICG-073 — SAS-60: conflicting public CAS assignments
 
 ### Evidence
+1. **ECHA substance infocard** identifies CAS 68037-49-0 as “Sulfonic acids, C10-18-alkane, sodium salts” and describes a broad C10-18 alkane sulfonate family.  
+   https://echa.europa.eu/substance-information/-/substanceinfo/100.061.994
+2. **Korean Cosmetic Ingredient Dictionary (KCIA)** lists “Sodium C14-17 Alkyl Sec Sulfonate” with CAS 68037-49-0 and describes sodium salts of secondary sulfonated C14-17 alkanes. This supports the catalog pairing at the nomenclature-dictionary level.  
+   https://kcia.or.kr/cid/search/ingd_view.php?no=18412
+3. **FDA Global Substance Registration System (GSRS)** has a validated mixture record “Sodium C14-17 Alkyl Sec Sulfonate 30”, names Hostapur SAS 30, and lists CAS 97489-15-1. The record is explicitly a named 30% mixture; it is not direct proof of the catalog's SAS-60 grade.  
+   https://precision.fda.gov/ginas/app/ui/substances/A14OB1S7O2
+4. **Australian Industrial Chemicals Introduction Scheme assessment** cites an ECHA REACH dossier for “Sulfonic acids, C14-17-sec-alkane, sodium salts” under CAS 97489-15-1 and separately cites the C10-18 alkane sodium salts identity under CAS 68037-49-0.  
+   https://www.industrialchemicals.gov.au/sites/default/files/Secondary%20alkane%20sulfonates%20%28SAS%29_Human%20health%20tier%20II%20assessment.pdf
+5. **Clariant Hostapur SAS 60 product information** identifies the named product as C14-17 secondary alkyl sulfonate sodium salt and a 60% paste. The older product bulletin provides an INCI name and indicative properties but does not bind a CAS to the catalog's product code or lot.  
+   https://www.clariant.com/en/Solutions/Products/2025/06/12/13/50/HOSTAPUR-SAS-60  
+   https://atamankimya.com/Assets/Documents/Hostapur_SAS_60_acar_kimya_20151209_171100.pdf
 
-1. ECHA substance infocard. CAS 68585-34-2 maps to “Alcohols, C10-16, ethoxylated, sulfates, sodium salts” (EC 500-223-8), with a 1–2.5 mole ethoxylation description and Sodium Laureth Sulfate among the names. This supports family-level CAS/INCI association but not one exact chain/EO distribution. Source: https://echa.europa.eu/substance-information/-/substanceinfo/100.105.713
-2. Yeser SLES 70 TDS. The named Yeser product declares CAS 68585-34-2 and active matter 70±2%, with method and other specification fields. This is a published supplier-grade example for Yeser SLES 70 only. Source: https://yeserchem.com/wp-content/uploads/2023/02/TDS-Yeser%C2%AE-SLES-70.pdf
-3. Allied SLES 28 TDS. Product code ACSCSLES28 declares CAS 68585-34-2 and active matter 28±1%. This is a published supplier-grade example for Allied's product only. Source: https://alliedinds.com/download/tds_file/HpaHo47EmPh2EQGmE4OuCCGxxtUMRK0aOaossTsu.pdf
-4. Supreme Petro Chemicals SLES 70 TDS. The 10 June 2026 technical sheet lists CAS 9004-82-4 / 68585-34-2 for a 70% 2-mole grade and names Galaxy Surfactants and Ultramarine & Pigments as manufacturers. It is corroborative supplier reference material, not proof of the catalog's supplier. Source: https://www.supremepetrochemicals.com/documents/tds/spc-sles-liquid-paste-tds.pdf
+### Assessment
+The sources do **not** justify silently changing the catalog CAS from 68037-49-0 to 97489-15-1. KCIA supports the existing pair, while FDA GSRS and the Australian assessment document a distinct C14-17 secondary-alkane sulfonate identity/CAS association. The FDA record is specifically a named SAS-30 mixture and cannot be automatically transferred to an SAS-60 record. This is a genuine unresolved source-level identifier conflict requiring exact manufacturer/product-code documentation.
 
-### Interpretation
+Disposition:
+- Keep CAS 68037-49-0 in the catalog unchanged for now.
+- Flag all four SAS-60 variants as CAS_INCI_ALTERNATE_IDENTIFIER_CONFLICT_REQUIRES_SOURCE_RESOLUTION.
+- Do not promote to identity SSOT or grade approval.
+- Keep activeDefault = 60 and HLB 13.0 as catalog assertions, not measured assay or validated product constants.
+- Anionic functional routing may remain as a broad chemistry classification, but it does not resolve CAS, supplier identity, or formula applicability.
 
-The family identity is supported. However, CAS 68585-34-2 describes a C10–16 ethoxylated sulfate family with a stated 1–2.5 EO range. It does not prove that every catalog variant has identical C12–14 feedstock, exactly 2 EO, or matching supplier grade. Keep 70% paste and 28% liquid as separate commercial concentration/form variants. The two named supplier TDS examples must not be promoted to the catalog's actual supplier TDS or lot CoA.
+## 3. MICG-085 — SLES: generic CAS supported, commercial grade scope unresolved
 
-## 4. Fail-closed disposition
+### Evidence
+1. **KCIA Sodium Laureth Sulfate dictionary entry** lists several generic CAS associations, including 68585-34-2, 68891-38-3 and 9004-82-4.  
+   https://kcia.or.kr/cid/search/ingd_view.php?no=1051
+2. **KCIA Sodium C10-16 Alketh-2 Sulfate entry** specifically lists CAS 68585-34-2.  
+   https://kcia.or.kr/cid/search/ingd_view.php?no=17588
+3. **Kensing Sensapol ES-2 K/MB technical information** is for a named 2EO Sodium Laureth Sulfate product and lists both 68585-34-2 and 68891-38-3 in its CAS section. Its measured specification is specific to that product, not the catalog SLES-70/28 lots.  
+   https://www.rossorg.com/wp-content/uploads/2021/05/Technical-Information_Sensapol-ES-2-K-MB_03-21.pdf
+4. **Supreme Petro Chemicals distributor TDS** describes SLES 70%, 2 mole EO and lists CAS 9004-82-4 / 68585-34-2 while naming Galaxy Surfactants and Ultramarine & Pigments as manufacturers. This is distributor-published information and does not establish the user's catalog supplier or batch.  
+   https://www.supremepetrochemicals.com/documents/tds/spc-sles-liquid-paste-tds.pdf
 
-- No CAS field is changed.
-- No exact supplier/lot identity is approved.
-- No active matter is promoted from a public supplier reference into a catalog lot assay.
-- No SAS/SLES grade is approved for a named finished formula.
-- All 12 variants remain blocked by the existing supplier evidence gate.
-- Required for SAS: supplier/manufacturer, exact product code, CAS and EC declaration, chain/position distribution, current TDS/SDS, matching lot CoA and assay method.
-- Required for SLES: supplier/manufacturer, exact product code, alkyl chain distribution, EO distribution, active-matter method/basis, dioxane/impurity specifications where relevant, current TDS/SDS and matching lot CoA.
+### Assessment
+CAS 68585-34-2 is a supported generic/family association for Sodium Laureth Sulfate and is specifically listed by KCIA for Sodium C10-16 Alketh-2 Sulfate. The evidence does not justify replacing it with 68891-38-3 or 9004-82-4 as a universal correction. SLES is an ethoxylated alkyl sulfate family; commercial identity depends on alkyl-chain distribution, EO distribution, active matter, carrier/salt content, and supplier product specification.
 
-## 5. Reconciliation
+Disposition:
+- Retain catalog CAS 68585-34-2 as a supported generic association, with scope limitation.
+- Do not claim it uniquely identifies every SLES commercial grade.
+- Keep SLES-70 and SLES-28 as distinct concentration/form variants.
+- Do not infer exact EO distribution from the generic INCI label alone.
+- activeDefault values 70 and 28 are catalog defaults, not lot assays.
+- Supplier-grade and lot approval remain unestablished.
 
-- Candidate groups audited in this batch: 2
-- Catalog variants screened: 12
-- Automatic CAS corrections: 0
-- Exact supplier-grade approvals: 0
-- Lot assays verified: 0
+## 4. Cross-group disposition
 
-After batches 1–4, 13 of the original 119 candidate groups have received focused source audits (6 + 4 + 1 + 2); 106 groups remain in the source-audit queue. The 397/430 record-level exact-identity-SSOT gap remains a separate metric and must not be conflated with 106 candidate groups.
+| Candidate group | Records | Identity finding | Auto-correction | Grade/lot approval |
+|---|---:|---|---:|---:|
+| MICG-073 SAS-60 | 4 | Alternate CAS assignments unresolved | 0 | 0 |
+| MICG-085 SLES | 8 | Generic CAS association supported; grade scope limited | 0 | 0 |
+| **Total** | **12** | **2 groups reviewed** | **0** | **0** |
 
-Phase 4B remains OPEN. Phase 5 empirical validation/calibration remains LOCKED.
+## 5. Required evidence to close remaining gates
+
+For SAS-60: exact manufacturer legal name, product code, current TDS/SDS, CAS/INCI statement for that product, active matter method/basis, composition/chain distribution where disclosed, and lot-specific CoA tied to the delivered batch.
+
+For SLES-70 and SLES-28 separately: exact manufacturer/product code, alkyl-chain and EO distribution, current TDS/SDS, active matter and salt/unsulfated matter specifications, analytical methods, and lot-specific CoA. A supplier TDS for SLES-70 must not be copied onto SLES-28 unless the supplier explicitly confirms the same grade family/specification.
+
+## 6. Reproducibility and fail-closed controls
+
+The accompanying CSV preserves source scope and separate identity/grade dispositions. Regression tests assert:
+- two candidate groups and 12 catalog variants;
+- SAS alternate CAS conflict remains unresolved and no auto-correction is made;
+- SLES generic CAS is retained without treating it as unique grade identity;
+- SAS routing remains anionic but includes the unresolved CAS warning;
+- no supplier grade or lot assay is promoted.
+
+**Phase 4B remains OPEN. Phase 5 remains LOCKED.** This source audit does not qualify any commercial material or approve formula applicability.
+
+
+## 7. AI dual-pass review record
+
+**Pass 1 — scientific identity and evidence scope:** reviewed the alternate CAS assignments for SAS-60, the generic/family-level SLES CAS association, supplier-grade and lot boundaries, and the distinction between public identity references and exact commercial-product evidence. The 97489-15-1 reference remains tied to the named SAS-30 mixture; it is not transferred to SAS-60.
+
+**Pass 2 — implementation and fail-closed behavior:** checked the structured CSV dispositions, catalog crosswalk updates, SAS routing warning, and regression assertions. The catalog CAS is not auto-corrected, no supplier grade or lot assay is promoted, and the SAS anionic class label is not treated as identity or formula approval.
+
+**Disposition:** no blocking inconsistency identified in this scoped audit. Phase 4B remains OPEN and Phase 5 remains LOCKED. This AI dual-pass review does not create supplier certification, matching-lot CoA evidence, or laboratory validation.
