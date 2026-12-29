@@ -165,6 +165,12 @@ jobs:
       - name: Run all registered TypeScript regressions
         run: bun run test:all
 
+      - name: Validate Phase 4B AI review artifact integrity
+        run: bun run scripts/validate-phase4b-ai-review-artifacts.ts
+
+      - name: Test Phase 4B AI review execution provenance
+        run: bun run scripts/test-phase4b-ai-review-artifacts.ts
+
       - name: Run server security and Firestore rules contract regressions
         run: bun run src/utils/__tests__/serverSecurityAndTruthfulHealth.test.ts
 
@@ -407,10 +413,6 @@ jobs:
         run: python evidence_vault/scripts/test_validate_pusic_ai_visual_reaudit.py
       - name: Validate Phase 4B AI execution receipt guardrails
         run: python scripts/test_validate_phase4b_ai_execution_receipts.py
-      - name: Validate Phase 4B AI review artifact integrity
-        run: bun run scripts/validate-phase4b-ai-review-artifacts.ts
-      - name: Test Phase 4B AI review execution provenance
-        run: bun run scripts/test-phase4b-ai-review-artifacts.ts
       # Figshare shampoo dataset gate intentionally excluded: this is a laundry formulation app.
 
       - name: Upload 93-candidate export and call-site graph
