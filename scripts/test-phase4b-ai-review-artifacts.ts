@@ -186,6 +186,21 @@ try {
   assert.equal(contaminated.valid, false);
   assert.match(contaminated.errors.join('; '), /only its pinned source manifest/);
 
+  const noExclusionReceiptRef = 'evidence_vault/ai_review/pass-b/no-exclusion-receipt.json';
+  const noExclusionReceipt = JSON.stringify({
+    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
+    sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
+  });
+  const noExclusionReceiptHash = put(noExclusionReceiptRef, noExclusionReceipt);
+  const missingExplicitExclusion = validateAIReviewArtifacts({
+    ...baseReview,
+    reviewPasses: [a, { ...b, executionReceiptRef: noExclusionReceiptRef, executionReceiptSha256: noExclusionReceiptHash }],
+  }, root);
+  assert.equal(missingExplicitExclusion.valid, false);
+  assert.match(missingExplicitExclusion.errors.join('; '), /explicitly exclude the Pass A result path/);
+
   const missingReceiptHash = validateAIReviewArtifacts({
     ...baseReview, reviewPasses: [a, { ...b, executionReceiptSha256: '' }],
   }, root);
@@ -258,7 +273,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 13/13 PASS');
+  console.log('Phase 4B AI review execution provenance tests: 14/14 PASS');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
