@@ -146,6 +146,14 @@ try {
   }, root);
   assert.equal(missingExecution.valid, false);
 
+  const passBResultPath = join(root, b.resultArtifactRef);
+  const originalPassBResult = JSON.stringify({ reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  rmSync(passBResultPath);
+  const comparisonWithoutPassBResult = validateAIReviewArtifacts(baseReview, root);
+  assert.equal(comparisonWithoutPassBResult.valid, false);
+  assert.match(comparisonWithoutPassBResult.errors.join('; '), /ENOENT|no such file/i);
+  writeFileSync(passBResultPath, originalPassBResult);
+
   const earlyComparison = validateAIReviewArtifacts({
     ...baseReview, comparisonCompletedAt: '2026-12-01T10:09:00Z',
   }, root);
@@ -250,7 +258,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 12/12 PASS');
+  console.log('Phase 4B AI review execution provenance tests: 13/13 PASS');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
