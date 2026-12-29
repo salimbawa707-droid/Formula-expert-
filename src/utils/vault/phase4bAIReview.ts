@@ -10,7 +10,7 @@ export interface DerivedAIReviewMetrics {
 const SHA256 = /^[a-f0-9]{64}$/i;
 const isSafeReviewRef = (value: string): boolean =>
   value.startsWith('evidence_vault/ai_review/') &&
-  !value.includes('\\\\') &&
+  !value.includes('\\') &&
   /^[A-Za-z0-9._/-]+$/.test(value) &&
   value.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..');
 const safeTime = (value: string): number => {
