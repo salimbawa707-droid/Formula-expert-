@@ -31,5 +31,5 @@ assert.equal(apgRoute?.activeMatterEligible,false,'APG surfactant family identit
 
 assert.deepEqual(validateFunctionalRoutingAgainstCatalog(),[]);
 const report=readFileSync('evidence_vault/forensic_reports/PHASE4B_IDENTITY_SOURCE_AUDIT_BATCH26_APG0810_2026-12-26.md','utf8');
-for(const phrase of ['Supplier-grade verification: **0/4**','TRITON CG-50 only','20% in 15% IPA','Phase 4B remains OPEN; Phase 5 remains LOCKED']) assert(report.includes(phrase),phrase);
+for(const phrase of ['Exact supplier-grade verification: **0/4**','Dow identifies TRITON CG-50','20% in 15% IPA at 25°C','Phase 4B remains OPEN; Phase 5 remains LOCKED']) assert(report.includes(phrase),phrase);
 console.log('PHASE 4B IDENTITY SOURCE AUDIT BATCH 26 PASS');
