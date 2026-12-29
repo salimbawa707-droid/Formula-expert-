@@ -139,6 +139,25 @@ try {
   assert.equal(duplicateExecution.valid, false);
   assert.match(duplicateExecution.errors.join('; '), /distinct, non-empty execution IDs/);
 
+  const missingExecution = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, executionId: '  ' }],
+  }, root);
+  assert.equal(missingExecution.valid, false);
+
+  const earlyComparison = validateAIReviewArtifacts({
+    ...baseReview, comparisonCompletedAt: '2026-12-01T10:09:00Z',
+  }, root);
+  assert.equal(earlyComparison.valid, false);
+  assert.match(earlyComparison.errors.join('; '), /after both pass results exist/);
+
+  const rawDiscrepancyCount = validateAIReviewArtifacts({
+    ...baseReview,
+    discrepancyLedger: [{ id: 'DISC-1', itemId: 'ITEM-1', status: 'OPEN' }],
+    unresolvedDiscrepancyCount: 0,
+  }, root);
+  assert.equal(rawDiscrepancyCount.valid, false);
+  assert.match(rawDiscrepancyCount.errors.join('; '), /discrepancy count does not match/);
+
   const contaminatedBundleBytes = JSON.stringify({
     included_artifacts: [manifestRef, a.resultArtifactRef],
     source_manifest_sha256: manifestHash,
@@ -225,7 +244,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 9/9 PASS');
+  console.log('Phase 4B AI review execution provenance tests: 12/12 PASS');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
