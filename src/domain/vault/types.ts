@@ -229,6 +229,7 @@ export interface AIReviewPassRecord {
   protocolVersionHash: string;
   resultArtifactRef: string;
   resultSha256: string;
+  reviewedItemIds: string[];
   executionReceiptRef: string;
   executionReceiptSha256: string;
   blindToOtherPasses: boolean;
