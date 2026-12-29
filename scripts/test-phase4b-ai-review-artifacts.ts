@@ -206,6 +206,17 @@ try {
   assert.equal(extraBundleMetadata.valid, false);
   assert.match(extraBundleMetadata.errors.join('; '), /minimal manifest-only schema/);
 
+  // Restore Pass B's canonical input bundle before testing receipt-only exclusion failure.
+  const restoredBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
+  put(b.inputBundleRef, restoredBInput);
+  const restoredBReceipt = JSON.stringify({
+    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
+    sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
+  });
+  put(b.executionReceiptRef, restoredBReceipt);
+
   const noExclusionReceiptRef = 'evidence_vault/ai_review/pass-b/no-exclusion-receipt.json';
   const noExclusionReceipt = JSON.stringify({
     executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
