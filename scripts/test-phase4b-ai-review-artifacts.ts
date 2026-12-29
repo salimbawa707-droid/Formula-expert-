@@ -80,7 +80,7 @@ const manifestItems = [
   { id: 'ITEM-1', sourceRef: 'evidence_vault/source-1.pdf', sourceSha256: hash('source-1'), required: true },
   { id: 'ITEM-2', sourceRef: 'evidence_vault/source-2.pdf', sourceSha256: hash('source-2'), required: true },
 ];
-const manifestBytes = JSON.stringify({ items: manifestItems });
+const manifestBytes = JSON.stringify({ scope: 'PHASE_4B_COMPLETE', items: manifestItems });
 const protocolBytes = '# Test protocol v2';
 const manifestHash = put(manifestRef, manifestBytes);
 put(protocolRef, protocolBytes);
