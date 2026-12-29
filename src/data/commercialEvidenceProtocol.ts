@@ -27,6 +27,8 @@ export interface EvidenceProtocol {
   dossierState: "REFERENCE_ONLY_BLOCKED";
   supplierTdsRequiredFields: readonly string[];
   lotCoARequiredFields: readonly string[];
+  quantitativeMethodRequiredFields: readonly string[];
+  methodVerificationRule: string;
   incomingIdentityAndQualityChecks: readonly string[];
   formulaApplicabilityChecks: readonly string[];
   releaseRule: string;
@@ -40,6 +42,14 @@ const COMMON_TDS = [
   "Specified analytical methods, sample preparation, units and test conditions for every numeric property",
   "pH concentration/temperature, viscosity concentration/spindle/speed/temperature, and density temperature where applicable",
   "Storage, shelf life, packaging, handling, incompatibilities and SDS revision",
+] as const;
+
+const QUANTITATIVE_METHOD_FIELDS = [
+  "Issuing body and exact standard identifier with edition/year, or clearly labelled supplier internal method name/version",
+  "Clause/method number; analyte and matrix scope; documented scope applicability",
+  "Sample preparation, concentration basis, units, temperature and other critical conditions",
+  "Calculation/reporting basis and current/withdrawn/superseded status",
+  "For internal methods: validation or equivalence evidence for the stated analyte and matrix",
 ] as const;
 
 const COMMON_COA = [
@@ -115,6 +125,8 @@ export function buildCommercialEvidenceProtocol(catalogIngredientId: string): Ev
     dossierState: "REFERENCE_ONLY_BLOCKED",
     supplierTdsRequiredFields: COMMON_TDS,
     lotCoARequiredFields: COMMON_COA,
+    quantitativeMethodRequiredFields: QUANTITATIVE_METHOD_FIELDS,
+    methodVerificationRule: "A quantitative TDS/CoA parameter is METHOD_VERIFIED only when the exact method revision, analyte/matrix scope, preparation, units, conditions and reporting basis are documented and applicability is demonstrated. A supplier internal method requires versioned validation/equivalence evidence. Otherwise keep METHOD_UNVERIFIED or REFERENCE_ONLY; method verification never proves supplier grade, lot assay or finished-formula conformity.",
     incomingIdentityAndQualityChecks: requirements.incoming,
     formulaApplicabilityChecks: requirements.applicability,
     releaseRule: "A published grade TDS/specification is reference-only and does not verify the user's supplier or lot. Release only after exact supplier-grade TDS review, matching received-lot CoA review, and documented validation in the named formula. A generic specification is never a substitute for lot-specific CoA results.",
