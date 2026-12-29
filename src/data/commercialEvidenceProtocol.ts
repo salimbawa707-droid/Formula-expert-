@@ -28,7 +28,7 @@ export interface EvidenceProtocol {
   supplierTdsRequiredFields: readonly string[];
   lotCoARequiredFields: readonly string[];
   quantitativeMethodRequiredFields: readonly string[];
-  methodVerificationRule: string;
+  methodRecordRule: string;
   incomingIdentityAndQualityChecks: readonly string[];
   formulaApplicabilityChecks: readonly string[];
   releaseRule: string;
@@ -126,7 +126,7 @@ export function buildCommercialEvidenceProtocol(catalogIngredientId: string): Ev
     supplierTdsRequiredFields: COMMON_TDS,
     lotCoARequiredFields: COMMON_COA,
     quantitativeMethodRequiredFields: QUANTITATIVE_METHOD_FIELDS,
-    methodVerificationRule: "A quantitative TDS/CoA parameter is METHOD_VERIFIED only when the exact method revision, analyte/matrix scope, preparation, units, conditions and reporting basis are documented and applicability is demonstrated. A supplier internal method requires versioned validation/equivalence evidence. Otherwise keep METHOD_UNVERIFIED or REFERENCE_ONLY; method verification never proves supplier grade, lot assay or finished-formula conformity.",
+    methodRecordRule: "A quantitative TDS/CoA method record is complete only when the exact method revision, source traceability, analyte/matrix scope, preparation, units, conditions and reporting basis are documented. A supplier internal method also requires versioned validation/equivalence evidence. This metadata check does not authenticate sources or independently verify scope; separate AI dual-pass review is required. Otherwise keep METHOD_UNVERIFIED or REFERENCE_ONLY. Method-record completeness never proves supplier grade, lot assay or finished-formula conformity.",
     incomingIdentityAndQualityChecks: requirements.incoming,
     formulaApplicabilityChecks: requirements.applicability,
     releaseRule: "A published grade TDS/specification is reference-only and does not verify the user's supplier or lot. Release only after exact supplier-grade TDS review, matching received-lot CoA review, and documented validation in the named formula. A generic specification is never a substitute for lot-specific CoA results.",
