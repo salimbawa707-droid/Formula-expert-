@@ -235,6 +235,7 @@ try {
     executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
   });
   put(b.executionReceiptRef, originalBReceipt);
 
