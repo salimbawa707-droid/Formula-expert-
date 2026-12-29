@@ -91,8 +91,17 @@ export function validatePhase4BAIReview(
   if (passA.resultArtifactRef === passB.resultArtifactRef || passA.resultSha256 === passB.resultSha256) {
     return fail('Pass A and Pass B must have distinct result artifacts and hashes.');
   }
-  if (passA.protocolVersionHash !== passB.protocolVersionHash) {
-    return fail('Both passes must pin the same protocol version hash.');
+  if (passA.protocolVersionHash !== passB.protocolVersionHash ||
+      passA.protocolVersionRef !== passB.protocolVersionRef) {
+    return fail('Both passes must pin the same protocol version artifact and hash.');
+  }
+  if (passA.inputBundleRef === passB.inputBundleRef ||
+      passA.executionReceiptRef === passB.executionReceiptRef) {
+    return fail('Each AI execution must have a distinct input bundle and execution receipt artifact.');
+  }
+  const manifestItemIds = new Set(review.manifestChecklist.map(item => item.id));
+  if (review.discrepancyLedger.some(item => !manifestItemIds.has(item.itemId))) {
+    return fail('Discrepancy ledger references an item absent from the pinned source manifest.');
   }
   if (review.comparisonArtifactRef || review.comparisonArtifactSha256 || review.comparisonCompletedAt) {
     if (!review.comparisonArtifactRef || !review.comparisonArtifactSha256 || !review.comparisonCompletedAt) {
