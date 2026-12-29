@@ -165,6 +165,12 @@ jobs:
       - name: Run all registered TypeScript regressions
         run: bun run test:all
 
+      - name: Validate Phase 4B AI review artifact integrity
+        run: bun run scripts/validate-phase4b-ai-review-artifacts.ts
+
+      - name: Test Phase 4B AI review execution provenance
+        run: bun run scripts/test-phase4b-ai-review-artifacts.ts
+
       - name: Run server security and Firestore rules contract regressions
         run: bun run src/utils/__tests__/serverSecurityAndTruthfulHealth.test.ts
 

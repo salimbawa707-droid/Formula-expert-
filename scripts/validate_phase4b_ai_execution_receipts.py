@@ -32,8 +32,13 @@ def _path(root: Path, ref: str) -> Path:
     posix = PurePosixPath(ref)
     if any(part in ("", ".", "..") for part in posix.parts) or "\\" in ref:
         raise ValueError(f"unsafe artifact reference: {ref}")
-    target = (root / Path(*posix.parts)).resolve()
     allowed = (root / "evidence_vault" / "ai_review").resolve()
+    current = root
+    for part in posix.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"symbolic link is not permitted in review artifact path: {ref}")
+    target = current.resolve(strict=True)
     if target != allowed and allowed not in target.parents:
         raise ValueError(f"artifact path escapes review vault: {ref}")
     return target
@@ -91,7 +96,7 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
             errors.append("Pass A completion precedes its start")
         if b_end < b_start:
             errors.append("Pass B completion precedes its start")
-        if b_start < a_end:
+        if b_start <= a_end:
             errors.append("Pass B must start after Pass A is complete")
     except (ValueError, TypeError) as exc:
         errors.append(f"invalid pass chronology: {exc}")
@@ -127,12 +132,38 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
             try:
                 parsed = json.loads(bundle)
                 included = parsed.get("included_artifacts")
-                if not isinstance(included, list) or not all(isinstance(x, str) for x in included):
+                if not isinstance(parsed, dict) or set(parsed.keys()) != {"included_artifacts", "source_manifest_sha256"}:
+                    errors.append(f"{label} input bundle must use the minimal manifest-only schema")
+                elif not isinstance(included, list) or not all(isinstance(x, str) for x in included):
                     errors.append(f"{label} input bundle must declare included_artifacts as a string list")
                 elif label == "pass_b" and a["result_ref"] in included:
                     errors.append("Pass B input bundle includes Pass A result; blinding claim is invalid")
+                elif included != [record["source_manifest_ref"]] or parsed.get("source_manifest_sha256") != record["source_manifest_sha256"]:
+                    errors.append(f"{label} input bundle must contain only its pinned source manifest")
             except (json.JSONDecodeError, AttributeError):
                 errors.append(f"{label} input bundle is not a valid JSON object")
+
+    # Verify that the hash-pinned receipt actually records the declared execution metadata.
+    for label, record in (("pass_a", a), ("pass_b", b)):
+        try:
+            receipt_bytes = _verify_file(root, record["receipt_ref"], record["receipt_sha256"])
+            receipt = json.loads(receipt_bytes)
+            expected = {
+                "execution_id": record["execution_id"],
+                "started_at": record["started_at"],
+                "completed_at": record["completed_at"],
+                "input_bundle_sha256": record["input_bundle_sha256"],
+                "protocol_sha256": record["protocol_sha256"],
+                "source_manifest_sha256": record["source_manifest_sha256"],
+                "result_sha256": record["result_sha256"],
+                "allowed_input_refs": [record["source_manifest_ref"]],
+                "excluded_artifact_refs": [a["result_ref"]] if label == "pass_b" else [],
+            }
+            for key, value in expected.items():
+                if receipt.get(key) != value:
+                    errors.append(f"{label} execution receipt does not attest matching {key}")
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{label} execution receipt invalid: {exc}")
 
     # These checks audit declared receipts; they are not cryptographic attestation
     # of the model provider's hidden context or actual execution environment.

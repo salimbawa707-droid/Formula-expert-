@@ -258,7 +258,7 @@ export function runVaultLogicTestSuite() {
   const aiReviewGate = canUnlockPhase5(phase4BAIReviewPending);
   assert(
     aiReviewGate.allowed === false &&
-      /AI dual-pass review status is UNESTABLISHED or REJECTED/i.test(aiReviewGate.reason),
+      /AI review status is not PASSED/i.test(aiReviewGate.reason),
     'Phase 5 AI Review Gate',
     'Phase 5 requires the documented AI dual-pass review state, not a human-reviewer identity'
   );

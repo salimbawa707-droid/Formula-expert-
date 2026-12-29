@@ -31,7 +31,7 @@ class ExecutionReceiptTests(unittest.TestCase):
             record = self.pair["pass_" + label.lower()]
             for field, content in (
                 ("prompt", (label + " prompt").encode()),
-                ("input_bundle", json.dumps({"included_artifacts": [] if label == "A" else ["evidence_vault/ai_review/shared/manifest.json"]}).encode()),
+                ("input_bundle", json.dumps({"included_artifacts": ["evidence_vault/ai_review/shared/manifest.json"], "source_manifest_sha256": self._hash(b'{\"source\":\"pinned\"}')}).encode()),
                 ("result", (label + " result").encode()),
                 ("receipt", json.dumps({"execution_id": label, "session_id": "session-" + label}).encode()),
             ):
@@ -45,6 +45,21 @@ class ExecutionReceiptTests(unittest.TestCase):
             record["source_manifest_sha256"] = self._hash(b'{"source":"pinned"}')
             record["protocol_ref"] = "evidence_vault/ai_review/shared/protocol.md"
             record["protocol_sha256"] = self._hash(b"protocol v2")
+            receipt = {
+                "execution_id": record["execution_id"],
+                "started_at": record["started_at"],
+                "completed_at": record["completed_at"],
+                "input_bundle_sha256": record["input_bundle_sha256"],
+                "protocol_sha256": record["protocol_sha256"],
+                "source_manifest_sha256": record["source_manifest_sha256"],
+                "result_sha256": record["result_sha256"],
+                "allowed_input_refs": [record["source_manifest_ref"]],
+                "excluded_artifact_refs": [self.pair["pass_a"]["result_ref"]] if label == "B" else [],
+            }
+            receipt_bytes = json.dumps(receipt, sort_keys=True).encode()
+            receipt_path = self.vault / record["receipt_ref"].removeprefix("evidence_vault/ai_review/")
+            receipt_path.write_bytes(receipt_bytes)
+            record["receipt_sha256"] = self._hash(receipt_bytes)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -88,7 +103,10 @@ class ExecutionReceiptTests(unittest.TestCase):
 
     def test_pass_b_bundle_containing_pass_a_result_fails(self):
         record = self.pair["pass_b"]
-        bundle = json.dumps({"included_artifacts": [self.pair["pass_a"]["result_ref"]]}).encode()
+        bundle = json.dumps({
+            "included_artifacts": [self.pair["pass_a"]["result_ref"]],
+            "source_manifest_sha256": record["source_manifest_sha256"],
+        }).encode()
         ref = self.vault / record["input_bundle_ref"].removeprefix("evidence_vault/ai_review/")
         ref.write_bytes(bundle)
         record["input_bundle_sha256"] = self._hash(bundle)
@@ -103,6 +121,29 @@ class ExecutionReceiptTests(unittest.TestCase):
     def test_path_traversal_fails(self):
         self.pair["pass_b"]["result_ref"] = "evidence_vault/ai_review/../../outside"
         self.assertTrue(any("unsafe artifact reference" in e or "outside" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_missing_receipt_hash_fails(self):
+        self.pair["pass_b"]["receipt_sha256"] = ""
+        self.assertTrue(any("pass_b.receipt_sha256 is required" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_symlink_escape_fails(self):
+        outside = self.root / "outside-result.json"
+        outside.write_text('{"outside":true}')
+        link = self.vault / "b" / "escape.json"
+        link.symlink_to(outside)
+        self.pair["pass_b"]["result_ref"] = "evidence_vault/ai_review/b/escape.json"
+        self.assertTrue(any("symbolic link" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_pass_b_bundle_with_extra_artifact_fails(self):
+        record = self.pair["pass_b"]
+        bundle = json.dumps({
+            "included_artifacts": [record["source_manifest_ref"], "evidence_vault/ai_review/unapproved-extra.json"],
+            "source_manifest_sha256": record["source_manifest_sha256"],
+        }).encode()
+        ref = self.vault / record["input_bundle_ref"].removeprefix("evidence_vault/ai_review/")
+        ref.write_bytes(bundle)
+        record["input_bundle_sha256"] = self._hash(bundle)
+        self.assertTrue(any("only its pinned source manifest" in e for e in validate_pair(self.pair, self.root)))
 
     def test_passes_must_share_same_source_manifest(self):
         self.pair["pass_b"]["source_manifest_sha256"] = "0" * 64

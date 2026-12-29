@@ -5,6 +5,7 @@ import type {
   DatasetRecord,
 } from '../../domain/vault/types.ts';
 import { INITIAL_HISTORICAL_RECONCILIATIONS, INITIAL_INVENTORY_METRICS } from '../../domain/vault/schemaDefaults.ts';
+import { validatePhase4BAIReview } from './phase4bAIReview.ts';
 
 export interface VaultMetrics {
   currentPhaseId: string;
@@ -231,10 +232,25 @@ export function canUnlockPhase5(state: VaultState): { allowed: boolean; reason: 
     };
   }
 
-  if (phase4B.independentVerificationStatus !== 'CONFIRMED') {
+  if (phase4B.independentVerificationStatus === 'REJECTED') {
     return {
       allowed: false,
-      reason: 'Phase 4B AI dual-pass review status is UNESTABLISHED or REJECTED.',
+      reason: 'A recorded independent-review rejection cannot be overridden by AI.',
+    };
+  }
+
+  const registeredReferenceIds = new Set([
+    ...state.evidence.map(record => record.id),
+    ...state.datasets.map(record => record.id),
+    ...state.engines.map(record => record.id),
+    ...state.audits.map(record => record.id),
+  ]);
+  const aiReviewCheck = validatePhase4BAIReview(phase4B.aiReview, registeredReferenceIds);
+  const humanVerificationPassed = phase4B.independentVerificationStatus === 'CONFIRMED';
+  if (!humanVerificationPassed && !aiReviewCheck.passed) {
+    return {
+      allowed: false,
+      reason: `Gate blocked: neither optional human confirmation nor the complete AI-only review route passed. ${aiReviewCheck.reason}`,
     };
   }
 
@@ -447,6 +463,40 @@ export function validateAndParseVaultJSON(jsonStr: string): {
       }
       if (!Array.isArray(phase.blockers) || !Array.isArray(phase.keyDeliverables)) {
         errors.push(`Phase ${phase.id || index} must contain blockers and keyDeliverables arrays.`);
+      }
+      if (phase.aiReview !== undefined) {
+        const review = phase.aiReview;
+        if (!isRecord(review)) {
+          errors.push(`Phase ${phase.phaseId || index} aiReview must be an object.`);
+        } else {
+          if (!['NOT_STARTED', 'IN_PROGRESS', 'PASSED', 'FAILED'].includes(review.status)) errors.push(`Phase ${phase.phaseId || index} aiReview status is invalid.`);
+          if (!isNonEmptyString(review.protocolVersion)) errors.push(`Phase ${phase.phaseId || index} aiReview protocolVersion is required.`);
+          if (!['PARTIAL_SUBGATE', 'PHASE_4B_COMPLETE'].includes(review.scope)) errors.push(`Phase ${phase.phaseId || index} aiReview scope is invalid.`);
+          if (typeof review.coveragePct !== 'number' || !Number.isFinite(review.coveragePct) || review.coveragePct < 0 || review.coveragePct > 100) errors.push(`Phase ${phase.phaseId || index} aiReview coveragePct is invalid.`);
+          if (!Number.isSafeInteger(review.unresolvedDiscrepancyCount) || review.unresolvedDiscrepancyCount < 0) errors.push(`Phase ${phase.phaseId || index} aiReview discrepancy count is invalid.`);
+          if (typeof review.sourceHashesPinned !== 'boolean') errors.push(`Phase ${phase.phaseId || index} aiReview sourceHashesPinned must be boolean.`);
+          if (!['NOT_RUN', 'PASSED', 'FAILED'].includes(review.automatedValidationStatus)) errors.push(`Phase ${phase.phaseId || index} aiReview automatedValidationStatus is invalid.`);
+          if (review.humanReviewPerformed !== false) errors.push(`Phase ${phase.phaseId || index} AI-only review must preserve humanReviewPerformed=false.`);
+          if (!Array.isArray(review.evidenceRefs) || review.evidenceRefs.some((ref: unknown) => !isNonEmptyString(ref))) errors.push(`Phase ${phase.phaseId || index} aiReview evidenceRefs must be non-empty strings.`);
+          if (!Array.isArray(review.manifestChecklist) || !review.manifestChecklist.every((item: unknown) =>
+            isRecord(item) && isNonEmptyString(item.id) && isNonEmptyString(item.sourceRef) &&
+            typeof item.required === 'boolean' && typeof item.sourceSha256 === 'string' && /^[a-f0-9]{64}$/i.test(item.sourceSha256)
+          )) errors.push(`Phase ${phase.phaseId || index} aiReview manifestChecklist is invalid.`);
+          if (!Array.isArray(review.discrepancyLedger) || !review.discrepancyLedger.every((item: unknown) =>
+            isRecord(item) && isNonEmptyString(item.id) && isNonEmptyString(item.itemId) &&
+            ['OPEN', 'RESOLVED'].includes(item.status)
+          )) errors.push(`Phase ${phase.phaseId || index} aiReview discrepancyLedger is invalid.`);
+          if (!Array.isArray(review.reviewPasses) || !review.reviewPasses.every((pass: unknown) =>
+            isRecord(pass) && isNonEmptyString(pass.executionId) && isNonEmptyString(pass.reviewerModel) &&
+            isNonEmptyString(pass.startedAt) && isNonEmptyString(pass.completedAt) &&
+            isNonEmptyString(pass.sourceManifestRef) && isNonEmptyString(pass.sourceManifestSha256) &&
+            isNonEmptyString(pass.inputBundleRef) && isNonEmptyString(pass.inputBundleSha256) &&
+            isNonEmptyString(pass.protocolVersionRef) && isNonEmptyString(pass.protocolVersionHash) &&
+            isNonEmptyString(pass.resultArtifactRef) && isNonEmptyString(pass.resultSha256) &&
+            isNonEmptyString(pass.executionReceiptRef) && isNonEmptyString(pass.executionReceiptSha256) &&
+            Array.isArray(pass.reviewedItemIds) && typeof pass.blindToOtherPasses === 'boolean'
+          )) errors.push(`Phase ${phase.phaseId || index} aiReview reviewPasses is invalid.`);
+        }
       }
     });
   }
