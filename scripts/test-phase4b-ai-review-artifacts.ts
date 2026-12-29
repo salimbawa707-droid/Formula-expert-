@@ -70,6 +70,8 @@ function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
     protocolVersionHash: record.protocolVersionHash,
     sourceManifestSha256: record.sourceManifestSha256,
     resultSha256: record.resultSha256,
+    allowedInputRefs: [manifestRef],
+    excludedArtifactRefs: record.method === 'INDEPENDENT_SOURCE_RECHECK' ? [passA.resultArtifactRef] : [],
   });
   record.executionReceiptSha256 = put(record.executionReceiptRef, receipt);
   return record;
@@ -167,6 +169,7 @@ try {
     executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: contaminatedBundleHash, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
   });
   const contaminatedReceiptHash = put(b.executionReceiptRef, contaminatedReceipt);
   const contaminated = validateAIReviewArtifacts({
@@ -200,6 +203,7 @@ try {
     executionId: partialA.executionId, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
     inputBundleSha256: partialA.inputBundleSha256, protocolVersionHash: partialA.protocolVersionHash,
     sourceManifestSha256: partialA.sourceManifestSha256, resultSha256: partialA.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
   });
   const partialReceiptHash = put(partialA.executionReceiptRef, partialReceipt);
   const partialAWithReceipt = { ...partialA, executionReceiptSha256: partialReceiptHash };
@@ -222,6 +226,7 @@ try {
     executionId: a.executionId, startedAt: a.startedAt, completedAt: a.completedAt,
     inputBundleSha256: a.inputBundleSha256, protocolVersionHash: a.protocolVersionHash,
     sourceManifestSha256: a.sourceManifestSha256, resultSha256: a.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
   });
   put(a.executionReceiptRef, originalAReceipt);
   const originalBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
