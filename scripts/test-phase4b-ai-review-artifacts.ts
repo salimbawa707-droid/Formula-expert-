@@ -271,7 +271,7 @@ try {
     comparisonArtifactSha256: partialComparisonHash,
   }, root);
   assert.equal(falseCoverage.valid, false);
-  assert.match(falseCoverage.errors.join('; '), /coveragePct does not match manifest-derived/);
+  assert.match(falseCoverage.errors.join('; '), /Stored coveragePct does not match the manifest-derived checklist coverage/);
 
   // Restore the original valid fixture bytes after the partial-coverage mutation.
   const originalResult = JSON.stringify({ execution_id: a.executionId, reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
