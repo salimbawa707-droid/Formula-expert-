@@ -22,12 +22,15 @@ const standard: QuantitativeTestMethodEvidence = {
   criticalConditions: "25 °C; stated equilibration",
   calculationReportingBasis: "Mass fraction, as supplied",
   currencyStatus: "CURRENT",
+  sourceEvidenceReference: "Illustrative standard catalogue reference",
+  currencyStatusEvidence: "Illustrative current-edition status reference",
+  scopeApplicabilityEvidence: "Illustrative scope review record",
   scopeApplicability: "MATCHED",
   validationOrEquivalenceEvidence: null
 };
 
 const accepted = assessQuantitativeTestMethod(standard);
-assert.equal(accepted.status, "METHOD_VERIFIED");
+assert.equal(accepted.status, "METHOD_RECORD_COMPLETE");
 assert.equal(accepted.isRecognizedStandardMethod, true);
 assert.deepEqual(accepted.blockers, []);
 
@@ -54,7 +57,7 @@ const internal: QuantitativeTestMethodEvidence = {
   validationOrEquivalenceEvidence: "Validated against a stated reference method for this analyte/matrix"
 };
 const internalAccepted = assessQuantitativeTestMethod(internal);
-assert.equal(internalAccepted.status, "METHOD_VERIFIED");
+assert.equal(internalAccepted.status, "METHOD_RECORD_COMPLETE");
 assert.equal(internalAccepted.isRecognizedStandardMethod, false);
 
 const internalMissingValidation = assessQuantitativeTestMethod({
@@ -68,4 +71,4 @@ const withdrawn = assessQuantitativeTestMethod({ ...standard, currencyStatus: "W
 assert.equal(withdrawn.status, "METHOD_UNVERIFIED");
 
 assert(QUANTITATIVE_METHOD_REQUIRED_FIELDS.length >= 9);
-console.log("PASS: quantitative TDS/CoA method evidence fails closed on missing revision, scope, conditions, or internal-method validation.");
+console.log("PASS: quantitative TDS/CoA method metadata fails closed on missing revision, scope, conditions, source traceability, or internal-method validation.");
