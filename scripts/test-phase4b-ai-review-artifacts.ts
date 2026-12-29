@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import type { AIReviewGateRecord, AIReviewPassRecord } from '../src/domain/vault/types';
+import { validateAIReviewArtifacts } from './validate-phase4b-ai-review-artifacts';
+
+const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
+const root = mkdtempSync(join(tmpdir(), 'phase4b-ai-review-v2-'));
+const vault = join(root, 'evidence_vault', 'ai_review');
+mkdirSync(vault, { recursive: true });
+const manifestRef = 'evidence_vault/ai_review/manifest.json';
+const protocolRef = 'evidence_vault/ai_review/protocol.md';
+const passA = {
+  method: 'SOURCE_FIRST_TRANSCRIPTION' as const,
+  reviewerModel: 'test-model-A',
+  executionId: 'execution-A',
+  startedAt: '2026-12-01T10:00:00Z',
+  completedAt: '2026-12-01T10:05:00Z',
+  sourceManifestRef: manifestRef,
+  inputBundleRef: 'evidence_vault/ai_review/pass-a/input.json',
+  protocolVersionRef: protocolRef,
+  resultArtifactRef: 'evidence_vault/ai_review/pass-a/result.json',
+  executionReceiptRef: 'evidence_vault/ai_review/pass-a/receipt.json',
+  blindToOtherPasses: true,
+};
+const passB = {
+  method: 'INDEPENDENT_SOURCE_RECHECK' as const,
+  reviewerModel: 'test-model-B',
+  executionId: 'execution-B',
+  startedAt: '2026-12-01T10:06:00Z',
+  completedAt: '2026-12-01T10:10:00Z',
+  sourceManifestRef: manifestRef,
+  inputBundleRef: 'evidence_vault/ai_review/pass-b/input.json',
+  protocolVersionRef: protocolRef,
+  resultArtifactRef: 'evidence_vault/ai_review/pass-b/result.json',
+  executionReceiptRef: 'evidence_vault/ai_review/pass-b/receipt.json',
+  blindToOtherPasses: true,
+};
+
+function put(ref: string, value: string): string {
+  const path = join(root, ref);
+  mkdirSync(join(path, '..'), { recursive: true });
+  writeFileSync(path, value);
+  return hash(value);
+}
+function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
+  const manifestHash = hash(manifestBytes);
+  const protocolHash = hash(protocolBytes);
+  const input = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
+  const inputHash = put(seed.inputBundleRef, input);
+  const result = JSON.stringify({ reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  const resultHash = put(seed.resultArtifactRef, result);
+  const record: AIReviewPassRecord = {
+    ...seed,
+    sourceManifestSha256: manifestHash,
+    inputBundleSha256: inputHash,
+    protocolVersionHash: protocolHash,
+    resultSha256: resultHash,
+    reviewedItemIds: ['ITEM-1', 'ITEM-2'],
+    executionReceiptSha256: '',
+  };
+  const receipt = JSON.stringify({
+    executionId: record.executionId,
+    startedAt: record.startedAt,
+    completedAt: record.completedAt,
+    inputBundleSha256: record.inputBundleSha256,
+    protocolVersionHash: record.protocolVersionHash,
+    sourceManifestSha256: record.sourceManifestSha256,
+    resultSha256: record.resultSha256,
+  });
+  record.executionReceiptSha256 = put(record.executionReceiptRef, receipt);
+  return record;
+}
+const manifestItems = [
+  { id: 'ITEM-1', sourceRef: 'evidence_vault/source-1.pdf', sourceSha256: hash('source-1'), required: true },
+  { id: 'ITEM-2', sourceRef: 'evidence_vault/source-2.pdf', sourceSha256: hash('source-2'), required: true },
+];
+const manifestBytes = JSON.stringify({ items: manifestItems });
+const protocolBytes = '# Test protocol v2';
+const manifestHash = put(manifestRef, manifestBytes);
+put(protocolRef, protocolBytes);
+const a = makePass(passA);
+const b = makePass(passB);
+const comparisonRef = 'evidence_vault/ai_review/comparison.json';
+const comparisonTime = '2026-12-01T10:11:00Z';
+const comparisonBytes = JSON.stringify({
+  passAResultSha256: a.resultSha256,
+  passBResultSha256: b.resultSha256,
+  completedAt: comparisonTime,
+  discrepancyLedger: [],
+});
+const comparisonHash = put(comparisonRef, comparisonBytes);
+const baseReview: AIReviewGateRecord = {
+  status: 'PASSED',
+  protocolVersion: 'phase4b-ai-review-v2',
+  scope: 'PHASE_4B_COMPLETE',
+  coveragePct: 100,
+  unresolvedDiscrepancyCount: 0,
+  sourceHashesPinned: true,
+  automatedValidationStatus: 'PASSED',
+  evidenceRefs: ['EVD-001', 'DS-001'],
+  manifestChecklist: manifestItems,
+  discrepancyLedger: [],
+  reviewPasses: [a, b],
+  comparisonArtifactRef: comparisonRef,
+  comparisonArtifactSha256: comparisonHash,
+  comparisonCompletedAt: comparisonTime,
+  humanReviewPerformed: false,
+};
+
+try {
+  const valid = validateAIReviewArtifacts(baseReview, root);
+  assert.equal(valid.valid, true, valid.errors.join('; '));
+
+  const inProgress = validateAIReviewArtifacts({
+    ...baseReview, status: 'IN_PROGRESS', scope: 'PARTIAL_SUBGATE',
+    coveragePct: 0, unresolvedDiscrepancyCount: 0, sourceHashesPinned: false,
+    automatedValidationStatus: 'NOT_RUN', evidenceRefs: [], manifestChecklist: [],
+    discrepancyLedger: [], reviewPasses: [], comparisonArtifactRef: null,
+    comparisonArtifactSha256: null, comparisonCompletedAt: null,
+  }, root);
+  assert.equal(inProgress.valid, true);
+  assert.equal(inProgress.skipped, true);
+
+  const duplicateExecution = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, executionId: a.executionId }],
+  }, root);
+  assert.equal(duplicateExecution.valid, false);
+  assert.match(duplicateExecution.errors.join('; '), /distinct, non-empty execution IDs/);
+
+  const contaminatedBundleBytes = JSON.stringify({
+    included_artifacts: [manifestRef, a.resultArtifactRef],
+    source_manifest_sha256: manifestHash,
+  });
+  const contaminatedBundleHash = put(b.inputBundleRef, contaminatedBundleBytes);
+  const contaminatedReceipt = JSON.stringify({
+    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    inputBundleSha256: contaminatedBundleHash, protocolVersionHash: b.protocolVersionHash,
+    sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+  });
+  const contaminatedReceiptHash = put(b.executionReceiptRef, contaminatedReceipt);
+  const contaminated = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, inputBundleSha256: contaminatedBundleHash, executionReceiptSha256: contaminatedReceiptHash }],
+  }, root);
+  assert.equal(contaminated.valid, false);
+  assert.match(contaminated.errors.join('; '), /only its pinned source manifest/);
+
+  const missingReceiptHash = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, executionReceiptSha256: '' }],
+  }, root);
+  assert.equal(missingReceiptHash.valid, false);
+
+  const mismatchedReceiptHash = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, executionReceiptSha256: '0'.repeat(64) }],
+  }, root);
+  assert.equal(mismatchedReceiptHash.valid, false);
+
+  const chronology = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, startedAt: '2026-12-01T10:04:00Z' }],
+  }, root);
+  assert.equal(chronology.valid, false);
+  assert.match(chronology.errors.join('; '), /after Pass A has completed/);
+
+  // Rebuild Pass A's result and receipt with one required manifest item omitted,
+  // while leaving the submitted coverage claim at 100%.
+  const partialResult = JSON.stringify({ reviewed_item_ids: ['ITEM-1'] });
+  const partialResultHash = put(a.resultArtifactRef, partialResult);
+  const partialA = { ...a, resultSha256: partialResultHash, reviewedItemIds: ['ITEM-1'] };
+  const partialReceipt = JSON.stringify({
+    executionId: partialA.executionId, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
+    inputBundleSha256: partialA.inputBundleSha256, protocolVersionHash: partialA.protocolVersionHash,
+    sourceManifestSha256: partialA.sourceManifestSha256, resultSha256: partialA.resultSha256,
+  });
+  const partialReceiptHash = put(partialA.executionReceiptRef, partialReceipt);
+  const partialComparison = JSON.stringify({
+    passAResultSha256: partialA.resultSha256, passBResultSha256: b.resultSha256,
+    completedAt: comparisonTime, discrepancyLedger: [],
+  });
+  const partialComparisonHash = put(comparisonRef, partialComparison);
+  const falseCoverage = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [partialA, b],
+    comparisonArtifactSha256: partialComparisonHash,
+  }, root);
+  assert.equal(falseCoverage.valid, false);
+  assert.match(falseCoverage.errors.join('; '), /coveragePct does not match manifest-derived/);
+
+  // A lexically in-vault symlink must never resolve to an external artifact.
+  const outside = join(root, 'outside-result.json');
+  writeFileSync(outside, JSON.stringify({ reviewed_item_ids: ['ITEM-1', 'ITEM-2'] }));
+  const linkRef = 'evidence_vault/ai_review/pass-b/linked-result.json';
+  symlinkSync(outside, join(root, linkRef));
+  const symlinkEscape = validateAIReviewArtifacts({
+    ...baseReview, reviewPasses: [a, { ...b, resultArtifactRef: linkRef, resultSha256: hash(readFileSync(outside)) }],
+  }, root);
+  assert.equal(symlinkEscape.valid, false);
+  assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
+
+  console.log('Phase 4B AI review execution provenance tests: 8/8 PASS');
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}
