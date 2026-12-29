@@ -374,6 +374,20 @@ export function runCompatibilityTestSuite(): { passed: number; failed: number; r
   assertEqual('Duplicate Hazard Safety', 'Multiple anionics + cationic triggers ionic alert exactly once', resMultiAnionicCationic.alerts.filter(a => a.id === 'anionic-cationic-incompatibility').length, 1);
   assertNear('Duplicate Hazard Safety', 'Multiple anionics + cationic score penalty is exactly -30', resMultiAnionicCationic.compatibilityScore, 70);
 
+  // 29. User-entered pH boundaries are unverified screening inputs, not evidence.
+  const formulaUserPHBounds = [
+    { name: 'Unidentified additive', percentage: 10, phMin: 4, phMax: 6, propertyInputSources: { phMin: 'USER_ENTERED', phMax: 'USER_ENTERED' } },
+    { name: 'Water', percentage: 90, activeMatterPct: 0, category: 'Solvent' }
+  ];
+  const formulaNoPHBounds = [
+    { name: 'Unidentified additive', percentage: 10 },
+    { name: 'Water', percentage: 90, activeMatterPct: 0, category: 'Solvent' }
+  ];
+  const userPHBoundsResult = calculateFormulationCompatibility(formulaUserPHBounds as any, 8.0);
+  const noPHBoundsResult = calculateFormulationCompatibility(formulaNoPHBounds as any, 8.0);
+  assertEqual('User pH provenance', 'User-entered pH range does not create a verified stability alert', userPHBoundsResult.alerts.some(a => a.id === 'ingredient-ph-stability-limit-unidentified-additive'), false);
+  assertEqual('User pH provenance', 'User-entered pH range does not add an unverified compatibility penalty', userPHBoundsResult.compatibilityScore, noPHBoundsResult.compatibilityScore);
+
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;
 

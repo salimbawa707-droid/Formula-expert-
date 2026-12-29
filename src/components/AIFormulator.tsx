@@ -88,6 +88,16 @@ function readFormulaPercentage(ingredient: any): number {
 }
 
 function readFormulaActiveMatter(ingredient: any): number | undefined {
+  // Once a user edits the assay field, that value (including an intentional blank)
+  // takes precedence over catalog aliases/defaults. Never resurrect a catalog value
+  // after the user clears their own entry.
+  if (ingredient?.activeMatterInputSource === 'USER_ENTERED' &&
+      Object.prototype.hasOwnProperty.call(ingredient, 'activeMatterPct')) {
+    const userValue = ingredient.activeMatterPct;
+    return userValue === undefined || userValue === null || userValue === ''
+      ? undefined
+      : Number(userValue);
+  }
   const explicit = ingredient?.activeMatterPct ?? ingredient?.activePercent ?? ingredient?.activeMatterPurity ?? ingredient?.activePct ?? ingredient?.purity;
   const resolved = explicit === undefined || explicit === null || explicit === ''
     ? getDefaultActiveMatter(ingredient?.name || '')
@@ -115,7 +125,7 @@ export function computeFormulaFingerprint(inputs: {
   productSubProfileId?: string;
   batchSizeKg: number;
   waterHardnessPpm: number | null;
-  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; role?: string; costPerKg?: number | null }>;
+  ingredients: Array<{ id?: string; name: string; percentage?: number; percent?: number; percentageInFormula?: number; rawPercent?: number; activeMatterPct?: number; activePercent?: number; activeMatterPurity?: number; activeMatterInputSource?: string; propertyInputSources?: Record<string, string>; role?: string; costPerKg?: number | null; density?: number; hlb?: number; phMin?: number; phMax?: number; nonVolatileFraction?: number; notes?: string }>;
   powderLabInputs?: PowderLabMeasurementInputs;
 }): string {
   const cleanCat = (inputs.productCategory || '').trim().toLowerCase();
@@ -132,8 +142,12 @@ export function computeFormulaFingerprint(inputs: {
       const rawActive = ing.activeMatterPct ?? (ing as any).activePercent ?? (ing as any).activeMatterPurity;
       const numericActive = rawActive === undefined || rawActive === null ? Number.NaN : Number(rawActive);
       const act = Number.isFinite(numericActive) && numericActive >= 0 && numericActive <= 100 ? numericActive.toFixed(2) : 'UNKNOWN_AM';
+      const assaySource = String((ing as any).activeMatterInputSource || 'UNSPECIFIED');
+      const specFingerprint = ['density', 'hlb', 'phMin', 'phMax', 'nonVolatileFraction'].map(key => { const value = Number((ing as any)[key]); return Number.isFinite(value) ? value.toString() : 'NA'; }).join(',');
+      const notesFingerprint = String((ing as any).notes || '').trim().toLowerCase();
+      const propertySourcesFingerprint = Object.entries((ing as any).propertyInputSources || {}).sort(([a], [b]) => a.localeCompare(b)).map(([key, source]) => `${key}=${source}`).join(',');
       const cost = ing.costPerKg !== undefined && ing.costPerKg !== null && !isNaN(Number(ing.costPerKg)) ? Number(ing.costPerKg).toFixed(2) : 'null';
-      return `${name}:${pct}:${act}:${cost}`;
+      return `${name}:${pct}:${act}:${assaySource}:${specFingerprint}:${propertySourcesFingerprint}:${notesFingerprint}:${cost}`;
     })
     .sort()
     .join('|');
@@ -881,9 +895,24 @@ export default function FormulaExpert({
           }
         }
         if (field === 'activeMatterPct' || field === 'activePercent' || field === 'activeMatterPurity') {
+          // Keep legacy aliases synchronized so a cleared primary field cannot
+          // fall through to a stale catalog/user alias in downstream engines.
+          updated.activeMatterPct = val === '' || val === null || val === undefined ? undefined : Number(val);
+          updated.activePercent = updated.activeMatterPct;
+          updated.activeMatterPurity = updated.activeMatterPct;
           updated.activeMatterInputSource = 'USER_ENTERED';
           updated.activeMatterEvidenceId = undefined;
           updated.activeMatterEvidenceUrl = undefined;
+        }
+        if (field === 'hlb') {
+          updated.hlb = val === '' || val === null || val === undefined ? undefined : Number(val);
+          updated.hlbValue = updated.hlb;
+        }
+        if (['density', 'hlb', 'phMin', 'phMax', 'nonVolatileFraction'].includes(String(field))) {
+          const nextSources = { ...(ing.propertyInputSources || {}) };
+          if (val === '' || val === null || val === undefined) delete nextSources[String(field)];
+          else nextSources[String(field)] = 'USER_ENTERED';
+          updated.propertyInputSources = nextSources;
         }
         return updated;
       })
@@ -1754,6 +1783,62 @@ export default function FormulaExpert({
                           }
                           return null;
                         })()}
+
+                        <details className="mt-2 rounded-lg border border-slate-700/70 bg-slate-950/40 p-2">
+                          <summary className="cursor-pointer select-none text-[10px] font-bold tracking-wide text-cyan-300">
+                            Additional ingredient specifications
+                          </summary>
+                          <div className="mt-2 grid grid-cols-2 gap-2">
+                            {([
+                              { field: 'density', label: 'Density (g/mL)', step: '0.001', min: 0.1, max: 3, unitScale: 1 },
+                              { field: 'hlb', label: 'HLB value', step: '0.1', min: 0, max: 100, unitScale: 1 },
+                              { field: 'phMin', label: 'pH min', step: '0.1', min: 0, max: 14, unitScale: 1 },
+                              { field: 'phMax', label: 'pH max', step: '0.1', min: 0, max: 14, unitScale: 1 },
+                              { field: 'nonVolatileFraction', label: 'Non-volatile (%)', step: '0.1', min: 0, max: 100, unitScale: 100 }
+                            ] as const).map(({ field, label, step, min, max, unitScale }) => {
+                              const storedValue = (ing as any)[field];
+                              const displayValue = typeof storedValue === 'number' && Number.isFinite(storedValue)
+                                ? storedValue * unitScale
+                                : '';
+                              return (
+                                <label key={field} className="flex flex-col gap-1 text-[10px] text-slate-400">
+                                  {label}
+                                  <input
+                                    type="number"
+                                    min={min}
+                                    max={max}
+                                    step={step}
+                                    value={displayValue}
+                                    onChange={(e) => {
+                                      const raw = e.target.value.trim();
+                                      if (raw === '') {
+                                        handleUpdateIngredient(ingId, field as keyof FormulationIngredient, undefined);
+                                        return;
+                                      }
+                                      const parsed = Number(raw);
+                                      if (!Number.isFinite(parsed) || parsed < min || parsed > max) return;
+                                      handleUpdateIngredient(ingId, field as keyof FormulationIngredient, parsed / unitScale);
+                                    }}
+                                    className="w-full rounded border border-slate-700 bg-[#131d35] px-2 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                                  />
+                                </label>
+                              );
+                            })}
+                            <label className="col-span-2 flex flex-col gap-1 text-[10px] text-slate-400">
+                              Supplier / grade / lot notes
+                              <input
+                                type="text"
+                                value={ing.notes || ''}
+                                onChange={(e) => handleUpdateIngredient(ingId, 'notes', e.target.value)}
+                                placeholder="Supplier, trade grade, lot number, test conditions..."
+                                className="w-full rounded border border-slate-700 bg-[#131d35] px-2 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                              />
+                            </label>
+                            <p className="col-span-2 text-[10px] leading-relaxed text-amber-300/90">
+                              User-entered specifications are recorded as supplied information, not independently verified TDS or lot-CoA evidence. Enter test conditions in the notes.
+                            </p>
+                          </div>
+                        </details>
                       </td>
 
                       {/* Role / Function */}
