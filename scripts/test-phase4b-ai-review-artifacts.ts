@@ -186,6 +186,26 @@ try {
   assert.equal(contaminated.valid, false);
   assert.match(contaminated.errors.join('; '), /only its pinned source manifest/);
 
+  const extraMetadataBundle = JSON.stringify({
+    included_artifacts: [manifestRef],
+    source_manifest_sha256: manifestHash,
+    passAResultRef: a.resultArtifactRef,
+  });
+  const extraMetadataBundleHash = put(b.inputBundleRef, extraMetadataBundle);
+  const extraMetadataReceipt = JSON.stringify({
+    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    inputBundleSha256: extraMetadataBundleHash, protocolVersionHash: b.protocolVersionHash,
+    sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
+    allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
+  });
+  const extraMetadataReceiptHash = put(b.executionReceiptRef, extraMetadataReceipt);
+  const extraBundleMetadata = validateAIReviewArtifacts({
+    ...baseReview,
+    reviewPasses: [a, { ...b, inputBundleSha256: extraMetadataBundleHash, executionReceiptSha256: extraMetadataReceiptHash }],
+  }, root);
+  assert.equal(extraBundleMetadata.valid, false);
+  assert.match(extraBundleMetadata.errors.join('; '), /minimal manifest-only schema/);
+
   const noExclusionReceiptRef = 'evidence_vault/ai_review/pass-b/no-exclusion-receipt.json';
   const noExclusionReceipt = JSON.stringify({
     executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
@@ -273,7 +293,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 14/14 PASS');
+  console.log('Phase 4B AI review execution provenance tests: 15/15 PASS');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
