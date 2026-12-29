@@ -37,7 +37,7 @@ Both passes record:
 - executionReceiptRef and executionReceiptSha256;
 - reviewer model identity and manifest item IDs reviewed.
 
-Execution receipts must be hash-pinned JSON whose execution ID, timestamps, input-bundle hash, protocol hash, source-manifest hash, and result hash exactly match the pass record. Receipts provide auditable declared-process provenance; they do not cryptographically attest a provider's hidden context or internal execution environment.
+Execution receipts must be hash-pinned JSON whose execution ID, timestamps, input-bundle hash, protocol hash, source-manifest hash, and result hash exactly match the pass record. Each receipt declares `allowedInputRefs` as exactly the pinned source-manifest path; Pass B additionally declares Pass A's result path in `excludedArtifactRefs`. Receipts provide auditable declared-process provenance; they do not cryptographically attest a provider's hidden context or internal execution environment.
 
 ## 3. Chronology and discrepancy comparison
 
