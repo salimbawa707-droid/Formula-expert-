@@ -1,0 +1,121 @@
+import type { AIReviewGateRecord, AIReviewPassRecord } from '../../domain/vault/types.ts';
+
+export interface DerivedAIReviewMetrics {
+  coveragePct: number;
+  unresolvedDiscrepancyCount: number;
+  requiredChecklistItems: number;
+  reviewedChecklistItems: number;
+}
+
+const SHA256 = /^[a-f0-9]{64}$/i;
+const safeTime = (value: string): number => {
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
+};
+
+export function deriveAIReviewMetrics(review: AIReviewGateRecord): DerivedAIReviewMetrics {
+  const required = review.manifestChecklist.filter(item => item.required);
+  const passA = review.reviewPasses.find(pass => pass.method === 'SOURCE_FIRST_TRANSCRIPTION');
+  const passB = review.reviewPasses.find(pass => pass.method === 'INDEPENDENT_SOURCE_RECHECK');
+  const reviewedA = new Set(passA?.reviewedItemIds ?? []);
+  const reviewedB = new Set(passB?.reviewedItemIds ?? []);
+  const reviewedChecklistItems = required.filter(item => reviewedA.has(item.id) && reviewedB.has(item.id)).length;
+  const coveragePct = required.length === 0 ? 0 : (reviewedChecklistItems / required.length) * 100;
+  const unresolvedDiscrepancyCount = review.discrepancyLedger.filter(item => item.status === 'OPEN').length;
+  return { coveragePct, unresolvedDiscrepancyCount, requiredChecklistItems: required.length, reviewedChecklistItems };
+}
+
+export function validatePhase4BAIReview(
+  review: AIReviewGateRecord | undefined,
+  registeredReferenceIds: ReadonlySet<string>
+): { passed: boolean; reason: string; metrics?: DerivedAIReviewMetrics } {
+  const fail = (reason: string) => ({ passed: false, reason });
+  if (!review) return fail('AI review record is missing.');
+  if (review.status !== 'PASSED') return fail('AI review status is not PASSED.');
+  if (review.scope !== 'PHASE_4B_COMPLETE') return fail('AI review scope is not the complete Phase 4B checklist.');
+  if (!review.protocolVersion.trim()) return fail('AI review protocol version is missing.');
+  if (review.humanReviewPerformed !== false) return fail('AI-only review must preserve humanReviewPerformed=false.');
+  if (review.automatedValidationStatus !== 'PASSED' || review.sourceHashesPinned !== true) {
+    return fail('AI review automated validation or source pinning has not passed.');
+  }
+  if (!Array.isArray(review.evidenceRefs) || review.evidenceRefs.length < 2 ||
+      new Set(review.evidenceRefs).size !== review.evidenceRefs.length ||
+      review.evidenceRefs.some(ref => !registeredReferenceIds.has(ref))) {
+    return fail('AI review requires at least two unique registered evidence references.');
+  }
+  if (!Array.isArray(review.manifestChecklist) || review.manifestChecklist.length === 0 ||
+      review.manifestChecklist.some(item => !item.id.trim() || !item.sourceRef.trim() || !SHA256.test(item.sourceSha256)) ||
+      new Set(review.manifestChecklist.map(item => item.id)).size !== review.manifestChecklist.length) {
+    return fail('AI review manifest checklist is missing, invalid, or contains duplicate item IDs.');
+  }
+  if (!Array.isArray(review.discrepancyLedger) ||
+      new Set(review.discrepancyLedger.map(item => item.id)).size !== review.discrepancyLedger.length ||
+      review.discrepancyLedger.some(item => !item.id.trim() || !item.itemId.trim() || !['OPEN', 'RESOLVED'].includes(item.status))) {
+    return fail('AI review discrepancy ledger is invalid.');
+  }
+  if (!Array.isArray(review.reviewPasses) || review.reviewPasses.length !== 2) {
+    return fail('Exactly two independent AI review passes are required.');
+  }
+  const passA = review.reviewPasses.find(pass => pass.method === 'SOURCE_FIRST_TRANSCRIPTION');
+  const passB = review.reviewPasses.find(pass => pass.method === 'INDEPENDENT_SOURCE_RECHECK');
+  if (!passA || !passB) return fail('Both source-first and independent source re-check passes are required.');
+  if (!passA.executionId.trim() || !passB.executionId.trim() || passA.executionId === passB.executionId) {
+    return fail('Pass A and Pass B must have distinct, non-empty execution IDs.');
+  }
+  if (!passA.reviewerModel.trim() || !passB.reviewerModel.trim()) return fail('Both AI model identities are required.');
+  if (!passA.blindToOtherPasses || !passB.blindToOtherPasses) return fail('Both declared passes must be blind; execution receipts are separately required.');
+  for (const [label, pass] of [['A', passA], ['B', passB]] as const) {
+    if (![pass.startedAt, pass.completedAt].every(value => Number.isFinite(safeTime(value)))) {
+      return fail(`Pass ${label} timestamps must be valid ISO timestamps.`);
+    }
+    if (safeTime(pass.completedAt) < safeTime(pass.startedAt)) return fail(`Pass ${label} completion precedes its start.`);
+    if (![pass.sourceManifestSha256, pass.inputBundleSha256, pass.protocolVersionHash,
+          pass.resultSha256, pass.executionReceiptSha256].every(hash => SHA256.test(hash))) {
+      return fail(`Pass ${label} is missing a valid pinned SHA-256 hash.`);
+    }
+    if (![pass.sourceManifestRef, pass.inputBundleRef, pass.protocolVersionRef,
+          pass.resultArtifactRef, pass.executionReceiptRef].every(ref => ref.startsWith('evidence_vault/ai_review/'))) {
+      return fail(`Pass ${label} references an artifact outside evidence_vault/ai_review/.`);
+    }
+    if (!Array.isArray(pass.reviewedItemIds) || new Set(pass.reviewedItemIds).size !== pass.reviewedItemIds.length) {
+      return fail(`Pass ${label} reviewed item ledger is invalid.`);
+    }
+  }
+  if (safeTime(passB.startedAt) <= safeTime(passA.completedAt)) {
+    return fail('Pass B must start strictly after Pass A has completed.');
+  }
+  if (passA.sourceManifestRef !== passB.sourceManifestRef ||
+      passA.sourceManifestSha256 !== passB.sourceManifestSha256) {
+    return fail('Both passes must use the same pinned source manifest.');
+  }
+  if (passA.resultArtifactRef === passB.resultArtifactRef || passA.resultSha256 === passB.resultSha256) {
+    return fail('Pass A and Pass B must have distinct result artifacts and hashes.');
+  }
+  if (passA.protocolVersionHash !== passB.protocolVersionHash) {
+    return fail('Both passes must pin the same protocol version hash.');
+  }
+  if (review.comparisonArtifactRef || review.comparisonArtifactSha256 || review.comparisonCompletedAt) {
+    if (!review.comparisonArtifactRef || !review.comparisonArtifactSha256 || !review.comparisonCompletedAt) {
+      return fail('Discrepancy comparison requires a complete hash-pinned comparison artifact.');
+    }
+    if (safeTime(review.comparisonCompletedAt) <= safeTime(passB.completedAt)) {
+      return fail('Discrepancy comparison must occur after both pass results exist.');
+    }
+    if (!SHA256.test(review.comparisonArtifactSha256) ||
+        !review.comparisonArtifactRef.startsWith('evidence_vault/ai_review/')) {
+      return fail('Discrepancy comparison artifact reference or SHA-256 is invalid.');
+    }
+  } else {
+    return fail('A completed, hash-pinned discrepancy comparison is required for Phase 4B closure.');
+  }
+  const metrics = deriveAIReviewMetrics(review);
+  if (review.coveragePct !== metrics.coveragePct) return fail('Stored coveragePct does not match the manifest-derived checklist coverage.');
+  if (review.unresolvedDiscrepancyCount !== metrics.unresolvedDiscrepancyCount) {
+    return fail('Stored discrepancy count does not match the discrepancy ledger.');
+  }
+  if (metrics.requiredChecklistItems === 0 || metrics.coveragePct !== 100) {
+    return fail('Manifest-derived review coverage must be exactly 100%.');
+  }
+  if (metrics.unresolvedDiscrepancyCount !== 0) return fail('Unresolved discrepancy ledger entries remain.');
+  return { passed: true, reason: 'AI dual-pass provenance, manifest coverage, and discrepancy ledger checks passed.', metrics };
+}
