@@ -53,6 +53,8 @@ class ExecutionReceiptTests(unittest.TestCase):
                 "protocol_sha256": record["protocol_sha256"],
                 "source_manifest_sha256": record["source_manifest_sha256"],
                 "result_sha256": record["result_sha256"],
+                "allowed_input_refs": [record["source_manifest_ref"]],
+                "excluded_artifact_refs": [self.pair["pass_a"]["result_ref"]] if label == "B" else [],
             }
             receipt_bytes = json.dumps(receipt, sort_keys=True).encode()
             receipt_path = self.vault / record["receipt_ref"].removeprefix("evidence_vault/ai_review/")
