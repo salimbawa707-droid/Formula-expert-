@@ -154,6 +154,8 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
                 "protocol_sha256": record["protocol_sha256"],
                 "source_manifest_sha256": record["source_manifest_sha256"],
                 "result_sha256": record["result_sha256"],
+                "allowed_input_refs": [record["source_manifest_ref"]],
+                "excluded_artifact_refs": [a["result_ref"]] if label == "pass_b" else [],
             }
             for key, value in expected.items():
                 if receipt.get(key) != value:
