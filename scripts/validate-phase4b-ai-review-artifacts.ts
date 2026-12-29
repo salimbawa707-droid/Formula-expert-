@@ -84,6 +84,9 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
       bundle.source_manifest_sha256 !== pass.sourceManifestSha256) {
     throw new Error(`Pass ${label} input bundle must contain only its pinned source manifest.`);
   }
+  if (result.execution_id !== pass.executionId) {
+    throw new Error(`Pass ${label} result artifact does not match its executionId.`);
+  }
   if (!Array.isArray(result.reviewed_item_ids) ||
       JSON.stringify([...result.reviewed_item_ids].sort()) !== JSON.stringify([...pass.reviewedItemIds].sort())) {
     throw new Error(`Pass ${label} result reviewed_item_ids do not match the persisted review ledger.`);
