@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { AIReviewGateRecord, AIReviewPassRecord } from '../src/domain/vault/types';
+import { INITIAL_VAULT_STATE } from '../src/domain/vault/initialData';
 import { validateAIReviewArtifacts } from './validate-phase4b-ai-review-artifacts';
 
 const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
@@ -111,6 +112,14 @@ const baseReview: AIReviewGateRecord = {
 };
 
 try {
+  const canonicalPhase4B = INITIAL_VAULT_STATE.phases.find(phase => phase.phaseId === 'phase-4b');
+  const canonicalPhase5 = INITIAL_VAULT_STATE.phases.find(phase => phase.phaseId === 'phase-5');
+  assert.equal(canonicalPhase4B?.status, 'ACTIVE');
+  assert.equal(canonicalPhase4B?.aiReview?.status, 'IN_PROGRESS');
+  assert.equal(canonicalPhase4B?.aiReview?.reviewPasses.length, 0);
+  assert.equal(canonicalPhase4B?.aiReview?.humanReviewPerformed, false);
+  assert.equal(canonicalPhase5?.status, 'LOCKED');
+
   const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
 
