@@ -201,6 +201,59 @@ export interface KeyDeliverable {
   notes?: string;
 }
 
+export interface AIReviewManifestChecklistItem {
+  id: string;
+  sourceRef: string;
+  sourceSha256: string;
+  required: boolean;
+}
+
+export interface AIReviewDiscrepancyLedgerEntry {
+  id: string;
+  itemId: string;
+  status: 'OPEN' | 'RESOLVED';
+  resolutionRef?: string | null;
+}
+
+export interface AIReviewPassRecord {
+  method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK';
+  reviewerModel: string;
+  executionId: string;
+  startedAt: string;
+  completedAt: string;
+  sourceManifestRef: string;
+  sourceManifestSha256: string;
+  inputBundleRef: string;
+  inputBundleSha256: string;
+  protocolVersionRef: string;
+  protocolVersionHash: string;
+  resultArtifactRef: string;
+  resultSha256: string;
+  executionReceiptRef: string;
+  executionReceiptSha256: string;
+  blindToOtherPasses: boolean;
+}
+
+export interface AIReviewGateRecord {
+  status: 'NOT_STARTED' | 'IN_PROGRESS' | 'PASSED' | 'FAILED';
+  protocolVersion: string;
+  scope: 'PARTIAL_SUBGATE' | 'PHASE_4B_COMPLETE';
+  /** Derived from required manifest items reviewed by both passes; never authoritative input. */
+  coveragePct: number;
+  /** Derived from discrepancyLedger; never authoritative input. */
+  unresolvedDiscrepancyCount: number;
+  sourceHashesPinned: boolean;
+  automatedValidationStatus: 'NOT_RUN' | 'PASSED' | 'FAILED';
+  evidenceRefs: string[];
+  manifestChecklist: AIReviewManifestChecklistItem[];
+  discrepancyLedger: AIReviewDiscrepancyLedgerEntry[];
+  reviewPasses: AIReviewPassRecord[];
+  comparisonArtifactRef?: string | null;
+  comparisonArtifactSha256?: string | null;
+  comparisonCompletedAt?: string | null;
+  humanReviewPerformed: false;
+}
+
 export interface ProjectPhase {
   phaseId: string;
   name: string;
