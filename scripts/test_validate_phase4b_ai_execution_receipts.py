@@ -134,7 +134,7 @@ class ExecutionReceiptTests(unittest.TestCase):
     def test_pass_b_bundle_with_extra_artifact_fails(self):
         record = self.pair["pass_b"]
         bundle = json.dumps({
-            "included_artifacts": [record["source_manifest_ref"], "evidence_vault/ai_review/a/result.dat"],
+            "included_artifacts": [record["source_manifest_ref"], "evidence_vault/ai_review/unapproved-extra.json"],
             "source_manifest_sha256": record["source_manifest_sha256"],
         }).encode()
         ref = self.vault / record["input_bundle_ref"].removeprefix("evidence_vault/ai_review/")
