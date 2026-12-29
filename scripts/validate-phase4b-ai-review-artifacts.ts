@@ -92,6 +92,10 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
         !/^[a-f0-9]{64}$/i.test(item.sourceSha256))) {
     throw new Error('Pinned source manifest checklist has duplicate IDs or invalid item metadata.');
   }
+  const bundleKeys = Object.keys(bundle).sort();
+  if (JSON.stringify(bundleKeys) !== JSON.stringify(['included_artifacts', 'source_manifest_sha256'])) {
+    throw new Error(`Pass ${label} input bundle must use the minimal manifest-only schema.`);
+  }
   const included = bundle.included_artifacts;
   if (!Array.isArray(included) || included.length !== 1 || included[0] !== pass.sourceManifestRef ||
       bundle.source_manifest_sha256 !== pass.sourceManifestSha256) {
