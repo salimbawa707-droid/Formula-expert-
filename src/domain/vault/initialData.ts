@@ -843,7 +843,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
         'No formula-validation-eligible records were identified.',
       ],
       followUpActions: [
-        'Reacquire Figshare item 29071202 v4 and verify its SHA-256 before further use.',
+        'Preserve artifact 18257118238 beyond its 2027-03-30 expiry and independently verify the downloaded raw bytes against the recorded size, MD5, and SHA-256 before Phase 4B closure.',
         'Keep identity and phase-label source review open before any exploratory model mapping.',
       ],
       isLeadSeed: true,
@@ -1810,7 +1810,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
       name: 'PhDat aqueous surfactant phase behavior by temperature and composition (Figshare item 29071202 v4)',
       evidenceId: 'EVD-007',
       originalDatasetUrl: 'https://api.figshare.com/v2/articles/29071202',
-      localFileReference: 'Raw PhDat.json and detailed per-record audit are retained in GitHub Actions artifacts for runs 40337560146 and 40368547323; reacquisition required.',
+      localFileReference: 'Raw PhDat.json (112,738,787 bytes; SHA-256 748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3) is preserved in GitHub Actions artifact 18257118238 from run 52791441885 (head a31ce3aed614edea56650dac8b39a38d51963098; expires 2027-03-30); source bytes are not committed to Git and require durable archival before Phase 4B closure.',
       sha256Hash: '748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3',
       actualRowCount: 143,
       actualColumnCount: null,
