@@ -603,6 +603,68 @@ export function runVaultLogicTestSuite() {
   stateSatisfied.authoritativeProvenanceStatus = 'VERIFIED';
   stateSatisfied.accountingReconciliationStatus = 'RECONCILED';
   stateSatisfied.ledgerConsistencyStatus = 'CONSISTENT';
+  const reviewHashA = 'a'.repeat(64);
+  const reviewHashB = 'b'.repeat(64);
+  const reviewHashC = 'c'.repeat(64);
+  const reviewHashD = 'd'.repeat(64);
+  const reviewHashE = 'e'.repeat(64);
+  const reviewHashF = 'f'.repeat(64);
+  const reviewHashG = '1'.repeat(64);
+  const reviewHashH = '2'.repeat(64);
+  const reviewHashI = '3'.repeat(64);
+  const reviewHashJ = '4'.repeat(64);
+  const reviewHashK = '5'.repeat(64);
+  const reviewHashL = '6'.repeat(64);
+  const reviewHashM = '7'.repeat(64);
+  const reviewHashN = '8'.repeat(64);
+  const reviewHashO = '9'.repeat(64);
+  const reviewHashP = '0'.repeat(64);
+  const reviewManifestRef = 'evidence_vault/ai_review/manifest.json';
+  const reviewProtocolRef = 'evidence_vault/ai_review/protocol-v2.json';
+  const makeReviewPass = (method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK', suffix: 'a' | 'b') => ({
+    method,
+    reviewerModel: 'independent-test-model',
+    executionId: `phase4b-test-pass-${suffix}`,
+    startedAt: suffix === 'a' ? '2026-12-01T10:00:00.000Z' : '2026-12-01T10:02:00.000Z',
+    completedAt: suffix === 'a' ? '2026-12-01T10:01:00.000Z' : '2026-12-01T10:03:00.000Z',
+    sourceManifestRef: reviewManifestRef,
+    sourceManifestSha256: reviewHashA,
+    inputBundleRef: `evidence_vault/ai_review/pass-${suffix}-input.json`,
+    inputBundleSha256: suffix === 'a' ? reviewHashB : reviewHashC,
+    protocolVersionRef: reviewProtocolRef,
+    protocolVersionHash: reviewHashD,
+    resultArtifactRef: `evidence_vault/ai_review/pass-${suffix}-result.json`,
+    resultSha256: suffix === 'a' ? reviewHashE : reviewHashF,
+    reviewedItemIds: ['scope-item-1'],
+    executionReceiptRef: `evidence_vault/ai_review/pass-${suffix}-receipt.json`,
+    executionReceiptSha256: suffix === 'a' ? reviewHashG : reviewHashH,
+    blindToOtherPasses: true,
+  });
+  stateSatisfied.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview = {
+    status: 'PASSED',
+    protocolVersion: 'phase4b-ai-review-v2',
+    scope: 'PHASE_4B_COMPLETE',
+    coveragePct: 100,
+    unresolvedDiscrepancyCount: 0,
+    sourceHashesPinned: true,
+    automatedValidationStatus: 'PASSED',
+    evidenceRefs: [stateSatisfied.evidence[0].id, stateSatisfied.datasets[0].id],
+    manifestChecklist: [{
+      id: 'scope-item-1',
+      sourceRef: reviewManifestRef,
+      sourceSha256: reviewHashA,
+      required: true,
+    }],
+    discrepancyLedger: [],
+    reviewPasses: [
+      makeReviewPass('SOURCE_FIRST_TRANSCRIPTION', 'a'),
+      makeReviewPass('INDEPENDENT_SOURCE_RECHECK', 'b'),
+    ],
+    comparisonArtifactRef: 'evidence_vault/ai_review/comparison.json',
+    comparisonArtifactSha256: reviewHashI,
+    comparisonCompletedAt: '2026-12-01T10:04:00.000Z',
+    humanReviewPerformed: false,
+  };
   const satisfiedCheck = canUnlockPhase5(stateSatisfied);
   assert(satisfiedCheck.allowed === true, 'Round 10 Audit', 'Controlled fully verified state allows Phase 5');
 
