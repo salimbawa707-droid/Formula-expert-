@@ -261,6 +261,21 @@ try {
   assert.match(resultModelMismatch.errors.join('; '), /does not match its executionId, sessionId, reviewer tool, or model identity/);
   put(b.resultArtifactRef, originalPassBResultForModel);
 
+  const wrongReviewerToolResultHash = put(b.resultArtifactRef, JSON.stringify({
+    execution_id: b.executionId,
+    session_id: b.sessionId,
+    reviewer_tool: 'unrelated-tool',
+    model: b.reviewerModel,
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  }));
+  const resultToolMismatch = validateAIReviewArtifacts({
+    ...canonicalBaseReview,
+    reviewPasses: [a, { ...b, resultSha256: wrongReviewerToolResultHash }],
+  }, root);
+  assert.equal(resultToolMismatch.valid, false);
+  assert.match(resultToolMismatch.errors.join('; '), /reviewer tool/);
+  put(b.resultArtifactRef, originalPassBResultForModel);
+
   const originalPassBReceipt = readFileSync(join(root, b.executionReceiptRef), 'utf8');
   const wrongReceipt = JSON.parse(originalPassBReceipt);
   wrongReceipt.sessionId = 'unrelated-session';
@@ -271,6 +286,17 @@ try {
   }, root);
   assert.equal(receiptSessionMismatch.valid, false);
   assert.match(receiptSessionMismatch.errors.join('; '), /execution receipt does not attest matching sessionId/);
+  put(b.executionReceiptRef, originalPassBReceipt);
+
+  const wrongToolReceipt = JSON.parse(originalPassBReceipt);
+  wrongToolReceipt.reviewerTool = 'unrelated-tool';
+  const wrongToolReceiptHash = put(b.executionReceiptRef, JSON.stringify(wrongToolReceipt));
+  const receiptToolMismatch = validateAIReviewArtifacts({
+    ...canonicalBaseReview,
+    reviewPasses: [a, { ...b, executionReceiptSha256: wrongToolReceiptHash }],
+  }, root);
+  assert.equal(receiptToolMismatch.valid, false);
+  assert.match(receiptToolMismatch.errors.join('; '), /execution receipt does not attest matching reviewerTool/);
   put(b.executionReceiptRef, originalPassBReceipt);
 
   const passBResultPath = join(root, b.resultArtifactRef);
