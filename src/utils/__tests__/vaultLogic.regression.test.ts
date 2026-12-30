@@ -612,13 +612,6 @@ export function runVaultLogicTestSuite() {
   const reviewHashG = '1'.repeat(64);
   const reviewHashH = '2'.repeat(64);
   const reviewHashI = '3'.repeat(64);
-  const reviewHashJ = '4'.repeat(64);
-  const reviewHashK = '5'.repeat(64);
-  const reviewHashL = '6'.repeat(64);
-  const reviewHashM = '7'.repeat(64);
-  const reviewHashN = '8'.repeat(64);
-  const reviewHashO = '9'.repeat(64);
-  const reviewHashP = '0'.repeat(64);
   const reviewManifestRef = 'evidence_vault/ai_review/manifest.json';
   const reviewProtocolRef = 'evidence_vault/ai_review/protocol-v2.json';
   const makeReviewPass = (method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK', suffix: 'a' | 'b') => ({
