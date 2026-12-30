@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 process.env.NODE_ENV = 'test';
 process.env.FORMULA_EXPERT_SKIP_LISTEN = 'true';
 process.env.GEMINI_API_KEY = '';
+process.env.ALLOWED_ORIGINS = 'https://formula-expert-test.example';
+process.env.TRUST_PROXY = 'false';
 
 const { app } = await import('../../server.ts');
 
@@ -42,16 +44,38 @@ try {
   assert.ok(address && typeof address !== 'string', 'Express test server must bind an ephemeral TCP port');
   const endpoint = `http://127.0.0.1:${address.port}/api/ai/research-ingredient`;
 
-  async function post(rawBody: string, token?: string): Promise<Response> {
+  async function post(rawBody: string, token?: string, extraHeaders: Record<string, string> = {}): Promise<Response> {
     return fetch(endpoint, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        ...(token ? { authorization: `Bearer ${token}` } : {})
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...extraHeaders
       },
       body: rawBody
     });
   }
+
+  const allowedPreflight = await fetch(endpoint, {
+    method: 'OPTIONS',
+    headers: {
+      origin: 'https://formula-expert-test.example',
+      'access-control-request-method': 'POST',
+      'access-control-request-headers': 'authorization,content-type'
+    }
+  });
+  assert.equal(allowedPreflight.status, 204, 'allowlisted browser preflight must be accepted');
+  assert.equal(allowedPreflight.headers.get('access-control-allow-origin'), 'https://formula-expert-test.example');
+  assert.equal(allowedPreflight.headers.get('access-control-allow-credentials'), 'true');
+  assert.match(allowedPreflight.headers.get('access-control-allow-methods') || '', /POST/);
+
+  const deniedOrigin = await post('{}', validToken, { origin: 'https://attacker.example' });
+  assert.equal(deniedOrigin.status, 403, 'unlisted browser origins must be rejected before authentication');
+  assert.equal(deniedOrigin.headers.get('access-control-allow-origin'), null, 'denied origins must receive no permissive CORS header');
+  assert.equal(deniedOrigin.headers.get('vary'), 'Origin');
+
+  const lookalikeOrigin = await post('{}', validToken, { origin: 'https://formula-expert-test.example.attacker.example' });
+  assert.equal(lookalikeOrigin.status, 403, 'lookalike subdomains must not pass an exact origin allowlist');
 
   const unauthenticated = await post(JSON.stringify({ nameOrAlias: 'Unlisted integration surfactant' }));
   assert.equal(unauthenticated.status, 401, 'requests without bearer credentials must be rejected');
@@ -62,10 +86,11 @@ try {
   const expired = await post('{}', expiredToken);
   assert.equal(expired.status, 401, 'expired bearer tokens must be rejected');
 
-  const malformedJson = await post('{', validToken);
+  const malformedJson = await post('{', validToken, { origin: 'https://formula-expert-test.example' });
   assert.equal(malformedJson.status, 400, 'authenticated malformed JSON must receive a JSON parser error');
   assert.match((await malformedJson.json()).error, /valid JSON/i);
   assert.equal(malformedJson.headers.get('x-ratelimit-scope'), 'instance-memory-single-process');
+  assert.equal(malformedJson.headers.get('access-control-allow-origin'), 'https://formula-expert-test.example');
 
   const oversized = await post(JSON.stringify({ nameOrAlias: 'x', padding: 'x'.repeat(270 * 1024) }), validToken);
   assert.equal(oversized.status, 413, 'authenticated oversized JSON must be rejected before route execution');
@@ -85,14 +110,14 @@ try {
   // The authenticated requests above consumed four of the ten per-minute slots:
   // malformed JSON, oversized JSON, missing field, and unconfigured Gemini.
   for (let index = 0; index < 6; index++) {
-    const response = await post('{}', validToken);
-    assert.equal(response.status, 400, `authenticated request ${index + 5} should remain below the rate limit`);
+    const response = await post('{}', validToken, { 'x-forwarded-for': `198.51.100.${index + 10}` });
+    assert.equal(response.status, 400, `authenticated request ${index + 5} should remain below the rate limit even with a spoofed forwarded IP`);
   }
-  const rateLimited = await post('{}', validToken);
+  const rateLimited = await post('{}', validToken, { 'x-forwarded-for': '203.0.113.250' });
   assert.equal(rateLimited.status, 429, 'the eleventh authenticated request must be rate limited');
   assert.ok(Number(rateLimited.headers.get('retry-after')) >= 1, 'rate limit response must include Retry-After');
 
-  console.log('ingredientResearchHttpIntegration.test: live Express HTTP, auth, parser, payload and rate-limit checks passed.');
+  console.log('ingredientResearchHttpIntegration.test: live Express HTTP, auth, CORS, parser, payload, spoofed-proxy and rate-limit checks passed.');
 } finally {
   await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
