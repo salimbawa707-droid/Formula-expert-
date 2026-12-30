@@ -26,6 +26,7 @@ import {
   calculateActiveSurfactants,
   calculateBoundedActiveMatter,
   calculateCommercialMarginChain,
+  calculateBatchCostReport,
   getAuditedIngredientCategory,
   getDefaultActiveMatter,
   calculateMixedCMC,
@@ -34,7 +35,7 @@ import {
 import { FormulaScientificOrchestrator } from "../utils/orchestrator/formulaScientificOrchestrator";
 import { ScientificDecisionEngine, ScientificDecisionReport } from "../utils/scientificDecisionEngine";
 import { ScientificDecisionPanel } from "./aiformulator/ScientificDecisionPanel";
-import { calculateFormulaCost, FormulaCostReport } from "../utils/costingEngine";
+import { FormulaCostReport } from "../utils/costingEngine";
 import { normalizeProductCategory } from "../domain/productTaxonomy";
 import CategoryIngredientSelector from "./CategoryIngredientSelector";
 import SaveFormulaModal from "./SaveFormulaModal";
@@ -1098,9 +1099,12 @@ export default function FormulaExpert({
   };
 
   // Authoritative Cost Calculation Report (User-Controlled Pricing) - Immediate Live Reaction
-  const formulaCost: FormulaCostReport = useMemo(() => {
-    return calculateFormulaCost(ingredients, batchSizeKg);
-  }, [ingredients, batchSizeKg]);
+  // One ingredient/batch snapshot feeds both authoritative costing and bounded evidence.
+  const formulaCostEvidence = useMemo(
+    () => calculateBatchCostReport(ingredients, batchSizeKg),
+    [ingredients, batchSizeKg]
+  );
+  const formulaCost: FormulaCostReport = formulaCostEvidence.authoritativeCost;
 
   // Commercial Margin Projections (Driven strictly by user raw-material cost) - Immediate Live Reaction
   const marginChain = useMemo(() => {
@@ -1127,6 +1131,7 @@ export default function FormulaExpert({
       totalRaw: Number(totalRaw.toFixed(2)),
       rawSurfactants: Number(rawSurfactants.toFixed(2)),
       activeSurfactants: Number.isFinite(activeSurfactants) ? Number(activeSurfactants.toFixed(2)) : null,
+      activeMatterEvidence: boundedActiveMatter,
       waterPct: Number(waterPct.toFixed(2)),
       missingPct: Number.isFinite(totalRaw) ? Math.max(0, Number((100 - totalRaw).toFixed(2))) : Number.NaN,
       costPerKg: formulaCost.costPerKg,
@@ -2250,7 +2255,12 @@ export default function FormulaExpert({
           </div>
         </div>
 
-        <BoundedFormulaEvidencePanel ingredients={ingredients} batchSizeKg={batchSizeKg} />
+        <BoundedFormulaEvidencePanel
+          ingredients={ingredients}
+          batchSizeKg={batchSizeKg}
+          activeMatterReport={totals.activeMatterEvidence}
+          costReport={formulaCostEvidence.boundedEvidence}
+        />
 
         {/* SECTION 3.5 — DEDICATED COSTING / UNIT COSTING & COMMERCIAL PROJECTIONS */}
         <CostingProjectionsPanel
