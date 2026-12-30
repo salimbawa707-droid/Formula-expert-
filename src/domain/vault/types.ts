@@ -217,6 +217,7 @@ export interface AIReviewDiscrepancyLedgerEntry {
 
 export interface AIReviewPassRecord {
   method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK';
+  reviewerTool: string;
   reviewerModel: string;
   executionId: string;
   sessionId: string;
