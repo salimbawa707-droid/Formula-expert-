@@ -17,8 +17,8 @@ assert.equal(report.status, 'COMPLETE');
 assert.equal(report.sufficiency, 'ROBUSTLY_INSUFFICIENT');
 assert.equal(report.hardnessLoadMgCaCO3?.nominal, 3000);
 assert.equal(report.requiredCapacityMgCaCO3?.nominal, 3750);
-assert.equal(report.availableCapacityMgCaCO3?.nominal, 54.8);
-assert.equal(report.capacityDeficitMgCaCO3?.nominal, 3695.2);
+assert.ok(Math.abs((report.availableCapacityMgCaCO3?.nominal ?? NaN) - 54.8) < 1e-9);
+assert.ok(Math.abs((report.capacityDeficitMgCaCO3?.nominal ?? NaN) - 3695.2) < 1e-9);
 assert.equal(report.releaseEligible, false);
 assert.equal(report.empiricalValidationStatus, 'NOT_VALIDATED');
 
