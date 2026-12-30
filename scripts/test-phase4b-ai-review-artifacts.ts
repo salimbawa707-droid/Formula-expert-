@@ -104,6 +104,7 @@ const baseReview: AIReviewGateRecord = {
   coveragePct: 100,
   unresolvedDiscrepancyCount: 0,
   sourceHashesPinned: true,
+  artifactIntegrityStatus: 'VERIFIED',
   automatedValidationStatus: 'PASSED',
   evidenceRefs: ['EVD-001', 'DS-001'],
   manifestChecklist: manifestItems,

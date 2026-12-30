@@ -157,6 +157,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
         coveragePct: 0,
         unresolvedDiscrepancyCount: 0,
         sourceHashesPinned: false,
+        artifactIntegrityStatus: 'NOT_VERIFIED',
         automatedValidationStatus: 'NOT_RUN',
         evidenceRefs: [],
         manifestChecklist: [],

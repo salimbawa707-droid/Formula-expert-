@@ -245,6 +245,8 @@ export interface AIReviewGateRecord {
   /** Derived from discrepancyLedger; never authoritative input. */
   unresolvedDiscrepancyCount: number;
   sourceHashesPinned: boolean;
+  /** Set to VERIFIED only when the exact-commit artifact validator confirms committed bytes. */
+  artifactIntegrityStatus: 'NOT_VERIFIED' | 'VERIFIED';
   automatedValidationStatus: 'NOT_RUN' | 'PASSED' | 'FAILED';
   evidenceRefs: string[];
   manifestChecklist: AIReviewManifestChecklistItem[];

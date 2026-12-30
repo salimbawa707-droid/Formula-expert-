@@ -650,6 +650,7 @@ export function runVaultLogicTestSuite() {
     coveragePct: 100,
     unresolvedDiscrepancyCount: 0,
     sourceHashesPinned: true,
+    artifactIntegrityStatus: 'VERIFIED',
     automatedValidationStatus: 'PASSED',
     evidenceRefs: [stateSatisfied.evidence[0].id, stateSatisfied.datasets[0].id],
     manifestChecklist: [{
@@ -668,6 +669,10 @@ export function runVaultLogicTestSuite() {
     comparisonCompletedAt: '2026-12-01T10:04:00.000Z',
     humanReviewPerformed: false,
   };
+  const missingArtifactIntegrity = JSON.parse(JSON.stringify(stateSatisfied));
+  missingArtifactIntegrity.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview.artifactIntegrityStatus = 'NOT_VERIFIED';
+  const missingArtifactIntegrityCheck = canUnlockPhase5(missingArtifactIntegrity);
+  assert(missingArtifactIntegrityCheck.allowed === false && /artifact bytes/.test(missingArtifactIntegrityCheck.reason), 'Round 10 Audit', 'Unverified committed artifact bytes block Phase 5');
   const satisfiedCheck = canUnlockPhase5(stateSatisfied);
   assert(satisfiedCheck.allowed === true, 'Round 10 Audit', 'Controlled fully verified state allows Phase 5');
 
