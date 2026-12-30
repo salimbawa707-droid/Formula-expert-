@@ -5,6 +5,13 @@ import {
 import { dirname, relative, resolve, sep } from 'node:path';
 import { INITIAL_VAULT_STATE } from '../src/domain/vault/initialData.ts';
 import type { VaultState } from '../src/domain/vault/types.ts';
+import { UNIVERSAL_INGREDIENTS } from '../src/data/universalIngredientLibrary.ts';
+import { CANONICAL_PRODUCT_CATEGORY_IDS } from '../src/domain/productTaxonomy.ts';
+import { MASTER_INGREDIENT_IDENTITY_COVERAGE } from '../src/data/masterIngredientIdentityCoverage.ts';
+import { MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE } from '../src/data/masterIngredientSupplierEvidenceGate.ts';
+import { MASTER_INGREDIENT_APPLICABILITY_SCREEN } from '../src/data/masterIngredientApplicabilityScreen.ts';
+import { MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE } from '../src/data/masterIngredientDocumentEvidenceBatches.ts';
+import { INGREDIENT_CATEGORY_REVIEW_MATRIX } from '../src/data/ingredientApplicabilityReviewMatrix.ts';
 
 export interface Phase4BScopeItem {
   id: string;
@@ -13,6 +20,7 @@ export interface Phase4BScopeItem {
   sourceSha256: string;
   required: true;
   disposition: 'PINNED_REPOSITORY_BYTES';
+  metadata?: Record<string, string | null>;
 }
 
 export interface Phase4BScopeInventory {
@@ -43,6 +51,23 @@ const GATE_FILES = [
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
+function parseCsvRow(line: string): string[] {
+  const values: string[] = [];
+  let value = '';
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (char === '"') {
+      if (quoted && line[index + 1] === '"') { value += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      values.push(value); value = '';
+    } else value += char;
+  }
+  values.push(value);
+  return values;
+}
+
 function safeRelativePath(root: string, value: string): string | null {
   if (!value || value !== value.trim() || value.includes('\\') || value.startsWith('/')) return null;
   if (/^[A-Za-z]:/.test(value)) return null;
@@ -61,6 +86,7 @@ function addFile(
   id: string,
   items: Phase4BScopeItem[],
   unresolved: Phase4BScopeInventory['unresolvedReferences'],
+  metadata?: Record<string, string | null>,
 ): void {
   const absolute = safeRelativePath(root, path);
   if (!absolute) {
@@ -88,6 +114,7 @@ function addFile(
       sourceSha256: sha256(readFileSync(absolute)),
       required: true,
       disposition: 'PINNED_REPOSITORY_BYTES',
+      ...(metadata ? { metadata } : {}),
     });
   } catch {
     unresolved.push({ domain, reference: path, reason: existsSync(absolute) ? 'SOURCE_FILE_MISSING_OR_UNREADABLE' : 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE' });
@@ -184,6 +211,104 @@ export function buildPhase4BScopeInventory(
     addReferencedPaths(root, record.sourcePublicationRef, 'evidence_source_references',
       `EVIDENCE_SOURCE:${record.id}`, items, unresolvedReferences);
   }
+  // Record-level ingredient identity, category, applicability and supplier-evidence scope.
+  // Each item points to the exact canonical file bytes and carries its row key/status.
+  for (const ingredient of UNIVERSAL_INGREDIENTS) {
+    addFile(root, 'src/data/universalIngredientLibrary.ts', 'canonical_ingredient_identity_and_catalog',
+      `INGREDIENT:${ingredient.id}`, items, unresolvedReferences, {
+        name: String(ingredient.name ?? ''),
+        casNumber: ingredient.casNumber == null ? null : String(ingredient.casNumber),
+        inciName: String(ingredient.inciName ?? ''),
+        catalogClass: String(ingredient.category ?? ''),
+      });
+  }
+  for (const categoryId of CANONICAL_PRODUCT_CATEGORY_IDS) {
+    addFile(root, 'src/domain/productTaxonomy.ts', 'canonical_finished_product_categories',
+      `PRODUCT_CATEGORY:${categoryId}`, items, unresolvedReferences, { categoryId: String(categoryId) });
+  }
+  for (const row of MASTER_INGREDIENT_IDENTITY_COVERAGE) {
+    addFile(root, 'src/data/masterIngredientIdentityCoverage.ts', 'ingredient_identity_crosswalk',
+      `IDENTITY_CROSSWALK:${row.ingredientId}`, items, unresolvedReferences, {
+        ingredientId: row.ingredientId,
+        status: row.identityCoverageStatus,
+        gradeSpecificEvidenceStatus: row.gradeSpecificEvidenceStatus,
+      });
+  }
+  for (const row of MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE) {
+    addFile(root, 'src/data/masterIngredientSupplierEvidenceGate.ts', 'supplier_grade_and_lot_evidence_gate',
+      `SUPPLIER_EVIDENCE:${row.ingredientId}`, items, unresolvedReferences, {
+        ingredientId: row.ingredientId,
+        supplierTdsState: row.supplierTdsState,
+        supplierSdsState: row.supplierSdsState,
+        lotCoAState: row.lotCoAState,
+        formulaApplicabilityState: row.formulaApplicabilityState,
+        releaseDecision: row.releaseDecision,
+      });
+  }
+  for (const row of MASTER_INGREDIENT_APPLICABILITY_SCREEN) {
+    addFile(root, 'src/data/masterIngredientApplicabilityScreen.ts', 'ingredient_category_applicability_screen',
+      `APPLICABILITY:${row.ingredientId}:${row.productCategory}`, items, unresolvedReferences, {
+        ingredientId: row.ingredientId,
+        productCategory: row.productCategory,
+        disposition: row.preliminaryDisposition,
+        finalApplicability: row.finalApplicability,
+      });
+  }
+  for (const [index, row] of INGREDIENT_CATEGORY_REVIEW_MATRIX.entries()) {
+    addFile(root, 'src/data/ingredientApplicabilityReviewMatrix.ts', 'ingredient_category_evidence_review_matrix',
+      `APPLICABILITY_REVIEW:${row.ingredientId}:${row.productCategoryId}:${index + 1}`, items, unresolvedReferences, {
+        ingredientId: row.ingredientId,
+        productCategory: row.productCategoryId,
+        decision: row.decision,
+      });
+  }
+  for (const row of MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE) {
+    addFile(root, 'src/data/masterIngredientDocumentEvidenceBatches.ts', 'ingredient_document_evidence_queue',
+      `DOCUMENT_QUEUE:${row.ingredientId}`, items, unresolvedReferences, {
+        ingredientId: row.ingredientId,
+        sequence: String(row.sequence),
+        batch: String(row.batchNumber ?? ''),
+      });
+  }
+
+  // Pin every source-register row separately. This is a source/rights register,
+  // not proof that each external source is archived or licensed for commercial reuse.
+  const sourceRegisterPath = 'evidence_vault/datasets/source-register.csv';
+  try {
+    const sourceBytes = readFileSync(resolve(root, sourceRegisterPath));
+    const sourceLines = sourceBytes.toString('utf8').split(/\r?\n/).filter(Boolean);
+    const headers = parseCsvRow(sourceLines[0] ?? '');
+    for (const line of sourceLines.slice(1)) {
+      const values = parseCsvRow(line);
+      const row = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']));
+      const sourceId = String(row.source_id ?? '').trim();
+      if (!sourceId) {
+        unresolvedReferences.push({ domain: 'source_rights_and_archive_register', reference: line, reason: 'SOURCE_REGISTER_ROW_MISSING_STABLE_ID' });
+        continue;
+      }
+      addFile(root, sourceRegisterPath, 'source_rights_and_archive_register',
+        `SOURCE_REGISTER:${sourceId}`, items, unresolvedReferences, {
+          sourceId,
+          source: String(row.source ?? ''),
+          licenseStatus: String(row.license_status ?? ''),
+          archiveHashStatus: String(row.sha256_or_md5 ?? ''),
+          applicability: String(row.applicability ?? ''),
+          status: String(row.status ?? ''),
+          nextAction: String(row.next_action ?? ''),
+        });
+      const license = String(row.license_status ?? '').toUpperCase();
+      const archive = String(row.status ?? '').toUpperCase();
+      if (/REVIEW_PENDING|RESTRICTED|PROPRIETARY|COPYRIGHT|RIGHTS_FIELD_BLANK|UNKNOWN/.test(license)) {
+        unresolvedReferences.push({ domain: 'source_rights_and_archive_register', reference: sourceId, reason: `RIGHTS_DISPOSITION_REQUIRES_REVIEW:${license}` });
+      }
+      if (/NOT_ARCHIVED|NOT_MIRRORED|NOT_INGESTED|NOT_DOWNLOADED|NO_REPO_HASH|REQUEST_ONLY|ACCESS_BLOCKED/.test(archive)) {
+        unresolvedReferences.push({ domain: 'source_rights_and_archive_register', reference: sourceId, reason: `SOURCE_ARCHIVE_OR_ACCESS_GAP:${archive}` });
+      }
+    }
+  } catch {
+    unresolvedReferences.push({ domain: 'source_rights_and_archive_register', reference: sourceRegisterPath, reason: 'SOURCE_REGISTER_MISSING_OR_UNREADABLE' });
+  }
+
   for (const record of state.datasets) {
     addRegistry('canonical_dataset_register', `DATASET:${record.id}`);
     addReferencedPaths(root, record.localFileReference, 'dataset_raw_and_derived_files',
