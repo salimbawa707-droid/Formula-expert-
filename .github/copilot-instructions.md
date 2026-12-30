@@ -18,7 +18,7 @@ Review this repository as a scientific detergent-formulation system with a produ
 ## Phase 4B and AI review governance
 - Preserve the approved AI-only dual-pass route: Pass A SOURCE_FIRST_TRANSCRIPTION, then Pass B INDEPENDENT_SOURCE_RECHECK.
 - Pass A and Pass B must declare different AI reviewer tools/providers, distinct execution IDs, distinct session IDs, distinct method-specific prompt artifacts and hashes, and valid timezone-aware chronology.
-- Both passes must pin the same complete source manifest and protocol. Pass B's input bundle must contain only the pinned manifest and must explicitly exclude Pass A's result artifact.
+- Both passes must pin the same complete source manifest and protocol. Pass B's input bundle must contain only the pinned manifest. Pass B must not read or use Pass A's prompt, result, receipt, output, comparison, or discrepancy ledger.
 - Recompute SHA-256 from committed bytes. Validate result/receipt metadata against the persisted pass record. Do not trust submitted coverage percentages; derive coverage from the manifest and both reviewed-item ledgers.
 - Record disagreements in the discrepancy ledger. Do not silently choose a value or mark a discrepancy resolved without a traceable resolution.
 - Receipt metadata documents declared process; it does not cryptographically prove a provider's hidden context or that an execution actually occurred.
