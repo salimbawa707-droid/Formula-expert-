@@ -31,6 +31,7 @@ import { CollaborativeFormulaRoomModal } from './components/collaborative/Collab
 import { calculateLabAlignmentScore } from './utils/labEvidenceEngine';
 import { FORMULAS } from './data/formulas';
 import { normalizeProductCategory } from './domain/productTaxonomy';
+import { normalizePersistedFormulaIngredient } from './utils/persistedFormulaHydration';
 import { getDefaultActiveMatter } from './utils/activeMatterEngine';
 
 import AccountMenu from './components/AccountMenu';
@@ -522,26 +523,7 @@ export default function App() {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object" && Array.isArray(parsed.ingredients) && parsed.ingredients.length > 0) {
           const rawIngs = parsed.ingredients;
-          const normalizedIngs = rawIngs.map((ing: any, idx: number) => {
-            const pct = ing.percentage ?? ing.percent ?? ing.percentageInFormula ?? 0;
-            const activePct = ing.activeMatterPct ?? ing.activePercent ?? ing.purity ?? ing.activeMatterPurity;
-            const hlbVal = ing.hlbValue ?? ing.hlb;
-            return {
-              ...ing,
-              id: ing.id || `ing-${idx}`,
-              name: ing.name || `Ingredient ${idx + 1}`,
-              percentage: Number(pct),
-              percent: Number(pct),
-              activeMatterPct: activePct !== undefined && activePct !== null ? Number(activePct) : undefined,
-              activePercent: activePct !== undefined && activePct !== null ? Number(activePct) : undefined,
-              hlbValue: hlbVal !== undefined && hlbVal !== null ? Number(hlbVal) : undefined,
-              hlb: hlbVal !== undefined && hlbVal !== null ? Number(hlbVal) : undefined,
-              costPerKg: (ing.costPerKg !== undefined && ing.costPerKg !== null && !isNaN(Number(ing.costPerKg)))
-                ? Number(ing.costPerKg)
-                : null,
-              role: ing.role || ing.function || 'Component',
-            };
-          });
+          const normalizedIngs = rawIngs.map(normalizePersistedFormulaIngredient);
           return {
             id: parsed.id || `active-${Date.now()}`,
             name: parsed.name || parsed.formulaName || "Active Formula",
