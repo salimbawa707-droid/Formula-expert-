@@ -35,7 +35,7 @@ export interface FormulaChatContext {
   waterHardnessPpm?: number | null;
   ingredients?: Array<{
     name: string;
-    percentage?: number;
+    percentage?: number | null;
     activeMatterPct?: number;
     role?: string;
     costPerKg?: number | null;
