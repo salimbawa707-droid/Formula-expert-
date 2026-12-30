@@ -60,6 +60,45 @@ function safeVaultPath(rootDir: string, reference: string): string {
   return realCandidate;
 }
 
+/** Resolve a repository-relative source file without following symlinks or allowing traversal. */
+function safeSourcePath(rootDir: string, reference: string): string {
+  if (typeof reference !== 'string' || reference.trim() !== reference || reference.length === 0 ||
+      reference.includes('\\\\') || isAbsolute(reference) ||
+      /^[A-Za-z]:/.test(reference) ||
+      reference.split('/').some(segment => segment === '' || segment === '.' || segment === '..')) {
+    throw new Error(`Source reference is not a safe repository-relative path: ${String(reference)}`);
+  }
+  const root = realpathSync(rootDir);
+  const absolute = resolve(root, reference);
+  const rel = relative(root, absolute);
+  if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) {
+    throw new Error(`Source reference escapes the repository root: ${reference}`);
+  }
+  let current = root;
+  for (const segment of rel.split(sep).filter(Boolean)) {
+    current = resolve(current, segment);
+    const stat = lstatSync(current);
+    if (stat.isSymbolicLink()) throw new Error(`Source symlinks are not permitted: ${reference}`);
+  }
+  const realCandidate = realpathSync(current);
+  const realRel = relative(root, realCandidate);
+  if (isAbsolute(realRel) || realRel === '..' || realRel.startsWith(`..${sep}`)) {
+    throw new Error(`Resolved source reference escapes the repository root: ${reference}`);
+  }
+  if (!lstatSync(realCandidate).isFile()) throw new Error(`Source reference is not a regular file: ${reference}`);
+  return realCandidate;
+}
+
+function readPinnedSource(root: string, ref: string, expectedHash: string, label: string): Buffer {
+  if (!/^[a-f0-9]{64}$/i.test(expectedHash)) throw new Error(${label} SHA-256 is invalid.);
+  const path = safeSourcePath(root, ref);
+  const bytes = readFileSync(path);
+  if (sha256(bytes) !== expectedHash.toLowerCase()) {
+    throw new Error(${label} source SHA-256 does not match repository file bytes: ${ref}`);
+  }
+  return bytes;
+}
+
 function readPinned(root: string, ref: string, expectedHash: string, label: string): Buffer {
   if (!/^[a-f0-9]{64}$/i.test(expectedHash)) throw new Error(`${label} SHA-256 is invalid.`);
   const path = safeVaultPath(root, ref);
@@ -91,6 +130,11 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
         typeof item.required !== 'boolean' || typeof item.sourceSha256 !== 'string' ||
         !/^[a-f0-9]{64}$/i.test(item.sourceSha256))) {
     throw new Error('Pinned source manifest checklist has duplicate IDs or invalid item metadata.');
+  }
+  // Verify every manifest source against the actual repository file bytes.
+  // A syntactically valid SHA-256 string alone is not evidence of source pinning.
+  for (const item of manifest.items) {
+    readPinnedSource(root, item.sourceRef, item.sourceSha256, `Manifest item ${item.id}`);
   }
   const bundleKeys = Object.keys(bundle).sort();
   if (JSON.stringify(bundleKeys) !== JSON.stringify(['included_artifacts', 'source_manifest_sha256'])) {
