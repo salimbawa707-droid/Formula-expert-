@@ -17,6 +17,8 @@ const passA = {
   method: 'SOURCE_FIRST_TRANSCRIPTION' as const,
   reviewerModel: 'test-model-A',
   executionId: 'execution-A',
+  sessionId: 'session-A',
+  promptRef: 'evidence_vault/ai_review/pass-a/prompt.md',
   startedAt: '2026-12-01T10:00:00Z',
   completedAt: '2026-12-01T10:05:00Z',
   sourceManifestRef: manifestRef,
@@ -30,6 +32,8 @@ const passB = {
   method: 'INDEPENDENT_SOURCE_RECHECK' as const,
   reviewerModel: 'test-model-B',
   executionId: 'execution-B',
+  sessionId: 'session-B',
+  promptRef: 'evidence_vault/ai_review/pass-b/prompt.md',
   startedAt: '2026-12-01T10:06:00Z',
   completedAt: '2026-12-01T10:10:00Z',
   sourceManifestRef: manifestRef,
@@ -49,13 +53,21 @@ function put(ref: string, value: string): string {
 function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
   const manifestHash = hash(manifestBytes);
   const protocolHash = hash(protocolBytes);
+  const promptText = `Pinned ${seed.method} review prompt for ${seed.reviewerModel}.`;
+  const promptHash = put(seed.promptRef, promptText);
   const input = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
   const inputHash = put(seed.inputBundleRef, input);
-  const result = JSON.stringify({ execution_id: seed.executionId, reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  const result = JSON.stringify({
+    execution_id: seed.executionId,
+    session_id: seed.sessionId,
+    model: seed.reviewerModel,
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  });
   const resultHash = put(seed.resultArtifactRef, result);
   const record: AIReviewPassRecord = {
     ...seed,
     sourceManifestSha256: manifestHash,
+    promptSha256: promptHash,
     inputBundleSha256: inputHash,
     protocolVersionHash: protocolHash,
     resultSha256: resultHash,
@@ -64,8 +76,12 @@ function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
   };
   const receipt = JSON.stringify({
     executionId: record.executionId,
+    sessionId: record.sessionId,
+    model: record.reviewerModel,
     startedAt: record.startedAt,
     completedAt: record.completedAt,
+    promptRef: record.promptRef,
+    promptSha256: record.promptSha256,
     inputBundleSha256: record.inputBundleSha256,
     protocolVersionHash: record.protocolVersionHash,
     sourceManifestSha256: record.sourceManifestSha256,
