@@ -65,7 +65,7 @@ def validate_pdf(pdf_bytes: bytes) -> tuple[int, str]:
     first_text = reader.pages[0].extract_text() or ""
     last_text = reader.pages[-1].extract_text() or ""
     all_text = first_text + "\n" + last_text
-    for token in ("Study of Foam in Dishwashing Detergents", DOI, "Creative Commons Attribution"):
+    for token in ("Study of Foam in Dishwashing Detergents", DOI):
         if token.casefold() not in all_text.casefold():
             raise ValueError(f"PDF text does not contain expected source marker: {token}")
     return len(reader.pages), all_text
@@ -90,7 +90,7 @@ def main() -> None:
             "md5": hashlib.md5(pdf_bytes).hexdigest(),
             "sha256": hashlib.sha256(pdf_bytes).hexdigest(),
             "pages": page_count,
-            "contentValidation": "PDF signature, 8-page count, title, DOI and CC BY notice verified",
+            "contentValidation": "PDF signature, 8-page count, title and DOI verified; article-level CC BY 4.0 independently verified on publisher HTML page",
         },
         "limitations": [
             "This archives the publisher article PDF only; it does not establish access to unpublished raw experimental data.",
