@@ -90,7 +90,7 @@ function addFile(
       disposition: 'PINNED_REPOSITORY_BYTES',
     });
   } catch {
-    unresolved.push({ domain, reference: path, reason: 'SOURCE_FILE_MISSING_OR_UNREADABLE' });
+    unresolved.push({ domain, reference: path, reason: existsSync(absolute) ? 'SOURCE_FILE_MISSING_OR_UNREADABLE' : 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE' });
   }
 }
 
@@ -127,7 +127,7 @@ function addReferencedPaths(
   const matches = raw.match(/(?:^|[;\s])((?:evidence_vault|src|scripts|\.github)\/[A-Za-z0-9._/-]+)/g) ?? [];
   const refs = [...new Set(matches.map(value => value.trim().replace(/^;/, '').replace(/\/$/, '')))];
   if (refs.length === 0) {
-    unresolved.push({ domain, reference: raw, reason: 'NO_EXACT_REPOSITORY_FILE_REFERENCE_EXTRACTED' });
+    unresolved.push({ domain, reference: raw, reason: /^https?:\\/\\//i.test(raw)\n      ? 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'\n      : 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING' });
     return;
   }
   for (const [index, ref] of refs.entries()) {
@@ -142,7 +142,7 @@ function addReferencedPaths(
           addFile(root, ref, domain, `${idPrefix}:${index + 1}`, items, unresolved);
         }
       } catch {
-        unresolved.push({ domain, reference: ref, reason: 'SOURCE_FILE_MISSING_OR_UNREADABLE' });
+        unresolved.push({ domain, reference: ref, reason: existsSync(absolute) ? 'SOURCE_FILE_MISSING_OR_UNREADABLE' : 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE' });
       }
     }
   }
@@ -295,7 +295,7 @@ function main(): void {
   const outputArg = process.argv.find(arg => arg.startsWith('--output='));
   const outputPath = outputArg?.slice('--output='.length) ??
     'evidence_vault/forensic_reports/generated/PHASE4B_SCOPE_INVENTORY_PARTIAL.json';
-  const inventory = buildPhase4BScopeInventory(process.cwd(), INITIAL_VAULT_STATE, { outputPath });
+  const sourceCommit = process.env.GITHUB_SHA && /^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA)\n    ? process.env.GITHUB_SHA.toLowerCase()\n    : null;\n  const inventory = buildPhase4BScopeInventory(process.cwd(), INITIAL_VAULT_STATE, { outputPath, sourceCommit });
   const absoluteOutput = resolve(process.cwd(), outputPath);
   // The generator output is intentionally excluded from its own source enumeration.
   mkdirSync(dirname(absoluteOutput), { recursive: true });
