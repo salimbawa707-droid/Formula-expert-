@@ -20,6 +20,7 @@ export interface Phase4BScopeItem {
   sourceSha256: string;
   required: true;
   disposition: 'PINNED_REPOSITORY_BYTES';
+  metadata?: Record<string, string | null>;
 }
 
 export interface Phase4BScopeInventory {
@@ -85,6 +86,7 @@ function addFile(
   id: string,
   items: Phase4BScopeItem[],
   unresolved: Phase4BScopeInventory['unresolvedReferences'],
+  metadata?: Record<string, string | null>,
 ): void {
   const absolute = safeRelativePath(root, path);
   if (!absolute) {
@@ -112,6 +114,7 @@ function addFile(
       sourceSha256: sha256(readFileSync(absolute)),
       required: true,
       disposition: 'PINNED_REPOSITORY_BYTES',
+      ...(metadata ? { metadata } : {}),
     });
   } catch {
     unresolved.push({ domain, reference: path, reason: existsSync(absolute) ? 'SOURCE_FILE_MISSING_OR_UNREADABLE' : 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE' });
