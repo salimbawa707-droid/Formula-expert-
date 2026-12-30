@@ -1156,7 +1156,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
         'The authors state commercial AES, AE, and MEA grades have broad EO distributions; average EO units are treated as representative values.',
         'Direct three-component comparisons focus on C12MEA(2) and C12AE(20); this is not an exhaustive comparison of nonionic surfactants.',
         'Table 2 values are dynamic surface-tension decrease rates in the model composition. Table 3 values are from separate nonionic-only solutions at different concentrations/temperatures and must not be compared as if they were the same experiment.',
-        'The publisher PDF (922,286 bytes; SHA-256 6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16) is preserved in CI artifact 18259503147 from workflow run 52797026884, expiring 2027-03-30; it is not yet pinned as a persistent Git binary.',
+        'The publisher PDF (922,286 bytes; SHA-256 6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16) is preserved in CI artifact 18260835061 from workflow run 52796776940, expiring 2027-03-30; it is not yet pinned as a persistent Git binary.',
         'The source page reports no supplementary material; raw time-series and replicate-level files were not supplied.',
         'The article does not provide a raw, complete formula mass balance for the model composition table; water balance is not enumerated there.',
       ],
