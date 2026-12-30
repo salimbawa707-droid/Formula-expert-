@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import {
-  existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync,
+  existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync,
 } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { INITIAL_VAULT_STATE } from '../src/domain/vault/initialData.ts';
 import type { VaultState } from '../src/domain/vault/types.ts';
 
@@ -298,6 +298,7 @@ function main(): void {
   const inventory = buildPhase4BScopeInventory(process.cwd(), INITIAL_VAULT_STATE, { outputPath });
   const absoluteOutput = resolve(process.cwd(), outputPath);
   // The generator output is intentionally excluded from its own source enumeration.
+  mkdirSync(dirname(absoluteOutput), { recursive: true });
   writeFileSync(absoluteOutput, `${JSON.stringify(inventory, null, 2)}\n`);
   console.log(JSON.stringify({
     status: inventory.status,
