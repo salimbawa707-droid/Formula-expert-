@@ -1813,7 +1813,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
       name: 'PhDat aqueous surfactant phase behavior by temperature and composition (Figshare item 29071202 v4)',
       evidenceId: 'EVD-007',
       originalDatasetUrl: 'https://api.figshare.com/v2/articles/29071202',
-      localFileReference: 'Raw PhDat.json (112,738,787 bytes; MD5 cbad98c7b20313586fb4183a4e88e539; SHA-256 748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3) is in verified CI artifact 18257118238 from run 52791441885 (head a31ce3aed614edea56650dac8b39a38d51963098; expires 2027-03-30); source bytes are not committed to Git and still require durable archival.',
+      localFileReference: 'evidence_vault/datasets/phdat/data-manifest.json; raw PhDat.json (112,738,787 bytes; MD5 cbad98c7b20313586fb4183a4e88e539; SHA-256 748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3) is verified in CI artifact 18257118238 from run 52791441885 (expires 2027-03-30); raw source bytes are not committed to Git and still require durable archival.',
       sha256Hash: '748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3',
       actualRowCount: 143,
       actualColumnCount: null,
