@@ -120,7 +120,12 @@ export class EquilibriumSystem {
         totalCl += ing.molarity;
         totalStrongAcidMoles += ing.molarity;
       } else if (sp.speciesId === 'sulfuric_acid') {
-        totalSO4 += ing.molarity;
+        // H2SO4's first proton is effectively fully dissociated, but HSO4-
+        // undergoes a finite second dissociation (pKa2 ≈ 1.99).
+        // Keep the diprotic family in equilibrium speciation instead of
+        // forcing both protons and SO4(2-) to be fully dissociated.
+        familyMolarities[sp.speciesId] = familyMolarities[sp.speciesId] ?? { definition: sp, totalMolarity: 0 };
+        familyMolarities[sp.speciesId].totalMolarity += ing.molarity;
         totalStrongAcidMoles += ing.molarity * 2;
       } else if (sp.speciesId === 'nitric_acid') {
         strongNeg += ing.molarity;
@@ -131,8 +136,11 @@ export class EquilibriumSystem {
         totalStrongAcidMoles += ing.molarity;
         strongIons.push({ concentrationMolar: ing.molarity, charge: -1 });
       } else if (sp.speciesId === 'sodium_bisulfate') {
+        // NaHSO4 supplies Na+ and HSO4-. The latter is a monoprotic acid
+        // family whose starting species already carries formal charge -1.
         totalNa += ing.molarity;
-        totalSO4 += ing.molarity;
+        familyMolarities[sp.speciesId] = familyMolarities[sp.speciesId] ?? { definition: sp, totalMolarity: 0 };
+        familyMolarities[sp.speciesId].totalMolarity += ing.molarity;
         totalStrongAcidMoles += ing.molarity;
       } else if (sp.speciesId === 'methanesulfonic_acid') {
         strongNeg += ing.molarity;
@@ -253,7 +261,7 @@ export class EquilibriumSystem {
           for (let k = 0; k < alphas.length; k++) {
             const frac = alphas[k];
             const c_k = totalMolarity * frac;
-            const charge = -k;
+            const charge = (sp.baseCharge ?? 0) - k;
 
             if (charge !== 0 && c_k > 0) {
               familyNegCharge += Math.abs(charge) * c_k;
@@ -261,7 +269,11 @@ export class EquilibriumSystem {
             }
 
             let sName = `H${alphas.length - 1 - k}A^(${charge})`;
-            if (sp.family === 'CARBONATE') {
+            if (sp.speciesId === 'sulfuric_acid') {
+              sName = k === 0 ? 'H2SO4 (Sulfuric Acid)' : (k === 1 ? 'HSO4- (Bisulfate)' : 'SO4(2-) (Sulfate)');
+            } else if (sp.speciesId === 'sodium_bisulfate') {
+              sName = k === 0 ? 'HSO4- (Bisulfate)' : 'SO4(2-) (Sulfate)';
+            } else if (sp.family === 'CARBONATE') {
               sName = k === 0 ? 'H2CO3 / CO2(aq)' : (k === 1 ? 'HCO3- (Bicarbonate)' : 'CO3(2-) (Carbonate)');
             } else if (sp.family === 'CITRATE') {
               sName = k === 0 ? 'H3Cit (Citric Acid)' : (k === 1 ? 'H2Cit- (Monovalent)' : (k === 2 ? 'HCit(2-) (Divalent)' : 'Cit(3-) (Citrate)'));
