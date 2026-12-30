@@ -92,3 +92,14 @@ Negative tests must reject:
 8. discrepancy comparison before both result artifacts exist.
 
 The validator must remain safe when the persisted canonical review state is IN_PROGRESS with no review artifacts. In that state, it reports the gate as not closed and does not demand or fabricate future artifacts.
+
+
+## 8. Laboratory competence and accreditation evidence
+
+The laboratory-evidence route follows the scientific policy's ISO/IEC 17025 requirements. For critical raw-material and finished-formula tests, prefer a laboratory accredited by a recognized national accreditation body that is an ILAC MRA signatory, with the exact analyte/property, matrix and method within its current scope. For Indian laboratories, verify the current NABL certificate and scope schedule; do not infer scope from a logo or general accreditation claim.
+
+The review record must pin the laboratory legal identity, certificate number, issuing accreditation body, validity on the test date, site, scope schedule and any subcontracting. If scope coverage is absent or uncertain, classify it as `SCOPE_NOT_VERIFIED`; if a competent but non-accredited laboratory is used, label it `NOT_ACCREDITED_FOR_SCOPE` and retain validation, calibration traceability, QC, replicates and uncertainty evidence. Neither status may be represented as accredited testing.
+
+The test report must preserve sample/lot identity, sampling and preparation, exact method revision and deviations, analyte/matrix, units and basis, conditions, raw/replicate data where available, measured results separately from limits, uncertainty/precision, QC, dates, authorized signatory and accreditation-scope reference. Finished-formula test protocols must predefine matrix, water hardness, dosage, temperature, wash conditions, controls, endpoints, replicates and acceptance criteria.
+
+A standard method is not a result; accreditation is not proof that a particular sample passed; and a raw-material CoA is not finished-formula validation. Missing scope or method applicability remains open and fails closed. No accreditation, laboratory test, result, or certification may be fabricated by either AI review pass.
