@@ -41,10 +41,6 @@ try {
       licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
       sourcePublicationRef: 'https://example.invalid/paper',
     }],
-    inventoryMetrics: [],
-    historicalReconciliations: [],
-    daviesActivityModels: [],
-    surfactantPhaseProperties: [],
     prompts: [],
     pricingRecords: [{ ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' }],
     inventoryMetrics: [{ id: 'METRIC-TEST', sourceReference: 'evidence_vault/forensic_reports/metric.md' }],
@@ -81,6 +77,11 @@ try {
   assert.equal(inventory.scope, 'NOT_YET_PHASE_4B_COMPLETE');
   assert.ok(inventory.items.some(item => item.id === 'EVIDENCE:EVD-TEST'));
   assert.ok(inventory.items.some(item => item.id === 'DATASET:DATA-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'INVENTORY_METRIC:METRIC-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'HISTORICAL_RECONCILIATION:HIST-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'DAVIES_MODEL:DAVIES-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'SURFACTANT_PROPERTY:SURF-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'PRICING:ING-TEST'));
   assert.ok(inventory.items.some(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv'));
   const raw = inventory.items.find(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv');
   assert.ok(raw);
