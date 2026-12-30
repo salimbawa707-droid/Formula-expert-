@@ -1,4 +1,6 @@
-# Scientific Policy Assessment: AI-Assisted Source Verification as an Alternative to Mandatory Second-Human Review for Low-Volume Published Scientific Tables
+# Historical Scientific Policy Assessment: AI-Assisted Source Verification vs. Second-Human Review
+
+> **Historical / superseded — 2026-12-31.** This 2026-10-23 assessment records the earlier proposal and its rationale. The repository owner later approved the AI-only dual-pass governance route for Phase 4B; this document is retained as decision history, not as the active acceptance policy. The current requirements are in `docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md` and `evidence_vault/review_workbooks/PUSIC_2006_INDEPENDENT_REVIEW_PROTOCOL.md`.
 
 **Document Identifier:** `PHASE4B_AI_ASSISTED_VERIFICATION_POLICY_ASSESSMENT.md`  
 **Evaluation Target:** Pušić et al. (2006), Tables 5–8, $R_{460\text{ nm}}$ Remission Readings (144 numeric cells)  
