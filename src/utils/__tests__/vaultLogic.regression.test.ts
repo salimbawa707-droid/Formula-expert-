@@ -679,6 +679,24 @@ export function runVaultLogicTestSuite() {
   const satisfiedCheck = canUnlockPhase5(stateSatisfied);
   assert(satisfiedCheck.allowed === true, 'Round 10 Audit', 'Controlled fully verified state allows Phase 5');
 
+  const missingSessionSchema = JSON.parse(JSON.stringify(stateSatisfied));
+  delete missingSessionSchema.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview.reviewPasses[0].sessionId;
+  const missingSessionValidation = validateAndParseVaultJSON(JSON.stringify(missingSessionSchema));
+  assert(
+    missingSessionValidation.valid === false,
+    'Phase 4B AI Receipt Schema',
+    'Reject pass records without a session ID'
+  );
+
+  const missingPromptSchema = JSON.parse(JSON.stringify(stateSatisfied));
+  delete missingPromptSchema.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview.reviewPasses[1].promptSha256;
+  const missingPromptValidation = validateAndParseVaultJSON(JSON.stringify(missingPromptSchema));
+  assert(
+    missingPromptValidation.valid === false,
+    'Phase 4B AI Receipt Schema',
+    'Reject pass records without a pinned prompt hash'
+  );
+
   const assertInvalidReviewTimestamp = (
     timestamp: string,
     field: 'startedAt' | 'completedAt' | 'comparisonCompletedAt',
