@@ -251,9 +251,9 @@ export function buildPhase4BScopeInventory(
         finalApplicability: row.finalApplicability,
       });
   }
-  for (const row of INGREDIENT_CATEGORY_REVIEW_MATRIX) {
+  for (const [index, row] of INGREDIENT_CATEGORY_REVIEW_MATRIX.entries()) {
     addFile(root, 'src/data/ingredientApplicabilityReviewMatrix.ts', 'ingredient_category_evidence_review_matrix',
-      `APPLICABILITY_REVIEW:${row.ingredientId}:${row.productCategoryId}`, items, unresolvedReferences, {
+      `APPLICABILITY_REVIEW:${row.ingredientId}:${row.productCategoryId}:${index + 1}`, items, unresolvedReferences, {
         ingredientId: row.ingredientId,
         productCategory: row.productCategoryId,
         decision: row.decision,
