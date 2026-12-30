@@ -1270,6 +1270,8 @@ export function calculateAlkaliConsumption(ingredients: FormulationIngredient[])
   let totalBaseEquivalents = 0;
   const freePercentages: Record<string, number> = {};
   let hasInsufficientData = false;
+  let hasUnverifiedAssay = false;
+  const unverifiedAssayNames = new Set<string>();
 
   const ingredientDetails = safeIngs.map(ing => {
     const name = ing?.name || '';
@@ -1288,6 +1290,10 @@ export function calculateAlkaliConsumption(ingredients: FormulationIngredient[])
       const eqResult = calculateReactiveEquivalents(profile, pct);
       if (eqResult.status === 'INSUFFICIENT_DATA') {
         hasInsufficientData = true;
+      }
+      if (eqResult.evidenceLevel >= 5 || profile.assay.sourceType === 'SOURCE_UNVERIFIED') {
+        hasUnverifiedAssay = true;
+        unverifiedAssayNames.add(name || 'Unknown ingredient');
       }
       eq = eqResult.totalReactiveEquivalents ?? 0;
     }
@@ -1337,7 +1343,7 @@ export function calculateAlkaliConsumption(ingredients: FormulationIngredient[])
     sourceEngine: "AlkaliConsumptionEngine",
     engineVersion: "3.0",
     freePercentages,
-    confidence: hasInsufficientData ? 0 : 100,
+    confidence: hasInsufficientData || hasUnverifiedAssay ? 0 : 100,
     confidenceClassification: "STOICHIOMETRIC_ESTIMATE",
     labValidationStatus: "LAB_VALIDATION_NONE",
     inputBasis: "DETERMINISTIC_STOICHIOMETRIC_REACTIVE_EQUIVALENTS",
@@ -1347,7 +1353,8 @@ export function calculateAlkaliConsumption(ingredients: FormulationIngredient[])
     ],
     limitations: [
       "Assumes pure stoichiometric reaction based on declared or matched active content.",
-      "Does not account for non-ideal aqueous equilibrium thermodynamic speciation under diverse solvent conditions."
+      "Does not account for non-ideal aqueous equilibrium thermodynamic speciation under diverse solvent conditions.",
+      ...(hasUnverifiedAssay ? [`Unverified assay input (${Array.from(unverifiedAssayNames).join(', ')}) is scenario-only; confidence is not upgraded to verified or CoA-backed.`] : [])
     ]
   };
 }
