@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { runN2AcidBaseDataFoundationTestSuite } from '../src/utils/__tests__/p2PhaseN2AcidBaseDataFoundation.regression.test.ts';
 import { mapFormulationIngredientToPHEngineInput } from '../src/utils/pHEngineAdapter.ts';
+import { calculateAlkaliConsumption } from '../src/utils/calculators.ts';
+import { StoichiometricNeutralizationEngine } from '../src/domain/ph/stoichiometricNeutralizationEngine.ts';
 
 const result = runN2AcidBaseDataFoundationTestSuite();
 assert.equal(result.failed, 0, 'acid/base provenance regression suite must pass');
@@ -28,5 +30,24 @@ assert.equal(mapped.activeMatterEvidenceId, 'evidence-labsa-tds-2026');
 assert.equal(mapped.activeMatterEvidenceUrl, evidenceUrl);
 assert.equal(mapped.activeMatterEvidenceSourceType, 'MANUFACTURER_TDS');
 assert.equal(mapped.provenance?.verificationStatus, 'VERIFIED');
+
+const scenarioIngredients = [
+  { name: 'LABSA Custom Batch', percentage: 10, activeMatterPct: 94.5, activeMatterInputSource: 'USER_ENTERED' as const },
+  { name: 'Caustic Soda Lye 50%', percentage: 2, activeMatterPct: 50, activeMatterInputSource: 'USER_ENTERED' as const }
+];
+
+const neutralization = StoichiometricNeutralizationEngine.evaluatePrimaryNeutralization(scenarioIngredients, 100);
+assert.ok(
+  neutralization.value.warnings.some(w => /scenario input/i.test(w)),
+  'stoichiometric neutralization must disclose unverified assays as scenario-only'
+);
+assert.equal(neutralization.maturity, 'MODEL_PREDICTION');
+
+const alkaliConsumption = calculateAlkaliConsumption(scenarioIngredients);
+assert.equal(alkaliConsumption.confidence, 0, 'unverified explicit assays must not receive 100% confidence');
+assert.ok(
+  alkaliConsumption.limitations.some(w => /scenario-only/i.test(w)),
+  'alkali-consumption result must disclose unverified assay limitations'
+);
 
 console.log('test-p0-ph-assay-provenance: acid/base evidence classification and pH adapter provenance checks passed.');
