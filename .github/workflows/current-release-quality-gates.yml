@@ -171,6 +171,20 @@ jobs:
       - name: Test Phase 4B AI review execution provenance
         run: bun run scripts/test-phase4b-ai-review-artifacts.ts
 
+      - name: Test Phase 4B scope inventory generator
+        run: bun run scripts/test-phase4b-scope-inventory.ts
+
+      - name: Generate Phase 4B partial scope inventory
+        run: bun run scripts/generate-phase4b-scope-inventory.ts
+
+      - name: Upload Phase 4B partial scope inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4b-partial-scope-inventory-${{ github.sha }}
+          path: evidence_vault/forensic_reports/generated/PHASE4B_SCOPE_INVENTORY_PARTIAL.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Run server security and Firestore rules contract regressions
         run: bun run src/utils/__tests__/serverSecurityAndTruthfulHealth.test.ts
 

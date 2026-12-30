@@ -76,6 +76,8 @@ function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
   record.executionReceiptSha256 = put(record.executionReceiptRef, receipt);
   return record;
 }
+put('evidence_vault/source-1.pdf', 'source-1');
+put('evidence_vault/source-2.pdf', 'source-2');
 const manifestItems = [
   { id: 'ITEM-1', sourceRef: 'evidence_vault/source-1.pdf', sourceSha256: hash('source-1'), required: true },
   { id: 'ITEM-2', sourceRef: 'evidence_vault/source-2.pdf', sourceSha256: hash('source-2'), required: true },
@@ -125,8 +127,39 @@ try {
   const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
 
+  // Manifest item hashes must bind to actual source-file bytes, not merely be valid hex.
+  put('evidence_vault/source-1.pdf', 'tampered-source-1');
+  const changedSource = validateAIReviewArtifacts(baseReview, root);
+  assert.equal(changedSource.valid, false);
+  assert.match(changedSource.errors.join('; '), /source SHA-256 does not match repository file bytes/);
+  put('evidence_vault/source-1.pdf', 'source-1');
+
+  // Source references reject symlinks even when their target remains inside the temp root.
+  const sourceOutside = join(root, 'source-outside.pdf');
+  writeFileSync(sourceOutside, 'source-1');
+  symlinkSync(sourceOutside, join(root, 'evidence_vault', 'source-link.pdf'));
+  const linkedSourceReview = {
+    ...baseReview,
+    manifestChecklist: [{ ...manifestItems[0], sourceRef: 'evidence_vault/source-link.pdf' }, manifestItems[1]],
+  };
+  const linkedManifestBytes = JSON.stringify({ scope: 'PHASE_4B_COMPLETE', items: linkedSourceReview.manifestChecklist });
+  const linkedManifestHash = put(manifestRef, linkedManifestBytes);
+  const linkedPasses = baseReview.reviewPasses.map(pass => ({ ...pass, sourceManifestSha256: linkedManifestHash }));
+  const linkedSource = validateAIReviewArtifacts({
+    ...linkedSourceReview,
+    reviewPasses: linkedPasses,
+  }, root);
+  assert.equal(linkedSource.valid, false);
+  assert.match(linkedSource.errors.join('; '), /Source symlinks are not permitted/);
+
+  // Restore the canonical manifest and source-manifest hash after the negative fixture.
+  const restoredManifestHash = put(manifestRef, manifestBytes);
+  const restoredPasses = baseReview.reviewPasses.map(pass => ({ ...pass, sourceManifestSha256: restoredManifestHash }));
+  const canonicalBaseReview = { ...baseReview, reviewPasses: restoredPasses };
+
+
   const inProgress = validateAIReviewArtifacts({
-    ...baseReview, status: 'IN_PROGRESS', scope: 'PARTIAL_SUBGATE',
+    ...canonicalBaseReview, status: 'IN_PROGRESS', scope: 'PARTIAL_SUBGATE',
     coveragePct: 0, unresolvedDiscrepancyCount: 0, sourceHashesPinned: false,
     automatedValidationStatus: 'NOT_RUN', evidenceRefs: [], manifestChecklist: [],
     discrepancyLedger: [], reviewPasses: [], comparisonArtifactRef: null,
@@ -136,13 +169,13 @@ try {
   assert.equal(inProgress.skipped, true);
 
   const duplicateExecution = validateAIReviewArtifacts({
-    ...baseReview, reviewPasses: [a, { ...b, executionId: a.executionId }],
+    ...canonicalBaseReview, reviewPasses: [a, { ...b, executionId: a.executionId }],
   }, root);
   assert.equal(duplicateExecution.valid, false);
   assert.match(duplicateExecution.errors.join('; '), /distinct, non-empty execution IDs/);
 
   const missingExecution = validateAIReviewArtifacts({
-    ...baseReview, reviewPasses: [a, { ...b, executionId: '  ' }],
+    ...canonicalBaseReview, reviewPasses: [a, { ...b, executionId: '  ' }],
   }, root);
   assert.equal(missingExecution.valid, false);
 
@@ -304,7 +337,7 @@ try {
   assert.equal(symlinkEscape.valid, false);
   assert.match(symlinkEscape.errors.join('; '), /Symbolic links are not permitted/);
 
-  console.log('Phase 4B AI review execution provenance tests: 15/15 PASS');
+  console.log('Phase 4B AI review execution provenance tests: source-byte pinning checks added; all assertions passed.');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { buildPhase4BScopeInventory } from './generate-phase4b-scope-inventory.ts';
+import type { VaultState } from '../src/domain/vault/types.ts';
+
+const root = mkdtempSync(resolve(tmpdir(), 'phase4b-scope-inventory-'));
+try {
+  const files = [
+    'src/domain/vault/initialData.ts',
+    'src/domain/vault/schemaDefaults.ts',
+    'src/domain/vault/types.ts',
+    'src/utils/vault/phase4bAIReview.ts',
+    'src/utils/vault/vaultLogic.ts',
+    'src/utils/vault/evidenceVaultIntegrityValidator.ts',
+    'scripts/validate-phase4b-ai-review-artifacts.ts',
+    'scripts/test-phase4b-ai-review-artifacts.ts',
+    'scripts/test_validate_phase4b_ai_execution_receipts.py',
+    'scripts/validate_phase4b_ai_execution_receipts.py',
+    '.github/workflows/current-release-quality-gates.yml',
+    'src/domain/engine.ts',
+    'evidence_vault/forensic_reports/license.md',
+    'evidence_vault/forensic_reports/audit.md',
+    'evidence_vault/forensic_reports/metric.md',
+    'evidence_vault/forensic_reports/history.md',
+    'evidence_vault/forensic_reports/davies.md',
+    'evidence_vault/forensic_reports/surfactant.md',
+    'evidence_vault/forensic_reports/pricing.md',
+    'evidence_vault/datasets/sample/raw.csv',
+  ];
+  for (const path of files) {
+    const absolute = resolve(root, path);
+    mkdirSync(resolve(absolute, '..'), { recursive: true });
+    writeFileSync(absolute, `fixture:${path}\n`);
+  }
+  const state = {
+    version: 'test-vault-v1',
+    exportedAt: '2026-12-30T00:00:00.000Z',
+    engineCountDiscrepancy: { claimedA: 64, reconciledFiles: 55, claimedSubmodules: 97, status: 'REPORTED_UNVERIFIED', notes: 'fixture' },
+    authoritativeProvenanceStatus: 'NOT_INDEPENDENTLY_VERIFIED',
+    accountingReconciliationStatus: 'UNRESOLVED',
+    ledgerConsistencyStatus: 'INCONSISTENT',
+    evidence: [{
+      id: 'EVD-TEST',
+      licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
+      sourcePublicationRef: 'https://example.invalid/paper',
+    }, {
+      id: 'EVD-TEST-DESCRIPTIVE',
+      licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
+      sourcePublicationRef: 'supplier dossier described in historical notes; canonical source mapping pending',
+    }],
+    prompts: [],
+    pricingRecords: [{ ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' }],
+    inventoryMetrics: [{ id: 'METRIC-TEST', sourceReference: 'evidence_vault/forensic_reports/metric.md' }],
+    historicalReconciliations: [{ id: 'HIST-TEST', sourceReference: 'evidence_vault/forensic_reports/history.md' }],
+    daviesActivityModels: [{
+      id: 'DAVIES-TEST',
+      sourceReference: 'evidence_vault/forensic_reports/davies.md',
+      applicabilityEvidenceReference: null,
+      coefficients: [],
+      ionConditions: [],
+    }],
+    surfactantPhaseProperties: [{ id: 'SURF-TEST', sourceReference: 'evidence_vault/forensic_reports/surfactant.md' }],
+    datasets: [{
+      id: 'DATA-TEST',
+      localFileReference: 'evidence_vault/datasets/sample/',
+    }],
+    engines: [{ id: 'ENG-TEST', sourceFile: 'src/domain/engine.ts', dependencies: [] }],
+    audits: [{
+      id: 'AUDIT-TEST',
+      reportPathOrRef: 'evidence_vault/forensic_reports/audit.md',
+      filesInspected: ['src/domain/engine.ts'],
+      filesChanged: [],
+    }],
+    activeBlockers: [{ id: 'BLK-TEST' }],
+    phases: [{ phaseId: 'phase-4b', keyDeliverables: [{ title: 'closure', notes: 'test' }] }],
+  } as unknown as VaultState;
+
+  const inventory = buildPhase4BScopeInventory(root, state, {
+    generatedAt: '2026-12-30T00:00:00.000Z',
+    sourceCommit: 'test-commit',
+    outputPath: 'evidence_vault/forensic_reports/generated/test-inventory.json',
+  });
+  assert.equal(inventory.status, 'PARTIAL_SCOPE_INVENTORY');
+  assert.equal(inventory.scope, 'NOT_YET_PHASE_4B_COMPLETE');
+  assert.ok(inventory.items.some(item => item.id === 'EVIDENCE:EVD-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'DATASET:DATA-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'INVENTORY_METRIC:METRIC-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'HISTORICAL_RECONCILIATION:HIST-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'DAVIES_MODEL:DAVIES-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'SURFACTANT_PROPERTY:SURF-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'PRICING:ING-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'VAULT_STATE_VERSION:test-vault-v1'));
+  assert.ok(inventory.items.some(item => item.id === 'VAULT_EXPORTED_AT:2026-12-30T00:00:00.000Z'));
+  assert.ok(inventory.items.some(item => item.id === 'ENGINE_COUNT_DISCREPANCY:REPORTED_UNVERIFIED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:NOT_INDEPENDENTLY_VERIFIED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:UNRESOLVED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:LEDGER_CONSISTENCY:INCONSISTENT'));
+  assert.ok(inventory.items.some(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv'));
+  const raw = inventory.items.find(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv');
+  assert.ok(raw);
+  assert.equal(raw.sourceSha256, createHash('sha256').update(readFileSync(resolve(root, raw.sourceRef))).digest('hex'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
+
+  writeFileSync(resolve(root, 'outside.txt'), 'outside');
+  symlinkSync(resolve(root, 'outside.txt'), resolve(root, 'evidence_vault/datasets/sample/linked.csv'));
+  const withSymlink = buildPhase4BScopeInventory(root, state);
+  assert.ok(withSymlink.unresolvedReferences.some(item =>
+    item.reference === 'evidence_vault/datasets/sample/linked.csv' && item.reason === 'SYMLINK_NOT_ALLOWED'));
+
+  const missingState = {
+    ...state,
+    datasets: [{ id: 'DATA-MISSING', localFileReference: 'evidence_vault/datasets/missing.csv' }],
+  } as unknown as VaultState;
+  const withMissing = buildPhase4BScopeInventory(root, missingState);
+  assert.ok(withMissing.unresolvedReferences.some(item =>
+    item.reference === 'evidence_vault/datasets/missing.csv' && item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
+
+  console.log('Phase 4B scope inventory generator tests: all assertions passed.');
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}
