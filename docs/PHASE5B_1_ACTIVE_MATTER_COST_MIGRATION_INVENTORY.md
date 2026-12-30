@@ -140,3 +140,15 @@ The integration is diagnostic only:
 - No interval-based quality-gate pass/fail decision, supplier-lot verification, or empirical validation is claimed.
 
 Remaining work: migrate remaining calculator/UI consumers, review other scalar-only quality-gate inputs, and keep supplier-grade bounds evidence-backed. Phase 4B remains OPEN; Phase 5 empirical validation/calibration remains LOCKED.
+
+
+## 11. Public calculator cost evidence wrapper — 2026-12-30
+
+Added `calculateBatchCostReport()` as an additive API returning the existing authoritative costing report beside its bounded cost-evidence projection. The legacy `calculateBatchCost()` number-returning contract remains unchanged, including its incomplete-cost `NaN` behavior for compatibility.
+
+Regression coverage confirms:
+- Fully priced formula: authoritative and bounded views both report complete; the legacy scalar matches the authoritative batch cost.
+- Missing raw-material price: authoritative report remains incomplete, bounded report preserves missing-price mass and returns no nominal total; legacy scalar remains unavailable.
+- Bounded evidence remains explicitly non-release-eligible.
+
+This is an API bridge, not a supplier quotation or price verification. Existing consumers are not silently switched to preliminary estimates.

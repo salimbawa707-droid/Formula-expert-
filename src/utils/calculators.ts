@@ -306,6 +306,15 @@ export function roundCurrency(val: number): number {
   return Math.round((val + Number.EPSILON) * 100) / 100;
 }
 
+/** Combined authoritative costing and bounded evidence view.
+ * Keeps the existing scalar compatibility API unchanged; bounded evidence is diagnostic only.
+ */
+export function calculateBatchCostReport(ingredients: FormulationIngredient[], batchSizeKg?: number) {
+  const authoritativeCost = calcFormulaCostAuthoritative(ingredients, batchSizeKg);
+  const boundedEvidence = buildBoundedCostReport(ingredients, batchSizeKg);
+  return { authoritativeCost, boundedEvidence };
+}
+
 export function calculateBatchCost(ingredients: FormulationIngredient[], batchSizeKg?: number): number {
   const report = calcFormulaCostAuthoritative(ingredients, batchSizeKg);
   // A subtotal is not a finished-batch cost. Call calculateFormulaCost directly
