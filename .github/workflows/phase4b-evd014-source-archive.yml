@@ -1,0 +1,42 @@
+name: Phase 4B EVD-014 Publisher Source Archive
+
+on:
+  push:
+    branches:
+      - phase4b/evd014-asano-source-archive-2026-12-30
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4b-evd014-source-archive-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire-audit:
+    name: Acquire official EVD-014 PDF and verify publisher license
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF parser
+        run: python -m pip install --disable-pip-version-check pypdf==5.9.0
+      - name: Acquire official J-STAGE article PDF and generate manifest
+        run: python evidence_vault/scripts/acquire_evd014_asano_article.py
+      - name: Run acquisition guardrail tests
+        run: python evidence_vault/scripts/test_acquire_evd014_asano_article.py
+      - name: Upload publisher PDF and integrity manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4b-evd014-asano-publisher-pdf-${{ github.sha }}
+          path: |
+            evidence_vault/datasets/evd014_asano/raw/Asano_2025_J_Oleo_Sci_74_377-384.pdf
+            evidence_vault/datasets/evd014_asano/data-manifest.json
+          if-no-files-found: error
+          retention-days: 90
