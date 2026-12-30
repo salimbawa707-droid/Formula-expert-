@@ -5,10 +5,10 @@
 - **Branch:** `audit/full-master-ingredient-applicability`
 - **PR Head SHA (live verified):** `116edfc41a5e9d821f8a648dcc2a7b42382393e9`
 - **PR Base SHA (stale):** `3ef76f9ef6b02c7e6379fe479976f206d4464bf6`
-- **Latest `main` SHA (live verified):** `11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3` (`2026-12-30T09:40:11Z`)
+- **Main code baseline SHA (before audit metadata refresh):** `11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3` (`2026-12-30T09:40:11Z`)
 - **PR Divergence vs `main`:** 49 commits ahead, 175 commits behind
-- **GitHub Status:** `open`, `draft: true`, `merged: false`, `mergeable: false` (`dirty`), **0 check runs** on `116edfc41a5e9d821f8a648dcc2a7b42382393e9`
-- **Latest `main` CI (`907de8ca`, run `52723204513`):** 6/6 required push checks `success` (`Capacitor Android debug APK` `skipped` on push to `main`)
+- **Final GitHub Status:** `closed`, `merged: false`; stale PR branch retained for history. The PR head had **0 check runs** on `116edfc41a5e9d821f8a648dcc2a7b42382393e9`
+- **Latest `main` CI (`907de8ca`, run `52723204513`):** Run #2050: all 6 required checks `success`; Android debug APK `skipped` on push to `main`
 - **Prior PR #105 Failed Run:** `52679447572` on `eac84452` (`workflow_dispatch`, `failure` — expired calibration fixtures)
 
 ---
