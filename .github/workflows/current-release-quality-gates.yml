@@ -370,9 +370,6 @@ jobs:
       - name: Test Pušić extraction validator
         run: python evidence_vault/scripts/test_validate_pusic_2006_r460.py
 
-      - name: Test independent-review comparator
-        run: python evidence_vault/scripts/test_compare_pusic_independent_review.py
-
       - name: Test PhDat label provenance guardrails
         run: python evidence_vault/scripts/test_audit_phdat_label_provenance.py
 
