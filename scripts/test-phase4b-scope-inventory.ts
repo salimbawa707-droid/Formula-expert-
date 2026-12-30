@@ -35,7 +35,10 @@ try {
     'src/data/ingredientApplicabilityReviewMatrix.ts',
     'src/data/ingredientApplicabilityEvidenceReviews.ts',
     'src/services/phase4bAutonomyEngine.ts',
+    'src/services/phase4bAutonomyEngine.test.ts',
     'src/services/phase4bEvidenceSnapshot.ts',
+    'src/services/phase4bEvidenceSnapshot.test.ts',
+    'src/utils/__tests__/vaultLogic.regression.test.ts',
     'scripts/generate-phase4b-scope-inventory.ts',
     'scripts/test-phase4b-scope-inventory.ts',
     'scripts/test-master-ingredient-identity-coverage.ts',
@@ -151,6 +154,20 @@ try {
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:NOT_INDEPENDENTLY_VERIFIED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:UNRESOLVED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:LEDGER_CONSISTENCY:INCONSISTENT'));
+  for (const gatePath of [
+    'src/services/phase4bAutonomyEngine.ts',
+    'src/services/phase4bAutonomyEngine.test.ts',
+    'src/services/phase4bEvidenceSnapshot.ts',
+    'src/services/phase4bEvidenceSnapshot.test.ts',
+    'src/utils/__tests__/vaultLogic.regression.test.ts',
+    'scripts/generate-phase4b-scope-inventory.ts',
+    'scripts/test-phase4b-scope-inventory.ts',
+    'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
+    'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
+  ]) {
+    assert.ok(inventory.items.some(item => item.id === `GATE:${gatePath}`),
+      `authoritative Phase 4B review scope must pin ${gatePath}`);
+  }
   assert.ok(inventory.items.some(item => item.id === `INGREDIENT:${UNIVERSAL_INGREDIENTS[0].id}`),
     'every canonical ingredient identity must be enumerated by stable ID');
   assert.ok(inventory.items.some(item => item.id === `PRODUCT_CATEGORY:${CANONICAL_PRODUCT_CATEGORY_IDS[0]}`),
