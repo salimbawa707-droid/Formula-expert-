@@ -28,7 +28,7 @@ The landing page currently identifies:
 
 The record description states that SURFPRO is a curated database of surfactant properties compiled from 223 literature sources. It is not one uniform automated microplate experiment. Record-level conditions and citations must be retained.
 
-Related publication displayed by the record: Hödl et al. (2025), *Digital Discovery*, DOI 10.1039/D4DD00393D.
+Related publication displayed by the record: Hödl et al. (2025), *Digital Discovery* 4(5), 1176–1187, DOI 10.1039/D4DD00393D. The page range was cross-checked against the Big Chemistry consortium publications list and the Robinson Group publications list; an earlier historical audit's 393–406 page range is incorrect and is superseded by this citation.
 
 ## 3. Conflicting upstream repository license
 
