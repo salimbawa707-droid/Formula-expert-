@@ -104,6 +104,28 @@ export function runN2AcidBaseDataFoundationTestSuite(): { passed: number; total:
     verifiedManufacturerAssay.provenance.evidenceId === 'evidence-labsa-tds-2026'
   );
 
+  const verifiedBridgeShape = resolveScientificAcidBaseProfile({
+    name: 'LABSA Custom Batch',
+    activeMatterPct: 94.5,
+    activeMatterInputSource: 'SOURCE_BACKED',
+    activeMatterEvidenceId: 'evidence-labsa-bridge-2026',
+    activeMatterEvidenceUrl: 'https://manufacturer.example/tds/labsa-bridge',
+    activeMatterEvidenceSourceType: 'MANUFACTURER_TDS',
+    provenance: {
+      sourceType: 'OFFICIAL_MANUFACTURER',
+      source: 'Manufacturer',
+      sourceUrl: 'https://manufacturer.example/tds/labsa-bridge',
+      verificationStatus: 'VERIFIED',
+      verifiedAt: '2026-12-30'
+    }
+  } as any);
+  assert(
+    'A5. Existing IngredientResearchBridge OFFICIAL_MANUFACTURER provenance remains source-backed',
+    verifiedBridgeShape.assay.status === 'SOURCE_VERIFIED' &&
+    verifiedBridgeShape.assay.sourceType === 'MANUFACTURER_TDS' &&
+    verifiedBridgeShape.provenance.evidenceId === 'evidence-labsa-bridge-2026'
+  );
+
   // TEST 2 (B): Unknown assay remains strictly UNKNOWN in the scientific path
   const res2 = resolveScientificAcidBaseProfile({ name: 'Unspecified LABSA Sample' }); // No concentration in name or properties
   assert(
