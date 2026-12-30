@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "DS-PHDAT-FIGSHARE-29071202",
+  "title": "PhDat",
+  "articleDoi": "10.1038/s41597-025-06306-9",
+  "publisherArticleUrl": "https://www.nature.com/articles/s41597-025-06306-9",
+  "figshareItemId": 29071202,
+  "version": 4,
+  "publishedDate": "2025-10-24T13:43:10Z",
+  "acquisition": {
+    "workflowRunId": 52791441885,
+    "sourceCommit": "a31ce3aed614edea56650dac8b39a38d51963098",
+    "artifactId": 18257118238,
+    "artifactName": "phase4b-phdat-v4-reacquisition-a31ce3aed614edea56650dac8b39a38d51963098",
+    "artifactZipSha256": "31d3e5a1c0a4feef3d06f4db6dc9e626fedc17ad07c3840fe89fb400ec2d1c6c",
+    "retentionExpiresAt": "2027-03-30T16:26:18Z",
+    "persistentRawBytesInGit": false
+  },
+  "license": {
+    "status": "CONFIRMED_CC_BY_4_0",
+    "basis": "PUBLISHER_DATA_AVAILABILITY_STATEMENT",
+    "publisherStatement": "The PhDat dataset is available under the CC BY 4.0 license.",
+    "publisherArticleUrl": "https://www.nature.com/articles/s41597-025-06306-9",
+    "figshareApiLicenseObject": null,
+    "attributionRequired": true
+  },
+  "files": [
+    {
+      "name": "PhDat.json",
+      "expectedRepositoryPath": "evidence_vault/datasets/phdat/raw/PhDat.json",
+      "bytes": 112738787,
+      "md5": "cbad98c7b20313586fb4183a4e88e539",
+      "sha256": "748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3",
+      "status": "VERIFIED_IN_TEMPORARY_CI_ARTIFACT_NOT_COMMITTED"
+    }
+  ],
+  "auditSummary": {
+    "recordCount": 143,
+    "completeRecords": 99,
+    "incompleteRecords": 44,
+    "temperatureCompositionPointRows": 1896776,
+    "phaseProbabilityValues": 15785160,
+    "duplicateSmilesGroups": 4,
+    "recordsInDuplicateSmilesGroups": 10,
+    "confirmedIngredientIdentityJoins": 0,
+    "formulaValidationEligibleRecords": 0,
+    "arrayLengthMismatchRecords": 0,
+    "headerOrderMismatchRecordIds": [
+      "7",
+      "25"
+    ],
+    "recordsWithUnknownPhaseKeyU": 42
+  },
+  "scientificDisposition": {
+    "scope": "AQUEOUS_SURFACTANT_PHASE_BEHAVIOR_ONLY",
+    "formulaValidation": false,
+    "cleaningPerformanceValidation": false,
+    "hardWaterChelationValidation": false,
+    "foamHalfLifeValidation": false,
+    "sourceNumericIntegrityDoesNotCertifyDigitizationAccuracy": true
+  },
+  "phase4b": "OPEN",
+  "phase5": "LOCKED",
+  "labValidationStatus": "NOT_LAB_VALIDATED",
+  "engineEligibility": [],
+  "phase4bStatus": "OPEN",
+  "phase5Status": "LOCKED"
+}

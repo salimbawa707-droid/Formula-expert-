@@ -21,7 +21,7 @@ This addendum maps missing or descriptive citations to international primary sou
 | Quarantined DOI/PMC mismatch (EVD-004) | https://pubmed.ncbi.nlm.nih.gov/38852350/ | DOI 10.1016/j.jcis.2024.06.012 identifies “Si-doped carbonized polymer dot as robust hydrophilic coating using for high efficiency antifogging”, not detergent chelation. PMC11222379 is a different record. Prior chelation claims remain withdrawn. |
 | RheoData Specification 1.0 | https://github.com/rheopy/rheodata | Current repository README documents provenance-aware rheology datasets and schema. “Specification 1.0” and historical v0.8.1 snapshot are not independently established. Current main LICENSE is MIT; historical-tag/data rights remain pending. |
 | Allgood & Jones household-detergent foam/rheology dataset | https://doi.org/10.5281/zenodo.18961871 | Dataset identity mapped. Use for descriptive foam/rheology methods only; it does not supply matched formula-specific predictions and observations. |
-| PhDat / Rummel et al. paper and Figshare item | https://doi.org/10.1038/s41597-025-06306-9 ; https://api.figshare.com/v2/articles/29071202 | Article and data locator mapped. Historical CI artifacts are absent from the current checked-out tree; reacquire exact v4 bytes and re-hash before claiming file-level verification. |
+| PhDat / Rummel et al. paper and Figshare item | https://doi.org/10.1038/s41597-025-06306-9 ; https://api.figshare.com/v2/articles/29071202 | Article and data locator mapped. Exact v4 source reacquired from Figshare and verified (112,738,787 bytes; MD5 cbad98c7b20313586fb4183a4e88e539; SHA-256 748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3) in CI run 52791441885. Publisher Data Availability statement explicitly says CC BY 4.0; Figshare API license fields were null. Raw source is currently in 90-day artifact 18257118238, not durably archived in Git. |
 | CurveClaw | https://github.com/RummelF/CurveClaw/blob/main/LICENSE | BSD 2-Clause applies to CurveClaw code. It does not automatically license third-party datasets/assets. |
 | NIST Chemistry WebBook / SRD 69 | https://webbook.nist.gov/chemistry/ ; https://www.nist.gov/open/license | Source identity verified. NIST states SRD compilations may be copyright-protected under 15 USC 290e. Citation is not blanket permission to redistribute data. |
 | PubChem PUG-REST | https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest ; https://www.ncbi.nlm.nih.gov/home/about/policies/ | API identity verified. NCBI places no general restriction on molecular data it hosts, but submitter/contributor rights may remain; review provenance per record. |
@@ -50,7 +50,7 @@ This addendum maps missing or descriptive citations to international primary sou
 | SurfPro Zenodo + GitHub license pair | Same rights conflict; do not select the more permissive notice without clarification. |
 | RheoData current LICENSE | Current master README/LICENSE states MIT; historical v0.8.1 snapshot and third-party data files remain unverified. |
 | Zenodo 18961871 | Dataset locator mapped; archive exact version-level license metadata before redistribution. |
-| Figshare 29071202 | Item locator mapped to PhDat paper; reacquire exact v4 files and preserve item-level license evidence. |
+| Figshare 29071202 | Publisher Data Availability statement explicitly identifies PhDat as CC BY 4.0 (attribution required); Figshare API license fields were null. Exact v4 source and publisher-license evidence are recorded in artifact 18257118238; durable archival remains pending. |
 | CurveClaw LICENSE | BSD 2-Clause for code only; not third-party data/assets. |
 | NIST SRD policy | SRD compilation may be copyright-protected; use citation, seek permission for redistribution. |
 | NCBI policies | Molecular database source-contributor rights may persist record by record. |
@@ -113,7 +113,7 @@ These are repository-history gaps, not literature gaps. External references belo
 
 ## 5. Raw PhDat artifact
 
-The historical CI artifact references (runs 40337560146 and 40368547323) are not present in the current repository tree. The international source locator is Figshare item 29071202 and its associated Scientific Data paper. Reacquire the exact v4 raw file(s), calculate new SHA-256 hashes, inspect row/column schemas and source-to-record provenance, and compare against any surviving historical checksums. Do not claim that a newly downloaded file is identical until the bytes match.
+The historical CI artifact references (runs 40337560146 and 40368547323) are not present in the current repository tree. The exact v4 source was reacquired from the official Figshare download URL and verified from artifact 18257118238 (workflow run 52791441885; artifact ZIP SHA-256 31d3e5a1c0a4feef3d06f4db6dc9e626fedc17ad07c3840fe89fb400ec2d1c6c). The embedded `PhDat.json` is 112,738,787 bytes; recomputed MD5 `cbad98c7b20313586fb4183a4e88e539` and SHA-256 `748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3` match the source manifest and historical audit checksum. The ZIP contains 12 files, including the source manifest and initial-ingestion, label-provenance, identity/applicability and per-record compatibility-readiness audits. Reproduced audit counts: 143 records (99 complete, 44 incomplete), 1,896,776 point rows, 15,785,160 phase-probability values; 4 duplicate-SMILES groups affecting 10 records; zero confirmed ingredient identity joins and zero formula-validation-eligible records. Publisher Data Availability statement explicitly says the dataset is CC BY 4.0; the Figshare API license object is empty. The source remains in a 90-day CI artifact, not durably committed; preserve an archival copy before Phase 4B closure. Numeric integrity does not certify digitization accuracy or scientific suitability.
 
 ## 6. What this addendum resolves—and what it does not
 
@@ -133,3 +133,13 @@ The historical CI artifact references (runs 40337560146 and 40368547323) are not
 - Acquisition workflow: `Phase 4B EVD-014 Publisher Source Archive`; source PDF and manifest uploaded as CI artifact. Artifact retention is 90 days; it is not a permanent Git binary pin.
 - Applicability remains mechanistic and limited to aqueous AES/DDAO systems and the reported dynamic-surface-tension/micellar-mobility observables. No finished-formula validation or foam half-life claim.
 - Raw unpublished experimental data were not acquired. Phase 4B remains OPEN; Phase 5 remains LOCKED.
+
+## 7. EVD-014 publisher PDF byte-provenance reconciliation (2026-12-30)
+
+- Publisher source: J-STAGE / Japan Oil Chemists' Society, Asano et al. (2025), DOI 10.5650/jos.ess24197.
+- Article-level reuse notice: CC BY 4.0, attribution required; this does not license unpublished/raw experimental data.
+- Official publisher PDF: 922,286 bytes; MD5 `82051fb9d437014b63e17460af2a2b49`; SHA-256 `6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16`.
+- Verified temporary artifact: `18260835061`, workflow run `52796776940`; artifact ZIP SHA-256 `4c8b5f4a6d28457d14361b805fb10a0bb54f7749b5cc6c8f6ff975b563933e00`; expires 2027-03-30.
+- The source register now records the verified bytes and explicitly labels the storage as temporary CI artifact, not durable Git archival. Durable archival remains a closure requirement.
+- Scientific applicability is bounded to the reported aqueous AES/DDAO system, mixed CMC, dynamic surface tension and micellar mobility. It does not validate foam half-life, foam-height/time decay, laundry performance, hard-water chelation or finished formulas. Raw unpublished experimental data were not acquired.
+- Phase 4B remains OPEN; Phase 5 remains LOCKED.
