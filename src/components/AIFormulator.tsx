@@ -35,7 +35,7 @@ import {
 import { FormulaScientificOrchestrator } from "../utils/orchestrator/formulaScientificOrchestrator";
 import { ScientificDecisionEngine, ScientificDecisionReport } from "../utils/scientificDecisionEngine";
 import { ScientificDecisionPanel } from "./aiformulator/ScientificDecisionPanel";
-import { FormulaCostReport } from "../utils/costingEngine";
+import { calculateFormulaCost, FormulaCostReport } from "../utils/costingEngine";
 import { normalizeProductCategory } from "../domain/productTaxonomy";
 import CategoryIngredientSelector from "./CategoryIngredientSelector";
 import SaveFormulaModal from "./SaveFormulaModal";
