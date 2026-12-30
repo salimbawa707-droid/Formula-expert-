@@ -28,6 +28,7 @@ import {
 import { validateLabelOcrExtraction } from './src/services/labelOcrContract.ts';
 import { prepareAiChatRequest } from './src/services/aiChatContextContract.ts';
 import { finalizeIngredientResearchHttpResponse } from './src/services/ingredientResearchHttpBoundary.ts';
+import { isGenuineTestEnvironment } from './src/services/durablePurchaseStore.ts';
 
 export const app = express();
 
@@ -1010,7 +1011,10 @@ async function startServer() {
   tryListen();
 }
 
-if (process.env.FORMULA_EXPERT_SKIP_LISTEN !== 'true') {
+const skipListenForTestHarness =
+  process.env.FORMULA_EXPERT_SKIP_LISTEN === 'true' && isGenuineTestEnvironment();
+
+if (!skipListenForTestHarness) {
   startServer().catch((err) => {
     console.error('[FormulaExpert] Failed to start server:', err);
     process.exit(1);
