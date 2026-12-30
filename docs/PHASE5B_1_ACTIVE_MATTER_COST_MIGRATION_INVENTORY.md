@@ -164,3 +164,12 @@ The Smart Formula Analyzer now carries both preliminary evidence reports into it
 The existing scalar-derived cost, overhead, ex-factory estimate and suggested price calculations continue to use only the authoritative report. The bounded cost view is not substituted into pricing. Both bounded reports remain non-release-eligible. This is an evidence-display integration, not a lab validation, supplier-lot match, or price verification.
 
 A focused source-contract regression ensures the Analyzer exposes both reports and does not bypass the combined public cost wrapper.
+
+
+## 13. AI Formulator shared evidence snapshot — 2026-12-30
+
+The live AI Formulator now derives authoritative cost and bounded cost evidence from one `calculateBatchCostReport(ingredients, batchSizeKg)` snapshot. The existing commercial cost/margin calculations continue to use only `authoritativeCost`; bounded evidence is passed separately to the evidence panel.
+
+The active-matter bounded report is computed once in the live totals snapshot and passed to the same panel. The panel retains fallback calculation behavior for other callers that do not supply precomputed reports.
+
+This removes duplicate bounded calculations in the main formulator view and keeps the displayed active-matter/cost evidence tied to the same ingredient and batch-size snapshot used by the authoritative costing report. It does not change scalar chemistry, cost, pricing, release, or lab-validation decisions.
