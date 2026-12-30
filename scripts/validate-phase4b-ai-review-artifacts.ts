@@ -109,7 +109,7 @@ function readPinned(root: string, ref: string, expectedHash: string, label: stri
 
 function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', passAResultRef?: string) {
   const manifestBytes = readPinned(root, pass.sourceManifestRef, pass.sourceManifestSha256, `Pass ${label} source manifest`);
-  const promptBytes = readPinned(root, pass.promptRef, pass.promptSha256, `Pass ${label} prompt`);
+  readPinned(root, pass.promptRef, pass.promptSha256, `Pass ${label} prompt`);
   const protocolBytes = readPinned(root, pass.protocolVersionRef, pass.protocolVersionHash, `Pass ${label} protocol`);
   const bundleBytes = readPinned(root, pass.inputBundleRef, pass.inputBundleSha256, `Pass ${label} input bundle`);
   const resultBytes = readPinned(root, pass.resultArtifactRef, pass.resultSha256, `Pass ${label} result`);
