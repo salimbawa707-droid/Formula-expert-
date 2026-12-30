@@ -8,7 +8,7 @@
 - **Main code baseline SHA (before audit metadata refresh):** `11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3` (`2026-12-30T09:40:11Z`)
 - **PR Divergence vs `main`:** 52 commits ahead, 60 commits behind
 - **Final GitHub Status:** `closed`, `merged: false`; stale PR branch retained for history. The PR head had **0 check runs** on `889e9713093db8b0e6edd7c987060007b0f1d88c`
-- **Latest `main` CI (`907de8ca`, run `52723204513`):** Run #2050: all 6 required checks `success`; Android debug APK `skipped` on push to `main`
+- **Latest code CI (`11e49e0`, run `52723204513`):** Run #2050: all 6 required checks `success`; Android debug APK `skipped` on push to `main`
 - **Prior PR #143 Failed Run:** `52679447473` on `1835ca58` (`workflow_dispatch`, `failure` — expired calibration fixtures)
 - **Historical Passed PR #143 Run:** `719bf85c` (7/7 success, historical only — not current head)
 
