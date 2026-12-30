@@ -18,7 +18,7 @@ const partial = [
 const partialReport = calculateBatchCostReport(partial, 100);
 assert.equal(partialReport.authoritativeCost.isComplete, false);
 assert.equal(partialReport.boundedEvidence.status, 'INSUFFICIENT_DATA');
-assert.equal(partialReport.boundedEvidence.nominalTotalCostPerKg, null);
+assert.equal(partialReport.boundedEvidence.totalCostNominalPerKg, null);
 assert.equal(partialReport.boundedEvidence.releaseEligible, false);
 assert.equal(Number.isNaN(calculateBatchCost(partial, 100)), true);
 
