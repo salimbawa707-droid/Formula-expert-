@@ -219,6 +219,9 @@ export interface AIReviewPassRecord {
   method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK';
   reviewerModel: string;
   executionId: string;
+  sessionId: string;
+  promptRef: string;
+  promptSha256: string;
   startedAt: string;
   completedAt: string;
   sourceManifestRef: string;
