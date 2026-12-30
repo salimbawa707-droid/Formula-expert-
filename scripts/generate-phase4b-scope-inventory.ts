@@ -30,6 +30,12 @@ export interface Phase4BDomainSummary {
   note: string;
 }
 
+export interface Phase4BScopeReferenceNote {
+  domain: string;
+  reference: string;
+  disposition: string;
+}
+
 export interface Phase4BScopeInventory {
   schemaVersion: 1;
   status: 'PARTIAL_SCOPE_INVENTORY';
@@ -38,6 +44,7 @@ export interface Phase4BScopeInventory {
   sourceCommit: string | null;
   items: Phase4BScopeItem[];
   unresolvedReferences: Array<{ domain: string; reference: string; reason: string }>;
+  nonBlockingReferences: Phase4BScopeReferenceNote[];
   domainCounts: Record<string, number>;
   domainSummaries: Record<string, Phase4BDomainSummary>;
   limitations: string[];
@@ -486,6 +493,44 @@ export function buildPhase4BScopeInventory(
   const domainCounts: Record<string, number> = {};
   for (const item of finalItems) domainCounts[item.domain] = (domainCounts[item.domain] ?? 0) + 1;
 
+  // Keep historical audit pointers and citation-only metadata for traceability,
+  // but do not present them as missing app files or missing supplier evidence.
+  // Current engine dependencies, source-rights URLs, and archive gaps remain blockers.
+  const nonBlockingReferences: Phase4BScopeInventory['nonBlockingReferences'] = [];
+  const blockingReferences: Phase4BScopeInventory['unresolvedReferences'] = [];
+  for (const reference of unresolvedReferences) {
+    if (
+      reference.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE' &&
+      ['audit_reports_and_addenda', 'audit_inspected_or_changed_files'].includes(reference.domain)
+    ) {
+      nonBlockingReferences.push({
+        domain: reference.domain,
+        reference: reference.reference,
+        disposition: 'HISTORICAL_AUDIT_POINTER_NOT_REQUIRED_IN_CURRENT_CHECKOUT',
+      });
+    } else if (
+      reference.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING' &&
+      reference.domain === 'evidence_source_references'
+    ) {
+      nonBlockingReferences.push({
+        domain: reference.domain,
+        reference: reference.reference,
+        disposition: 'CITATION_METADATA_RETAINED_IN_CANONICAL_EVIDENCE_RECORD; SOURCE_BYTES_AND_RIGHTS_ARE_TRACKED_SEPARATELY',
+      });
+    } else if (
+      reference.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING' &&
+      reference.domain === 'supplier_pricing_source_references'
+    ) {
+      nonBlockingReferences.push({
+        domain: reference.domain,
+        reference: reference.reference,
+        disposition: 'NO_AUDITABLE_SUPPLIER_QUOTE; KEEP_PRICE_NULL_AND_DO_NOT_INVENT_A_VALUE',
+      });
+    } else {
+      blockingReferences.push(reference);
+    }
+  }
+
   return {
     schemaVersion: 1,
     status: 'PARTIAL_SCOPE_INVENTORY',
@@ -493,7 +538,8 @@ export function buildPhase4BScopeInventory(
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     sourceCommit: options.sourceCommit ?? null,
     items: finalItems,
-    unresolvedReferences,
+    unresolvedReferences: blockingReferences,
+    nonBlockingReferences,
     domainCounts,
     domainSummaries,
     limitations: [
@@ -501,6 +547,8 @@ export function buildPhase4BScopeInventory(
       'A canonical record is pinned to the committed registry file; its external source identity, rights, grade, and scientific applicability still require source-specific disposition.',
       'Generated 430 × 13 applicability screens and matrices are summarized by status; only explicit evidence-reviewed pairs are itemized. All NOT_REVIEWED and NOT_APPROVED states remain visible and are not treated as approvals.',
       'Domain summaries retain complete generated record counts and status distributions even when deterministic rows are not itemized.',
+      'Historical missing audit pointers and citation-only metadata are retained as non-blocking references; current engine dependencies, rights, and archive gaps remain blockers.',
+      'Pricing notes without an auditable supplier quote remain NULL and are retained as non-blocking notes rather than treated as missing files.',
       'Relative dataset references that cannot be resolved unambiguously are preserved as unresolved rather than guessed.',
       'A complete-scope independent audit is required before freezing the manifest and executing Pass A and Pass B.',
     ],
