@@ -104,6 +104,7 @@ const baseReview: AIReviewGateRecord = {
   coveragePct: 100,
   unresolvedDiscrepancyCount: 0,
   sourceHashesPinned: true,
+  artifactIntegrityStatus: 'VERIFIED',
   automatedValidationStatus: 'PASSED',
   evidenceRefs: ['EVD-001', 'DS-001'],
   manifestChecklist: manifestItems,
@@ -126,6 +127,10 @@ try {
 
   const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
+
+  const unverifiedBytes = validateAIReviewArtifacts({ ...baseReview, artifactIntegrityStatus: 'NOT_VERIFIED' }, root);
+  assert.equal(unverifiedBytes.valid, false);
+  assert.match(unverifiedBytes.errors.join('; '), /artifact bytes have not passed exact-commit integrity validation/);
 
   // Manifest item hashes must bind to actual source-file bytes, not merely be valid hex.
   put('evidence_vault/source-1.pdf', 'tampered-source-1');
