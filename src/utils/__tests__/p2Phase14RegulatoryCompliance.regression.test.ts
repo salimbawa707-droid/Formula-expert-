@@ -87,6 +87,32 @@ export function runP2Phase14RegulatoryComplianceTestSuite(): { total: number; pa
     'Generic dossier labels without an exact legal instrument, scope and auditable source must not claim APPROVED'
   );
 
+  const identityIdsWithUnverifiedRegulatoryStatus = [
+    'labsa',
+    'sodium_hydroxide',
+    'citric_acid',
+    'sodium_bicarbonate',
+    'sodium_sesquicarbonate',
+    'pvno',
+    'potassium_xylene_sulfonate'
+  ];
+  const regulatoryProvenanceRemainsUnknown = identityIdsWithUnverifiedRegulatoryStatus.every(id => {
+    const result = IngredientIdentitySSOT.resolveIngredientIdentity(id);
+    const records = result.identity?.regulatoryIdentities ?? [];
+    return result.resolved &&
+      records.length > 0 &&
+      records.every(record =>
+        record.status === 'UNKNOWN' &&
+        record.provenance.value === 'UNKNOWN' &&
+        record.provenance.verificationStatus === 'UNKNOWN'
+      );
+  });
+  assert(
+    'Ingredient identity SSOT: unverified regulatory provenance cannot retain an APPROVED value',
+    regulatoryProvenanceRemainsUnknown,
+    'All seven current SSOT records must keep both regulatory status and unverified provenance value UNKNOWN'
+  );
+
   // --------------------------------------------------------------------------
   // TEST 1: IS 869 incorrect disinfectant mapping is rejected
   // --------------------------------------------------------------------------
