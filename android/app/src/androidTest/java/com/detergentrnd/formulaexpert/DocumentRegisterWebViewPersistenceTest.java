@@ -52,7 +52,8 @@ public class DocumentRegisterWebViewPersistenceTest {
                 latch.countDown();
             })
         );
-        assertTrue("JavaScript evaluation timed out", latch.await(15, TimeUnit.SECONDS));
+        // Cold Android WebView startup and IndexedDB migration can occupy the JS thread beyond 15 seconds.
+        assertTrue("JavaScript evaluation timed out", latch.await(30, TimeUnit.SECONDS));
         return result.get();
     }
 
@@ -60,7 +61,7 @@ public class DocumentRegisterWebViewPersistenceTest {
         String start = evaluate(scenario,
             "(()=>{window.__nativeDocTestResult=null;Promise.resolve().then(()=>(" + expression + ")).then(v=>window.__nativeDocTestResult=String(v)).catch(e=>window.__nativeDocTestResult='ERROR:'+e.message);return 'STARTED'})()");
         assertTrue("Async JavaScript operation did not start: " + start, start != null && start.contains("STARTED"));
-        long deadline = System.currentTimeMillis() + 15000;
+        long deadline = System.currentTimeMillis() + 30000;
         while (System.currentTimeMillis() < deadline) {
             String value = evaluate(scenario, "window.__nativeDocTestResult");
             if (value != null && !value.equals("null")) return value;
