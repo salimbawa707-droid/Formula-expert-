@@ -48,7 +48,7 @@ const expectedRows: Record<string, number> = {
 for (const [id, count] of Object.entries(expectedRows)) {
   assert.equal(datasets.find(item => item.id === id)?.actualRowCount, count, `${id} row count must reconcile to its parser/source manifest`);
 }
-assert.equal(sourceRows.length, 28, 'source register must retain all 28 source rows');
+assert.equal(sourceRows.length, 29, 'source register must retain all 29 source rows after PhDat v4 is added');
 for (const id of ['SRC-REPOD-CMC-IMF2OE', 'SRC-PSDI-CMC', 'SRC-P2SURF-MIXED-CMC', 'SRC-IUPAC-2002-PH-STANDARDS']) {
   assert(sourceIds.has(id), `source register must contain ${id}`);
 }
