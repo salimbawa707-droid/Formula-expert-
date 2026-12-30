@@ -246,11 +246,10 @@ export function canUnlockPhase5(state: VaultState): { allowed: boolean; reason: 
     ...state.audits.map(record => record.id),
   ]);
   const aiReviewCheck = validatePhase4BAIReview(phase4B.aiReview, registeredReferenceIds);
-  const humanVerificationPassed = phase4B.independentVerificationStatus === 'CONFIRMED';
-  if (!humanVerificationPassed && !aiReviewCheck.passed) {
+  if (!aiReviewCheck.passed) {
     return {
       allowed: false,
-      reason: `Gate blocked: neither optional human confirmation nor the complete AI-only review route passed. ${aiReviewCheck.reason}`,
+      reason: `Gate blocked: the complete AI dual-pass review route has not passed. ${aiReviewCheck.reason}`,
     };
   }
 
