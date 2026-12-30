@@ -38,9 +38,9 @@ assert.ok(bisulfateSpecies.species.some(x => x.speciesName.includes('SO4(2-)') &
 // Sodium sulfate is a fully dissociated neutral salt in this model; it must
 // not be mistaken for bisulfate or an acidic sulfuric-acid family.
 const sodiumSulfate = solve('Sodium Sulfate Anhydrous', 1.4204);
-assert.equal(sodiumSulfate.converged, true, 'sodium sulfate equilibrium should converge');
-assert.ok(sodiumSulfate.pH !== null && Math.abs(sodiumSulfate.pH - 7) < 0.05,
-  `0.1 M sodium sulfate should remain near neutral in this model, got pH=${sodiumSulfate.pH}`);
+assert.equal(sodiumSulfate.status, 'INSUFFICIENT_DATA',
+  'neutral sodium sulfate alone must not be assigned a predicted pH by the acid/base model');
+assert.equal(sodiumSulfate.pH, null, 'neutral salt alone must not be assigned pH 7 by default');
 assert.equal(sodiumSulfate.details.speciation.some(x => /sulfuric acid|bisulfate/i.test(x.displayName)), false,
   'sodium sulfate must not be routed through acid-family speciation');
 
