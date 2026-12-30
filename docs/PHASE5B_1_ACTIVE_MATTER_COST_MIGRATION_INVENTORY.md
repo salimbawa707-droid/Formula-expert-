@@ -173,3 +173,12 @@ The live AI Formulator now derives authoritative cost and bounded cost evidence 
 The active-matter bounded report is computed once in the live totals snapshot and passed to the same panel. The panel retains fallback calculation behavior for other callers that do not supply precomputed reports.
 
 This removes duplicate bounded calculations in the main formulator view and keeps the displayed active-matter/cost evidence tied to the same ingredient and batch-size snapshot used by the authoritative costing report. It does not change scalar chemistry, cost, pricing, release, or lab-validation decisions.
+
+
+## 14. Compatibility engine bounded active-matter evidence projection — 2026-12-30
+
+The formulation compatibility result now includes a bounded active-matter evidence report built from the same safe ingredient list used by the compatibility engine. The projection exposes missing/unknown active-matter mass and evidence status to downstream consumers without promoting catalog defaults or user-entered values to verified evidence.
+
+Compatibility alerts, scalar surfactant-threshold screening, compatibility score, semantic status, evidence status, and stability summary remain unchanged. This is diagnostic evidence propagation only; it does not assert that active-matter completeness proves chemical compatibility or physical stability. No supplier-lot verification, empirical validation, shelf-life validation, or release eligibility is claimed.
+
+A focused source-contract regression verifies the report is attached to the result while the existing scalar compatibility calculation remains present and unchanged.
