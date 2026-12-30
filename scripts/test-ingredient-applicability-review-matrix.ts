@@ -117,7 +117,34 @@ for (const review of ANIONIC_SURFACTANT_EVIDENCE_REVIEWS) {
 if (ANIONIC_SURFACTANT_EVIDENCE_REVIEWS.length !== expectedAnionic.size) {
   throw new Error('Missing SAS/SLS review record.');
 }
-console.log(`PASS: ${ANIONIC_SURFACTANT_EVIDENCE_REVIEWS.length} SAS/SLS grade/category chemistry reviews.`);
+
+// SAS-60 identity protection (Phase 4B Batch 4 / PR #189):
+// Catalog CAS must remain 68037-49-0 and must not be silently overwritten to 97489-15-1.
+const uniqueIngredientIds = new Set(UNIVERSAL_INGREDIENTS.map((item) => item.id));
+if (uniqueIngredientIds.size !== UNIVERSAL_INGREDIENTS.length) {
+  throw new Error('Duplicate canonical ingredient IDs detected in UNIVERSAL_INGREDIENTS.');
+}
+const uniqueCategoryIds = new Set(CANONICAL_PRODUCT_CATEGORY_IDS);
+if (uniqueCategoryIds.size !== CANONICAL_PRODUCT_CATEGORY_IDS.length || CANONICAL_PRODUCT_CATEGORY_IDS.length !== 13) {
+  throw new Error(`Expected 13 unique canonical product category IDs, got ${uniqueCategoryIds.size}.`);
+}
+const sas60Catalog = UNIVERSAL_INGREDIENTS.find((item) => item.id === 'sas-60');
+if (!sas60Catalog || sas60Catalog.casNumber !== '68037-49-0') {
+  throw new Error(`SAS-60 identity protection violated: expected catalog CAS 68037-49-0, got ${sas60Catalog?.casNumber ?? 'MISSING'}.`);
+}
+const sas60Review = ANIONIC_SURFACTANT_EVIDENCE_REVIEWS.find(
+  (review) => review.ingredientId === 'sas-60' && review.productCategoryId === 'LAUNDRY_LIQUID'
+);
+if (
+  !sas60Review ||
+  sas60Review.decision !== 'CONDITIONALLY_APPLICABLE' ||
+  !sas60Review.compatibilityMechanism.includes('68037-49-0') ||
+  !sas60Review.compatibilityMechanism.includes('97489-15-1') ||
+  !/Do not silently replace/i.test(sas60Review.compatibilityMechanism)
+) {
+  throw new Error('SAS-60 evidence review must remain CONDITIONALLY_APPLICABLE and preserve the unresolved 68037-49-0 vs 97489-15-1 conflict.');
+}
+console.log(`PASS: ${ANIONIC_SURFACTANT_EVIDENCE_REVIEWS.length} SAS/SLS grade/category chemistry reviews (including SAS-60 CAS 68037-49-0 protection).`);
 
 const nonionicReviews = [
   ...NONIONIC_SURFACTANT_EVIDENCE_REVIEWS,
