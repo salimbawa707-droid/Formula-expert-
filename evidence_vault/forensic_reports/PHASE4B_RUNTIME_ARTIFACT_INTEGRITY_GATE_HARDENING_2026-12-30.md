@@ -29,6 +29,10 @@ A required field was added to `AIReviewGateRecord`:
 
 The artifact validator continues to read and hash actual files from the checked-out repository. This patch does not create synthetic review artifacts, populate review passes, or mark the current Phase 4B review as PASSED.
 
+## Current-main integration note
+
+The SurfPro metadata and license correction merged as main commit `0f59d9062d02fdb518a507dbb5e4cb16a166711a`. This change touches separate Phase 4B evidence records; the artifact-integrity gate changes are in the AI-review schema, validator, and regression tests. The Android WebView instrumentation timeout adjustment is now also present on main. Re-run all seven gates against the updated main base before merge.
+
 ## Validation still required
 
 - Full TypeScript regression suite.
