@@ -856,7 +856,7 @@ export function resolveScientificAcidBaseProfile(
     ['MANUFACTURER_TDS', 'MANUFACTURER_SPECIFICATION'].includes(activeMatterEvidenceSourceType) &&
     activeMatterProvenance.verificationStatus === 'VERIFIED' &&
     activeMatterProvenance.sourceUrl === activeMatterEvidenceUrl &&
-    activeMatterProvenance.sourceType === activeMatterEvidenceSourceType;
+    (activeMatterProvenance.sourceType === activeMatterEvidenceSourceType || activeMatterProvenance.sourceType === 'OFFICIAL_MANUFACTURER');
 
   // B. Match against authoritative registry
   let matchedKey: string | null = null;
