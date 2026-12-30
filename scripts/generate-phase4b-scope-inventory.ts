@@ -192,6 +192,44 @@ export function buildPhase4BScopeInventory(
         `AUDIT_FILE:${record.id}:${index + 1}`, items, unresolvedReferences);
     }
   }
+
+  for (const record of state.inventoryMetrics) {
+    addRegistry('historical_and_current_inventory_metrics', `INVENTORY_METRIC:${record.id}`);
+    addReferencedPaths(root, record.sourceReference, 'inventory_metric_source_references',
+      `INVENTORY_METRIC_SOURCE:${record.id}`, items, unresolvedReferences);
+  }
+  for (const record of state.historicalReconciliations) {
+    addRegistry('historical_count_reconciliation_register', `HISTORICAL_RECONCILIATION:${record.id}`);
+    addReferencedPaths(root, record.sourceReference, 'historical_reconciliation_source_references',
+      `HISTORICAL_SOURCE:${record.id}`, items, unresolvedReferences);
+  }
+  for (const record of state.daviesActivityModels) {
+    addRegistry('davies_activity_model_register', `DAVIES_MODEL:${record.id}`);
+    addReferencedPaths(root, record.sourceReference, 'davies_model_source_references',
+      `DAVIES_SOURCE:${record.id}`, items, unresolvedReferences);
+    addReferencedPaths(root, record.applicabilityEvidenceReference ?? undefined, 'davies_model_applicability_evidence',
+      `DAVIES_APPLICABILITY:${record.id}`, items, unresolvedReferences);
+    for (const [index, source] of (record.coefficients ?? []).map(value => value.sourceReference)
+      .concat((record.ionConditions ?? []).map(value => value.sourceReference)).entries()) {
+      addReferencedPaths(root, source, 'davies_coefficient_and_ion_condition_sources',
+        `DAVIES_PARAMETER_SOURCE:${record.id}:${index + 1}`, items, unresolvedReferences);
+    }
+  }
+  for (const record of state.surfactantPhaseProperties) {
+    addRegistry('surfactant_phase_property_register', `SURFACTANT_PROPERTY:${record.id}`);
+    addReferencedPaths(root, record.sourceReference, 'surfactant_phase_property_sources',
+      `SURFACTANT_PROPERTY_SOURCE:${record.id}`, items, unresolvedReferences);
+  }
+  for (const record of state.prompts) {
+    addRegistry('canonical_prompt_and_protocol_register', `PROMPT:${record.id}`);
+  }
+  for (const record of state.pricingRecords) {
+    addRegistry('supplier_and_pricing_provenance_register', `PRICING:${record.ingredientId}`);
+    addReferencedPaths(root, record.sourceNote, 'supplier_pricing_source_references',
+      `PRICING_SOURCE:${record.ingredientId}`, items, unresolvedReferences);
+  }
+  addRegistry('engine_count_reconciliation', 'ENGINE_COUNT_DISCREPANCY:CANONICAL_RECORD');
+  addRegistry('cross_artifact_governance_status', 'GOVERNANCE_STATUS:CANONICAL_RECORD');
   for (const blocker of state.activeBlockers) {
     addRegistry('active_phase_blockers', `BLOCKER:${blocker.id}`);
   }
