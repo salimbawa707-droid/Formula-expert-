@@ -5,10 +5,10 @@
 - **Branch:** `audit/full-master-ingredient-applicability`
 - **PR Head SHA (live verified):** `116edfc41a5e9d821f8a648dcc2a7b42382393e9`
 - **PR Base SHA (stale):** `3ef76f9ef6b02c7e6379fe479976f206d4464bf6`
-- **Latest `main` SHA (live verified):** `907de8ca48af19ca39ca6dccc8eb01521ac0cbad` (`2026-12-30T08:49:17Z`)
-- **PR Divergence vs `main`:** 49 commits ahead, 174 commits behind
+- **Latest `main` SHA (live verified):** `11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3` (`2026-12-30T09:40:11Z`)
+- **PR Divergence vs `main`:** 49 commits ahead, 175 commits behind
 - **GitHub Status:** `open`, `draft: true`, `merged: false`, `mergeable: false` (`dirty`), **0 check runs** on `116edfc41a5e9d821f8a648dcc2a7b42382393e9`
-- **Latest `main` CI (`907de8ca`, run `52715146759`):** 6/6 required push checks `success` (`Capacitor Android debug APK` `skipped` on push to `main`)
+- **Latest `main` CI (`907de8ca`, run `52723204513`):** 6/6 required push checks `success` (`Capacitor Android debug APK` `skipped` on push to `main`)
 - **Prior PR #105 Failed Run:** `52679447572` on `eac84452` (`workflow_dispatch`, `failure` — expired calibration fixtures)
 
 ---
@@ -27,7 +27,7 @@
 ---
 
 ## 2. Changes Already Present in `main` (`907de8ca`)
-All **9 of 9** file paths from PR #105 already exist on `origin/main` (`907de8ca48af19ca39ca6dccc8eb01521ac0cbad`):
+All **9 of 9** file paths from PR #105 already exist on `origin/main` (`11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3`):
 
 | File | Status vs `main` (`907de8ca`) |
 |---|---|
@@ -79,11 +79,11 @@ Verified on `main` (`907de8ca` logic) and strengthened locally:
 ## 7. Required Fixes & Environment Notes
 - Do **not** merge PR #105 as-is.
 - Commit/push the added `sas-60` CAS protection assertion in `scripts/test-ingredient-applicability-review-matrix.ts` to `main` from an authenticated terminal.
-- Close PR #105 on GitHub with a reference to `907de8ca48af19ca39ca6dccc8eb01521ac0cbad` (preserving its branch history if desired).
+- Close PR #105 on GitHub with a reference to `11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3` (preserving its branch history if desired).
 - **Environment limitation:** This sandbox has no GitHub write credentials and no JDK/Gradle/Android SDK, so GitHub pushes, PR closure, and Android debug APK builds cannot execute here.
 
 ---
 
 ## 8. Final Recommended Merge Strategy
 - **Decision:** **`ALREADY INTEGRATED — DUPLICATE MERGE NOT REQUIRED`**
-- All valid work from PR #105 is already integrated in `main` (`907de8ca48af19ca39ca6dccc8eb01521ac0cbad`) with the `sas-60` conflict resolved conservatively. Merging the old PR branch would be duplicate and regressive.
+- All valid work from PR #105 is already integrated in `main` (`11e49e0cf77f7d85c8d4af7fe1fe5c70067615f3`) with the `sas-60` conflict resolved conservatively. Merging the old PR branch would be duplicate and regressive.
