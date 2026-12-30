@@ -82,6 +82,7 @@ export const CHEMICAL_SPECIES_REGISTRY: Record<string, SpeciesDefinition> = {
     anionsPerMole: 1,
     anionValency: 2,
     pHEffect: 'acid',
+    baseCharge: -1,
     description: 'Dry acid salt supplying HSO4- (pKa = 1.99)',
     source: 'NIST Standard Reference Database'
   },
