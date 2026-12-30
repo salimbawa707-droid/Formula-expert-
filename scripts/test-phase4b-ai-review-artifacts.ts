@@ -124,7 +124,7 @@ try {
   assert.equal(canonicalPhase4B?.aiReview?.humanReviewPerformed, false);
   assert.equal(canonicalPhase5?.status, 'LOCKED');
 
-  const valid = validateAIReviewArtifacts(canonicalBaseReview, root);
+  const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
 
   // Manifest item hashes must bind to actual source-file bytes, not merely be valid hex.
