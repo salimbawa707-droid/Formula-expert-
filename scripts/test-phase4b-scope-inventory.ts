@@ -180,8 +180,11 @@ try {
     'supplier-grade and lot evidence status must be enumerated per ingredient');
   assert.ok(inventory.items.some(item => item.id === `APPLICABILITY:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].ingredientId}:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].productCategory}`),
     'ingredient/category applicability screen must be enumerated per pair');
-  assert.ok(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_A_SOURCE_FIRST_TRANSCRIPTION_v1.md'));
-  assert.ok(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md'));
+  assert.equal(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_A_SOURCE_FIRST_TRANSCRIPTION_v1.md'), false,
+    'Pass A prompt must be pinned separately, not included in the shared source manifest');
+  assert.equal(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md'), false,
+    'Pass B prompt must be pinned separately, not included in the shared source manifest');
+  assert.ok(inventory.limitations.some(item => item.includes('preserves Pass B blinding')));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-OPEN'));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-RESTRICTED'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'SRC-RESTRICTED' && item.reason.startsWith('RIGHTS_DISPOSITION_REQUIRES_REVIEW:')));
