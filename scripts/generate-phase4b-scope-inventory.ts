@@ -183,7 +183,12 @@ export function buildPhase4BScopeInventory(
     addReferencedPaths(root, record.sourceFile, 'scientific_engine_implementation',
       `ENGINE_SOURCE:${record.id}`, items, unresolvedReferences);
     for (const [index, dependency] of record.dependencies.entries()) {
-      addReferencedPaths(root, dependency, 'scientific_engine_dependencies',
+      const referencedEngine = state.engines.find(engine => engine.id === dependency);
+      if (referencedEngine) {
+        addRegistry('canonical_scientific_engine_register',
+          `ENGINE_DEPENDENCY_TARGET:${record.id}:${index + 1}:${referencedEngine.id}`);
+      }
+      addReferencedPaths(root, referencedEngine?.sourceFile ?? dependency, 'scientific_engine_dependencies',
         `ENGINE_DEPENDENCY:${record.id}:${index + 1}`, items, unresolvedReferences);
     }
   }
