@@ -63,7 +63,7 @@ function safeVaultPath(rootDir: string, reference: string): string {
 /** Resolve a repository-relative source file without following symlinks or allowing traversal. */
 function safeSourcePath(rootDir: string, reference: string): string {
   if (typeof reference !== 'string' || reference.trim() !== reference || reference.length === 0 ||
-      reference.includes('\\\\') || isAbsolute(reference) ||
+      reference.includes('\\') || isAbsolute(reference) ||
       /^[A-Za-z]:/.test(reference) ||
       reference.split('/').some(segment => segment === '' || segment === '.' || segment === '..')) {
     throw new Error(`Source reference is not a safe repository-relative path: ${String(reference)}`);
@@ -90,7 +90,7 @@ function safeSourcePath(rootDir: string, reference: string): string {
 }
 
 function readPinnedSource(root: string, ref: string, expectedHash: string, label: string): Buffer {
-  if (!/^[a-f0-9]{64}$/i.test(expectedHash)) throw new Error(${label} SHA-256 is invalid.);
+  if (!/^[a-f0-9]{64}$/i.test(expectedHash)) throw new Error(`${label} SHA-256 is invalid.`);
   const path = safeSourcePath(root, ref);
   const bytes = readFileSync(path);
   if (sha256(bytes) !== expectedHash.toLowerCase()) {
