@@ -68,7 +68,7 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
         return ["each pass must be an object"]
 
     required = (
-        "method", "execution_id", "session_id", "model", "started_at", "completed_at",
+        "method", "execution_id", "session_id", "reviewer_tool", "model", "started_at", "completed_at",
         "source_manifest_ref", "source_manifest_sha256", "protocol_ref", "protocol_sha256",
         "prompt_ref", "prompt_sha256", "input_bundle_ref", "input_bundle_sha256",
         "result_ref", "result_sha256", "receipt_ref", "receipt_sha256",
@@ -86,7 +86,7 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
     if errors:
         return errors
 
-    for field in ("execution_id", "session_id"):
+    for field in ("execution_id", "session_id", "reviewer_tool"):
         if a[field] == b[field]:
             errors.append(f"Pass A and Pass B must have distinct {field} values")
 
@@ -156,6 +156,7 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
             expected = {
                 "execution_id": record["execution_id"],
                 "session_id": record["session_id"],
+                "reviewer_tool": record["reviewer_tool"],
                 "model": record["model"],
                 "started_at": record["started_at"],
                 "completed_at": record["completed_at"],
