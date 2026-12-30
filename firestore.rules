@@ -56,9 +56,9 @@ service cloud.firestore {
         && data.name is string && data.name.size() > 0 && data.name.size() <= 256
         && (!('productType' in data) || (data.productType is string && data.productType.size() <= 128))
         && (!('grade' in data) || (data.grade is string && data.grade.size() <= 64))
-        && (!('batchSizeKg' in data) || data.batchSizeKg is number)
-        && (!('targetCost' in data) || data.targetCost == null || data.targetCost is number)
-        && (!('targetPH' in data) || data.targetPH == null || data.targetPH is number)
+        && (!('batchSizeKg' in data) || (data.batchSizeKg is number && data.batchSizeKg > 0 && data.batchSizeKg <= 1000000))
+        && (!('targetCost' in data) || data.targetCost == null || (data.targetCost is number && data.targetCost >= 0 && data.targetCost <= 1000000))
+        && (!('targetPH' in data) || data.targetPH == null || (data.targetPH is number && data.targetPH >= 0 && data.targetPH <= 14))
         && (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 100))
         && (!('notes' in data) || (data.notes is string && data.notes.size() <= 4096))
         && (!('status' in data) || (data.status is string && data.status.size() <= 64))
