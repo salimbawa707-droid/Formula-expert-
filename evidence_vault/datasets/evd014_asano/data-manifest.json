@@ -1,0 +1,41 @@
+{
+  "auditId": "EVD-014-PUBLISHER-SOURCE-ARCHIVE-2026-12-30",
+  "sourceId": "EVD-014",
+  "metadata": {
+    "title": "Study of Foam in Dishwashing Detergents: Effect of Nonionic Surfactant Addition on Foam Formation",
+    "doi": "10.5650/jos.ess24197",
+    "authors": [
+      "Hotaka Asano",
+      "Masako Nomura",
+      "Yukihiro Kaneko",
+      "Masaru Oya",
+      "Kenji Aramaki"
+    ],
+    "journal": "Journal of Oleo Science",
+    "volume": 74,
+    "issue": 4,
+    "pages": "377-384",
+    "year": 2025,
+    "license": "CC BY 4.0",
+    "licenseEvidence": "Publisher article page explicitly states Creative Commons Attribution 4.0 International; publisher PDF first page displays Creative Commons Attribution (CC BY) license.",
+    "articleUrl": "https://www.jstage.jst.go.jp/article/jos/74/4/74_ess24197/_article/-char/en",
+    "pdfUrl": "https://www.jstage.jst.go.jp/article/jos/74/4/74_ess24197/_pdf/-char/en"
+  },
+  "file": {
+    "filename": "Asano_2025_J_Oleo_Sci_74_377-384.pdf",
+    "bytes": 922286,
+    "md5": "82051fb9d437014b63e17460af2a2b49",
+    "sha256": "6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16",
+    "pages": 8,
+    "archive": "GitHub Actions artifact 18258500411",
+    "retention": "90 days; expires 2027-03-30",
+    "persistentGitBinaryPin": false
+  },
+  "limitations": [
+    "Publisher article PDF only; unpublished raw experimental data not acquired.",
+    "Mechanistic evidence limited to reported aqueous AES/DDAO systems and observables.",
+    "Not matched finished-formula validation; no foam half-life or finished-product performance claim."
+  ],
+  "phase4b": "OPEN",
+  "phase5": "LOCKED"
+}
