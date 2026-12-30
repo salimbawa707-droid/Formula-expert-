@@ -1,0 +1,94 @@
+name: Phase 4B PhDat v4 Reacquisition
+
+on:
+  push:
+    branches:
+      - phase4b/phdat-reacquisition-2026-12-30
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4b-phdat-reacquisition-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  reacquire-and-audit:
+    name: Reacquire official PhDat v4 and verify historical bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Reacquire official Figshare source and generate manifest
+        run: python evidence_vault/scripts/acquire_phdat_dataset.py
+
+      - name: Require exact historical v4 file identity and hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("evidence_vault/datasets/phdat/data-manifest.json").read_text(encoding="utf-8"))
+          assert manifest.get("articleId") == 29071202, manifest.get("articleId")
+          assert manifest.get("version") == 4, manifest.get("version")
+          print("Figshare raw license metadata:", json.dumps(manifest.get("licenseRaw"), ensure_ascii=False, sort_keys=True))
+          print("Figshare parsed license disposition:", manifest.get("licenseStatus"))
+          if manifest.get("licenseStatus") != "CONFIRMED_CC_BY_4_0":
+              print("WARNING: source bytes may be integrity-verified, but license remains pending; do not treat as commercial reuse clearance.")
+          files = manifest.get("files", [])
+          assert len(files) == 1, [(f.get("name"), f.get("status")) for f in files]
+          source = files[0]
+          assert source.get("name") == "PhDat.json", source.get("name")
+          assert source.get("status") == "DOWNLOADED", source.get("status")
+          assert source.get("bytes") == 112738787, source.get("bytes")
+          assert source.get("md5") == "cbad98c7b20313586fb4183a4e88e539", source.get("md5")
+          assert source.get("sha256") == "748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3", source.get("sha256")
+          print("PASS: official Figshare item 29071202 v4 matches the historical file size, MD5 and SHA-256.")
+          PY
+
+      - name: Re-run phase-label provenance audit
+        run: python evidence_vault/scripts/audit_phdat_label_provenance.py
+
+      - name: Re-run chemical identity and applicability audit
+        run: python evidence_vault/scripts/audit_phdat_identity_applicability.py
+
+      - name: Re-run per-record compatibility readiness audit
+        run: python evidence_vault/scripts/audit_phdat_compatibility_readiness.py
+
+      - name: Run PhDat audit guardrail tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python evidence_vault/scripts/test_acquire_phdat_dataset.py
+          python evidence_vault/scripts/test_audit_phdat_label_provenance.py
+          python evidence_vault/scripts/test_audit_phdat_identity_applicability.py
+          python evidence_vault/scripts/test_audit_phdat_compatibility_readiness.py
+
+      - name: Upload source bytes, metadata, hashes and generated audits
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4b-phdat-v4-reacquisition-${{ github.sha }}
+          path: |
+            evidence_vault/datasets/phdat/raw/PhDat.json
+            evidence_vault/datasets/phdat/raw/figshare_article_metadata.json
+            evidence_vault/datasets/phdat/data-manifest.json
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_INITIAL_INGESTION_AUDIT.json
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_INITIAL_INGESTION_AUDIT.md
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_LABEL_PROVENANCE_AUDIT.json
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_LABEL_PROVENANCE_BY_RECORD.csv
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_IDENTITY_APPLICABILITY_AUDIT.json
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_IDENTITY_CANDIDATES_BY_RECORD.csv
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_COMPATIBILITY_READINESS_AUDIT.json
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_COMPATIBILITY_READINESS_BY_RECORD.csv
+            evidence_vault/forensic_reports/PHASE4B_PHDAT_COMPATIBILITY_READINESS_AUDIT.md
+          if-no-files-found: error
+          retention-days: 90
