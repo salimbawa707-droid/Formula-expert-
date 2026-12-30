@@ -171,6 +171,9 @@ jobs:
       - name: Test Phase 4B AI review execution provenance
         run: bun run scripts/test-phase4b-ai-review-artifacts.ts
 
+      - name: Test Phase 4B scope inventory generator
+        run: bun run scripts/test-phase4b-scope-inventory.ts
+
       - name: Run server security and Firestore rules contract regressions
         run: bun run src/utils/__tests__/serverSecurityAndTruthfulHealth.test.ts
 
