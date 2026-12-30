@@ -90,6 +90,10 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
         if a[field] == b[field]:
             errors.append(f"Pass A and Pass B must have distinct {field} values")
 
+    for field in ("prompt_ref", "prompt_sha256"):
+        if a[field] == b[field]:
+            errors.append(f"Pass A and Pass B must have distinct {field} values")
+
     try:
         a_start, a_end = _time(a["started_at"]), _time(a["completed_at"])
         b_start, b_end = _time(b["started_at"]), _time(b["completed_at"])
@@ -151,8 +155,12 @@ def validate_pair(pair: dict, root_dir: str | Path) -> list[str]:
             receipt = json.loads(receipt_bytes)
             expected = {
                 "execution_id": record["execution_id"],
+                "session_id": record["session_id"],
+                "model": record["model"],
                 "started_at": record["started_at"],
                 "completed_at": record["completed_at"],
+                "prompt_ref": record["prompt_ref"],
+                "prompt_sha256": record["prompt_sha256"],
                 "input_bundle_sha256": record["input_bundle_sha256"],
                 "protocol_sha256": record["protocol_sha256"],
                 "source_manifest_sha256": record["source_manifest_sha256"],
