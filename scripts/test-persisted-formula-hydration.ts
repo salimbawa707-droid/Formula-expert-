@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { normalizePersistedFormulaIngredient } from '../src/utils/persistedFormulaHydration';
+import { normalizePersistedFormulaIngredient, toOptionalFormulaPercentage } from '../src/utils/persistedFormulaHydration';
 
 const missing = normalizePersistedFormulaIngredient({ name: 'SLES' }, 0);
 assert(Number.isNaN(missing.percentage), 'missing percentage must remain unknown');
@@ -38,3 +38,11 @@ assert.equal(blankOptional.activeMatterPct, undefined, 'blank assay must remain 
 assert.equal(blankOptional.costPerKg, null, 'blank cost must remain unavailable');
 
 console.log('PERSISTED FORMULA HYDRATION REGRESSION PASS');
+
+assert.equal(toOptionalFormulaPercentage(undefined), null, 'missing AI-context percentage must remain unknown');
+assert.equal(toOptionalFormulaPercentage(null), null, 'null AI-context percentage must remain unknown');
+assert.equal(toOptionalFormulaPercentage('  '), null, 'blank AI-context percentage must remain unknown');
+assert.equal(toOptionalFormulaPercentage('not-a-number'), null, 'malformed AI-context percentage must remain unknown');
+assert.equal(toOptionalFormulaPercentage(0), 0, 'explicit zero AI-context percentage must be preserved');
+assert.equal(toOptionalFormulaPercentage('12.5'), 12.5, 'numeric string AI-context percentage must be normalized');
+

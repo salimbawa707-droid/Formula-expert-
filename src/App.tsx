@@ -31,7 +31,7 @@ import { CollaborativeFormulaRoomModal } from './components/collaborative/Collab
 import { calculateLabAlignmentScore } from './utils/labEvidenceEngine';
 import { FORMULAS } from './data/formulas';
 import { normalizeProductCategory } from './domain/productTaxonomy';
-import { normalizePersistedFormulaIngredient } from './utils/persistedFormulaHydration';
+import { normalizePersistedFormulaIngredient, toOptionalFormulaPercentage } from './utils/persistedFormulaHydration';
 import { getDefaultActiveMatter } from './utils/activeMatterEngine';
 
 import AccountMenu from './components/AccountMenu';
@@ -1085,7 +1085,7 @@ export default function App() {
           batchSizeKg: activeFormula.batchSizeKg || activeFormula.batchSize,
           ingredients: activeFormula.ingredients?.map(i => ({
             name: i.name,
-            percentage: Number(i.percentage || (i as any).percent) || 0,
+            percentage: toOptionalFormulaPercentage(i.percentage ?? (i as any).percent),
             activeMatterPct: i.activeMatterPct,
             role: i.role,
             costPerKg: i.costPerKg

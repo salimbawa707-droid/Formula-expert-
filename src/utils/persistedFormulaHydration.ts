@@ -61,3 +61,17 @@ export function normalizePersistedFormulaIngredient(
     role: ingredient.role || ingredient.function || 'Component',
   };
 }
+
+/**
+ * Converts an optional persisted formula percentage for advisory/chat context.
+ * Unknown or malformed values remain null; explicit zero remains zero.
+ */
+export function toOptionalFormulaPercentage(value: unknown): number | null {
+  if (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'string' && value.trim() === '')
+  ) return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
