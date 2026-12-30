@@ -144,6 +144,9 @@ export function validatePhase4BAIReview(
       passA.executionReceiptRef === passB.executionReceiptRef) {
     return fail('Each AI execution must have a distinct input bundle and execution receipt artifact.');
   }
+  if (passA.promptRef === passB.promptRef || passA.promptSha256 === passB.promptSha256) {
+    return fail('Each AI execution must pin a distinct prompt artifact and SHA-256.');
+  }
   const manifestItemIds = new Set(review.manifestChecklist.map(item => item.id));
   if (review.discrepancyLedger.some(item => !manifestItemIds.has(item.itemId))) {
     return fail('Discrepancy ledger references an item absent from the pinned source manifest.');
