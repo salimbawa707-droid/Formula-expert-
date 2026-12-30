@@ -48,6 +48,7 @@ class ExecutionReceiptTests(unittest.TestCase):
             receipt = {
                 "execution_id": record["execution_id"],
                 "session_id": record["session_id"],
+                "reviewer_tool": record["reviewer_tool"],
                 "model": record["model"],
                 "started_at": record["started_at"],
                 "completed_at": record["completed_at"],
@@ -80,6 +81,7 @@ class ExecutionReceiptTests(unittest.TestCase):
     def _pass(self, label, method, start):
         return {
             "method": method, "execution_id": "exec-" + label, "session_id": "session-" + label,
+            "reviewer_tool": "ChatGPT" if label == "A" else "GitHub Copilot Code Review",
             "model": "declared-model", "started_at": "2026-11-26T" + start,
             "completed_at": "2026-11-26T10:02:00Z",
             "source_manifest_ref": "", "source_manifest_sha256": "",
@@ -100,6 +102,10 @@ class ExecutionReceiptTests(unittest.TestCase):
     def test_same_session_id_fails(self):
         self.pair["pass_b"]["session_id"] = self.pair["pass_a"]["session_id"]
         self.assertTrue(any("distinct session_id" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_same_reviewer_tool_fails(self):
+        self.pair["pass_b"]["reviewer_tool"] = self.pair["pass_a"]["reviewer_tool"]
+        self.assertTrue(any("distinct reviewer_tool" in e for e in validate_pair(self.pair, self.root)))
 
     def test_same_prompt_ref_fails(self):
         self.pair["pass_b"]["prompt_ref"] = self.pair["pass_a"]["prompt_ref"]
