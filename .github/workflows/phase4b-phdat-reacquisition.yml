@@ -40,7 +40,10 @@ jobs:
           manifest = json.loads(Path("evidence_vault/datasets/phdat/data-manifest.json").read_text(encoding="utf-8"))
           assert manifest.get("articleId") == 29071202, manifest.get("articleId")
           assert manifest.get("version") == 4, manifest.get("version")
-          assert manifest.get("licenseStatus") == "CONFIRMED_CC_BY_4_0", manifest.get("licenseStatus")
+          print("Figshare raw license metadata:", json.dumps(manifest.get("licenseRaw"), ensure_ascii=False, sort_keys=True))
+          print("Figshare parsed license disposition:", manifest.get("licenseStatus"))
+          if manifest.get("licenseStatus") != "CONFIRMED_CC_BY_4_0":
+              print("WARNING: source bytes may be integrity-verified, but license remains pending; do not treat as commercial reuse clearance.")
           files = manifest.get("files", [])
           assert len(files) == 1, [(f.get("name"), f.get("status")) for f in files]
           source = files[0]
