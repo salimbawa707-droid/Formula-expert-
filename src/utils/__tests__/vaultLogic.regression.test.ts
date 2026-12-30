@@ -263,6 +263,16 @@ export function runVaultLogicTestSuite() {
     'Phase 5 requires the documented AI dual-pass review state, not a human-reviewer identity'
   );
 
+  const confirmedWithoutAIReview = JSON.parse(JSON.stringify(phase4BAIReviewPending));
+  confirmedWithoutAIReview.phases.find((phase: any) => phase.phaseId === 'phase-4b').independentVerificationStatus = 'CONFIRMED';
+  const confirmedWithoutAIReviewGate = canUnlockPhase5(confirmedWithoutAIReview);
+  assert(
+    confirmedWithoutAIReviewGate.allowed === false &&
+      /complete AI dual-pass review route has not passed/i.test(confirmedWithoutAIReviewGate.reason),
+    'Phase 5 AI Review Gate',
+    'CONFIRMED status cannot bypass the mandatory AI dual-pass review'
+  );
+
   const emptyInventoryState = JSON.parse(JSON.stringify(INITIAL_VAULT_STATE));
   const emptyInventoryPhase4B = emptyInventoryState.phases.find((phase: any) => phase.phaseId === 'phase-4b');
   emptyInventoryPhase4B.status = 'CLOSED';
