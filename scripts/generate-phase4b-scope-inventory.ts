@@ -124,7 +124,7 @@ function addReferencedPaths(
   unresolved: Phase4BScopeInventory['unresolvedReferences'],
 ): void {
   if (!raw) return;
-  const matches = raw.match(/(?:^|[;\s])((?:evidence_vault|src|scripts|reports|\.github)\/[A-Za-z0-9._/-]+)/g) ?? [];
+  const matches = raw.match(/(?:^|[;\s])((?:evidence_vault|src|scripts|reports|docs|\.github)\/[A-Za-z0-9._/-]+)/g) ?? [];
   const refs = [...new Set(matches.map(value => value.trim().replace(/^;/, '').replace(/\/$/, '')))];
   if (refs.length === 0) {
     unresolved.push({ domain, reference: raw, reason: raw.startsWith('https://') || raw.startsWith('http://')
