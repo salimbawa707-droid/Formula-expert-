@@ -39,4 +39,8 @@ The evidence record previously named version `v0.8.1`. A direct request for a LI
 2. Locate the exact RheoData v0.8.1 tag or commit; inspect its LICENSE and data-file rights before changing EVD-005 from REVIEW_PENDING.
 3. Do not infer that software repository licenses automatically govern all contributed datasets or third-party materials.
 
+## 5. Integration check against current main
+
+After the SurfPro record correction was merged, current main is `0f59d9062d02fdb518a507dbb5e4cb16a166711a`. The EVD-005 and EVD-008 changes in this PR are separate record blocks from the SurfPro EVD-001/EVD-002 changes. The current-base merge result must still pass all seven Release Quality Gates before this PR is merged.
+
 **Gate statement:** These corrections improve software-license provenance only. They do not close Phase 4B, establish empirical validation, or unlock Phase 5.
