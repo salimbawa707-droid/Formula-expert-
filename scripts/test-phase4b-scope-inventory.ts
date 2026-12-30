@@ -24,6 +24,7 @@ try {
     'scripts/test_validate_phase4b_ai_execution_receipts.py',
     'scripts/validate_phase4b_ai_execution_receipts.py',
     '.github/workflows/current-release-quality-gates.yml',
+    '.github/copilot-instructions.md',
     'src/data/universalIngredientLibrary.ts',
     'src/domain/productTaxonomy.ts',
     'src/domain/ingredients/ingredientIdentitySSOT.ts',
@@ -49,6 +50,12 @@ try {
     'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
     'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
     'evidence_vault/forensic_reports/PHASE4B_AI_EXECUTION_RECEIPT_PROTOCOL_v2.md',
+    'evidence_vault/ai_review/prompts/PASS_A_SOURCE_FIRST_TRANSCRIPTION_v1.md',
+    'evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md',
+    'evidence_vault/ai_review/pass-a/result.json',
+    'evidence_vault/ai_review/pass-a/receipt.json',
+    'evidence_vault/ai_review/pass-b/result.json',
+    'evidence_vault/ai_review/pass-b/receipt.json',
     'evidence_vault/forensic_reports/PHASE4B_AUTHORITATIVE_REVIEW_SCOPE_INVENTORY_BOOTSTRAP_2026-12-30.md',
     'evidence_vault/datasets/source-register.csv',
     'src/domain/engine.ts',
@@ -164,6 +171,7 @@ try {
     'scripts/test-phase4b-scope-inventory.ts',
     'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
     'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
+    '.github/copilot-instructions.md',
   ]) {
     assert.ok(inventory.items.some(item => item.id === `GATE:${gatePath}`),
       `authoritative Phase 4B review scope must pin ${gatePath}`);
@@ -176,6 +184,9 @@ try {
     'supplier-grade and lot evidence status must be enumerated per ingredient');
   assert.ok(inventory.items.some(item => item.id === `APPLICABILITY:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].ingredientId}:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].productCategory}`),
     'ingredient/category applicability screen must be enumerated per pair');
+  assert.equal(inventory.items.some(item => item.id.startsWith('VAULT_FILE:evidence_vault/ai_review/')), false,
+    'Per-pass prompts, results, receipts and comparison artifacts must not enter the shared source manifest');
+  assert.ok(inventory.limitations.some(item => item.includes('preserves Pass B blinding')));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-OPEN'));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-RESTRICTED'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'SRC-RESTRICTED' && item.reason.startsWith('RIGHTS_DISPOSITION_REQUIRES_REVIEW:')));

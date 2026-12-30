@@ -22,13 +22,17 @@ AI review is a source and implementation audit. It is not laboratory testing, su
 
 ### Pass B — independent source re-check
 - Start only after Pass A has completed.
-- Use a distinct, non-empty executionId.
+- Use a distinct, non-empty executionId and sessionId.
+- Use a different AI reviewer tool/provider from Pass A; record reviewerTool separately from reviewerModel.
+- Pin a distinct, method-specific prompt artifact and SHA-256.
 - Re-read the same pinned source manifest independently.
 - Its hash-pinned input bundle must use the minimal two-field schema `included_artifacts` and `source_manifest_sha256`, and declare exactly one included artifact: the pinned source manifest. It must not include extra metadata or Pass A's result, output, prompt, comparison, discrepancy ledger, or result path.
 - Write its own result artifact and execution receipt.
 - A `blindToOtherPasses` boolean is metadata only; it is not proof of isolation. The validator checks the committed input bundle and receipt bytes.
 
 Both passes record:
+- reviewerTool, reviewerModel, executionId, and sessionId;
+- promptRef and promptSha256;
 - executionId, start and completion timestamps;
 - sourceManifestRef and sourceManifestSha256;
 - inputBundleRef and inputBundleSha256;
@@ -37,7 +41,7 @@ Both passes record:
 - executionReceiptRef and executionReceiptSha256;
 - reviewer model identity and manifest item IDs reviewed.
 
-Execution receipts must be hash-pinned JSON whose execution ID, timestamps, input-bundle hash, protocol hash, source-manifest hash, and result hash exactly match the pass record. Each receipt declares `allowedInputRefs` as exactly the pinned source-manifest path; Pass B additionally declares Pass A's result path in `excludedArtifactRefs`. Receipts provide auditable declared-process provenance; they do not cryptographically attest a provider's hidden context or internal execution environment.
+Execution receipts must be hash-pinned JSON whose reviewer tool/model, execution ID, session ID, prompt path/hash, timestamps, input-bundle hash, protocol hash, source-manifest hash, and result hash exactly match the pass record. Each receipt declares `allowedInputRefs` as exactly the pinned source-manifest path; Pass B additionally declares Pass A's result path in `excludedArtifactRefs`. Receipts provide auditable declared-process provenance; they do not cryptographically attest a provider's hidden context or internal execution environment.
 
 ## 3. Chronology and discrepancy comparison
 
