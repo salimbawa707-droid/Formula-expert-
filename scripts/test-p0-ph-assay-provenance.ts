@@ -3,6 +3,7 @@ import { runN2AcidBaseDataFoundationTestSuite } from '../src/utils/__tests__/p2P
 import { mapFormulationIngredientToPHEngineInput } from '../src/utils/pHEngineAdapter.ts';
 import { calculateAlkaliConsumption } from '../src/utils/calculators.ts';
 import { StoichiometricNeutralizationEngine } from '../src/domain/ph/stoichiometricNeutralizationEngine.ts';
+import { PHEngineV2 } from '../src/domain/ph/pHEngineV2.ts';
 
 const result = runN2AcidBaseDataFoundationTestSuite();
 assert.equal(result.failed, 0, 'acid/base provenance regression suite must pass');
@@ -35,6 +36,18 @@ const scenarioIngredients = [
   { name: 'LABSA Custom Batch', percentage: 10, activeMatterPct: 94.5, activeMatterInputSource: 'USER_ENTERED' as const },
   { name: 'Caustic Soda Lye 50%', percentage: 2, activeMatterPct: 50, activeMatterInputSource: 'USER_ENTERED' as const }
 ];
+
+const pHScenario = PHEngineV2.calculatePH([
+  { name: 'LABSA', rawPercent: 10, activePercent: 94.5, activeMatterInputSource: 'USER_ENTERED' },
+  { name: 'NaOH 50%', rawPercent: 2, activePercent: 50, activeMatterInputSource: 'USER_ENTERED' }
+], 100);
+assert.ok(Number.isFinite(pHScenario.pH), 'pH may remain available as a numeric scenario prediction');
+assert.equal(pHScenario.confidence, 0, 'unverified explicit assays must not receive pH confidence');
+assert.equal(pHScenario.modelValidity, 'LOW');
+assert.ok(
+  pHScenario.warnings.some(w => /PH_ASSAY_UNVERIFIED/.test(w)),
+  'pH result must disclose unverified assay scenario inputs'
+);
 
 const neutralization = StoichiometricNeutralizationEngine.evaluatePrimaryNeutralization(scenarioIngredients, 100);
 assert.ok(
