@@ -122,3 +122,14 @@ The historical CI artifact references (runs 40337560146 and 40368547323) are not
 **Not cleared:** SurfPro rights conflict; NIST SRD redistribution rights; PubChem contributor-specific rights; historical RheoData tag; Figshare 31314542 item license; J-STAGE/other publisher reuse permissions; manufacturer document reuse/current TDS; patent freedom-to-operate; PhDat raw-byte reacquisition; supplier price evidence; missing historical source-code/audit artifacts; engine equivalence; empirical numerical inspection; and the required independent blind AI Pass A and Pass B.
 
 **Gate decision:** This is a reference reconciliation addendum only. Phase 4B remains OPEN and Phase 5 remains LOCKED until the complete frozen manifest, source bytes, rights/provenance, dataset inspections, discrepancy ledger, two independent AI review passes and all release gates satisfy the closure contract.
+
+
+## 7. EVD-014 publisher PDF byte-provenance reconciliation (2026-12-30)
+
+- Publisher source: J-STAGE / Japan Oil Chemists' Society, Asano et al. (2025), DOI 10.5650/jos.ess24197.
+- Article-level reuse notice: CC BY 4.0, attribution required; this does not license unpublished/raw experimental data.
+- Official publisher PDF: 922,286 bytes; MD5 `82051fb9d437014b63e17460af2a2b49`; SHA-256 `6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16`.
+- Verified temporary artifact: `18260835061`, workflow run `52796776940`; artifact ZIP SHA-256 `4c8b5f4a6d28457d14361b805fb10a0bb54f7749b5cc6c8f6ff975b563933e00`; expires 2027-03-30.
+- The source register now records the verified bytes and explicitly labels the storage as temporary CI artifact, not durable Git archival. Durable archival remains a closure requirement.
+- Scientific applicability is bounded to the reported aqueous AES/DDAO system, mixed CMC, dynamic surface tension and micellar mobility. It does not validate foam half-life, foam-height/time decay, laundry performance, hard-water chelation or finished formulas. Raw unpublished experimental data were not acquired.
+- Phase 4B remains OPEN; Phase 5 remains LOCKED.
