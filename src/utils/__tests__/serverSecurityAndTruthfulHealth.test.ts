@@ -343,9 +343,13 @@ export async function runServerSecurityAndTruthfulHealthTestSuite(): Promise<{ t
   const firestoreRules = readFileSync(new URL('../../../firestore.rules', import.meta.url), 'utf8');
   const calibrationValidator = firestoreRules.split('function isValidCalibrationProposal(data, proposalId) {')[1]?.split('\n    }')[0] || '';
   const evidenceListValidator = firestoreRules.split('function isStringEvidenceReferenceList(values) {')[1]?.split('\n    }')[0] || '';
+  const formulaValidator = firestoreRules.split('function isValidFormula(data, userId) {')[1]?.split('\n    }')[0] || '';
   assert('CalibrationRules 1: Required proposal fields match the TypeScript calibration contract', ['canonicalCategory', 'proposedShiftOffset', 'observedBias', 'sampleCount', 'meanAbsoluteError', 'rationale'].every(field => calibrationValidator.includes(field)) && calibrationValidator.includes('LAUNDRY_POWDER') && calibrationValidator.includes('CAR_SHAMPOO'), calibrationValidator.length > 0, true);
   assert('CalibrationRules 2: Sample count is enforced as a positive integer', /data\.sampleCount is int && data\.sampleCount > 0/.test(calibrationValidator), calibrationValidator.includes('data.sampleCount is int && data.sampleCount > 0'), true);
   assert('CalibrationRules 3: Evidence reference list has a bounded size and string-item validation', evidenceListValidator.includes('values.size() <= 50') && evidenceListValidator.includes('values[49] is string'), evidenceListValidator.includes('values[49] is string'), true);
+  assert('FormulaRules 1: Batch size must be positive and bounded', /data\.batchSizeKg is number && data\.batchSizeKg > 0 && data\.batchSizeKg <= 1000000/.test(formulaValidator), formulaValidator.includes('data.batchSizeKg <= 1000000'), true);
+  assert('FormulaRules 2: Target pH must remain within the physical 0-14 range', /data\.targetPH is number && data\.targetPH >= 0 && data\.targetPH <= 14/.test(formulaValidator), formulaValidator.includes('data.targetPH <= 14'), true);
+  assert('FormulaRules 3: Target cost must be non-negative and bounded', /data\.targetCost is number && data\.targetCost >= 0 && data\.targetCost <= 1000000/.test(formulaValidator), formulaValidator.includes('data.targetCost <= 1000000'), true);
 
   // --------------------------------------------------------------------------
   // TEST GROUP 5: Server-Side Authentication & Token Verification
