@@ -94,7 +94,10 @@ try {
       sourcePublicationRef: 'supplier dossier described in historical notes; canonical source mapping pending',
     }],
     prompts: [],
-    pricingRecords: [{ ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' }],
+    pricingRecords: [
+      { ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' },
+      { ingredientId: 'ING-PRICE-NULL', sourceNote: 'No auditable supplier quote; keep price NULL.' },
+    ],
     inventoryMetrics: [{ id: 'METRIC-TEST', sourceReference: 'evidence_vault/forensic_reports/metric.md' }],
     historicalReconciliations: [{ id: 'HIST-TEST', sourceReference: 'evidence_vault/forensic_reports/history.md' }],
     daviesActivityModels: [{
@@ -235,13 +238,29 @@ try {
   assert.ok(raw);
   assert.equal(raw.sourceSha256, createHash('sha256').update(readFileSync(resolve(root, raw.sourceRef))).digest('hex'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'));
-  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
   assert.ok(inventory.unresolvedReferences.some(item =>
+    item.domain === 'scientific_engine_dependencies' &&
+    item.reference === 'ENG-UNKNOWN' &&
+    item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING',
+  ));
+  assert.ok(inventory.nonBlockingReferences.some(item =>
+    item.domain === 'evidence_source_references' &&
+    item.reference.includes('supplier dossier described') &&
+    item.disposition.startsWith('CITATION_METADATA_RETAINED'),
+  ));
+  assert.ok(inventory.nonBlockingReferences.some(item =>
+    item.domain === 'supplier_pricing_source_references' &&
+    item.reference.includes('No auditable supplier quote') &&
+    item.disposition.startsWith('NO_AUDITABLE_SUPPLIER_QUOTE'),
+  ));
+  assert.ok(inventory.nonBlockingReferences.some(item =>
     item.reference === 'reports/audit_phase1_pricing_integrity.md' &&
-    item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
-  assert.ok(inventory.unresolvedReferences.some(item =>
+    item.disposition === 'HISTORICAL_AUDIT_POINTER_NOT_REQUIRED_IN_CURRENT_CHECKOUT'));
+  assert.ok(inventory.nonBlockingReferences.some(item =>
     item.reference === 'docs/scientific_evidence_inventory_v1.md' &&
-    item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
+    item.disposition === 'HISTORICAL_AUDIT_POINTER_NOT_REQUIRED_IN_CURRENT_CHECKOUT'));
+  assert.ok(!inventory.unresolvedReferences.some(item =>
+    ['reports/audit_phase1_pricing_integrity.md', 'docs/scientific_evidence_inventory_v1.md'].includes(item.reference)));
 
   writeFileSync(resolve(root, 'outside.txt'), 'outside');
   symlinkSync(resolve(root, 'outside.txt'), resolve(root, 'evidence_vault/datasets/sample/linked.csv'));
