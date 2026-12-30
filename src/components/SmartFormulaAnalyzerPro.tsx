@@ -1,4 +1,6 @@
 import { BoundedFormulaEvidencePanel } from "./BoundedFormulaEvidencePanel";
+import { BoundedCompatibilityEvidencePanel } from "./BoundedCompatibilityEvidencePanel";
+import { buildBoundedCompatibilityEvidence } from "../utils/boundedCompatibilityEvidence";
 import React, { useState, useEffect, Component } from "react";
 import {
   Sliders,
@@ -672,6 +674,11 @@ function SmartFormulaAnalyzerProInner({
 
       const compResult = calculateFormulationCompatibility(analyzedIngredients, String(estpH));
       const compatibilityAlerts = compResult.alerts;
+      const boundedCompatibilityEvidence = buildBoundedCompatibilityEvidence({
+        ingredients: analyzedIngredients,
+        category: canonicalCategory !== "UNKNOWN_PRODUCT_CATEGORY" ? canonicalCategory : rawCategory,
+        compatibilityResult: compResult
+      });
       const mixingInstructions = generateDynamicMixingInstructions(analyzedIngredients);
 
       const cpiScore = calculateCPI(analyzedIngredients);
@@ -776,6 +783,7 @@ function SmartFormulaAnalyzerProInner({
         },
         compatibilityScore: compResult.compatibilityScore,
         compatibilityAlerts,
+        boundedCompatibilityEvidence,
         mixingInstructions,
         healthScoreBreakdown,
         aiScientificValidation,
@@ -1520,6 +1528,14 @@ function SmartFormulaAnalyzerProInner({
       </div>
 
       <BoundedFormulaEvidencePanel ingredients={ingredients} batchSizeKg={100} />
+      <BoundedCompatibilityEvidencePanel
+        ingredients={analysisResult.ingredients}
+        category={canonicalProductCategoryId || categoryId || productType}
+        compatibilityResult={{
+          compatibilityStatusSemantic: analysisResult.boundedCompatibilityEvidence?.mechanismStatus,
+          alerts: analysisResult.boundedCompatibilityEvidence?.mechanismFindings
+        }}
+      />
 
       {/* MISSING DATA DETECTOR */}
       <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
