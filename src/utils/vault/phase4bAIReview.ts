@@ -104,6 +104,9 @@ export function validatePhase4BAIReview(
   if (!passA.executionId.trim() || !passB.executionId.trim() || passA.executionId === passB.executionId) {
     return fail('Pass A and Pass B must have distinct, non-empty execution IDs.');
   }
+  if (!passA.sessionId.trim() || !passB.sessionId.trim() || passA.sessionId === passB.sessionId) {
+    return fail('Pass A and Pass B must have distinct, non-empty session IDs.');
+  }
   if (!passA.reviewerModel.trim() || !passB.reviewerModel.trim()) return fail('Both AI model identities are required.');
   if (!passA.blindToOtherPasses || !passB.blindToOtherPasses) return fail('Both declared passes must be blind; execution receipts are separately required.');
   for (const [label, pass] of [['A', passA], ['B', passB]] as const) {
@@ -111,11 +114,11 @@ export function validatePhase4BAIReview(
       return fail(`Pass ${label} timestamps must be valid ISO timestamps.`);
     }
     if (safeTime(pass.completedAt) < safeTime(pass.startedAt)) return fail(`Pass ${label} completion precedes its start.`);
-    if (![pass.sourceManifestSha256, pass.inputBundleSha256, pass.protocolVersionHash,
+    if (![pass.sourceManifestSha256, pass.promptSha256, pass.inputBundleSha256, pass.protocolVersionHash,
           pass.resultSha256, pass.executionReceiptSha256].every(hash => SHA256.test(hash))) {
       return fail(`Pass ${label} is missing a valid pinned SHA-256 hash.`);
     }
-    if (![pass.sourceManifestRef, pass.inputBundleRef, pass.protocolVersionRef,
+    if (![pass.sourceManifestRef, pass.promptRef, pass.inputBundleRef, pass.protocolVersionRef,
           pass.resultArtifactRef, pass.executionReceiptRef].every(isSafeReviewRef)) {
       return fail(`Pass ${label} references an unsafe artifact path outside the AI review vault.`);
     }
