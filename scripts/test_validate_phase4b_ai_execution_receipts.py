@@ -47,8 +47,12 @@ class ExecutionReceiptTests(unittest.TestCase):
             record["protocol_sha256"] = self._hash(b"protocol v2")
             receipt = {
                 "execution_id": record["execution_id"],
+                "session_id": record["session_id"],
+                "model": record["model"],
                 "started_at": record["started_at"],
                 "completed_at": record["completed_at"],
+                "prompt_ref": record["prompt_ref"],
+                "prompt_sha256": record["prompt_sha256"],
                 "input_bundle_sha256": record["input_bundle_sha256"],
                 "protocol_sha256": record["protocol_sha256"],
                 "source_manifest_sha256": record["source_manifest_sha256"],
@@ -96,6 +100,24 @@ class ExecutionReceiptTests(unittest.TestCase):
     def test_same_session_id_fails(self):
         self.pair["pass_b"]["session_id"] = self.pair["pass_a"]["session_id"]
         self.assertTrue(any("distinct session_id" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_same_prompt_ref_fails(self):
+        self.pair["pass_b"]["prompt_ref"] = self.pair["pass_a"]["prompt_ref"]
+        self.assertTrue(any("distinct prompt_ref" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_same_prompt_hash_fails(self):
+        self.pair["pass_b"]["prompt_sha256"] = self.pair["pass_a"]["prompt_sha256"]
+        self.assertTrue(any("distinct prompt_sha256" in e for e in validate_pair(self.pair, self.root)))
+
+    def test_receipt_model_binding_fails(self):
+        record = self.pair["pass_b"]
+        ref = self.vault / record["receipt_ref"].removeprefix("evidence_vault/ai_review/")
+        receipt = json.loads(ref.read_text())
+        receipt["model"] = "different-model"
+        payload = json.dumps(receipt, sort_keys=True).encode()
+        ref.write_bytes(payload)
+        record["receipt_sha256"] = self._hash(payload)
+        self.assertTrue(any("does not attest matching model" in e for e in validate_pair(self.pair, self.root)))
 
     def test_pass_b_before_pass_a_completion_fails(self):
         self.pair["pass_b"]["started_at"] = "2026-11-26T10:04:00Z"
