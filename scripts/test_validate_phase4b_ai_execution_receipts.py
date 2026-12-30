@@ -125,6 +125,16 @@ class ExecutionReceiptTests(unittest.TestCase):
         record["receipt_sha256"] = self._hash(payload)
         self.assertTrue(any("does not attest matching model" in e for e in validate_pair(self.pair, self.root)))
 
+    def test_receipt_reviewer_tool_binding_fails(self):
+        record = self.pair["pass_b"]
+        ref = self.vault / record["receipt_ref"].removeprefix("evidence_vault/ai_review/")
+        receipt = json.loads(ref.read_text())
+        receipt["reviewer_tool"] = "different-tool"
+        payload = json.dumps(receipt, sort_keys=True).encode()
+        ref.write_bytes(payload)
+        record["receipt_sha256"] = self._hash(payload)
+        self.assertTrue(any("does not attest matching reviewer_tool" in e for e in validate_pair(self.pair, self.root)))
+
     def test_pass_b_before_pass_a_completion_fails(self):
         self.pair["pass_b"]["started_at"] = "2026-11-26T10:04:00Z"
         self.assertTrue(any("after Pass A is complete" in e for e in validate_pair(self.pair, self.root)))
