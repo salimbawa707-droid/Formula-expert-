@@ -103,3 +103,18 @@ Show a clear notice: "This is an AI-based scientific assessment, not a laborator
 - Exact-head CI and AI second-pass review pass; all residual limitations are documented.
 
 This policy does not itself close Phase 4B. Closure depends on implementation, evidence coverage, benchmark adequacy, and passing gates.
+
+
+## Laboratory competence, accreditation and test-report requirements
+
+For laboratory measurements used to verify critical raw-material properties or finished-formula performance, prefer an independent laboratory accredited to **ISO/IEC 17025** by a recognized national accreditation body that is a signatory to the relevant **ILAC Mutual Recognition Arrangement (ILAC MRA)**. In India, verify the laboratory and the relevant test scope in the current NABL accreditation directory; an accreditation logo or certificate alone is insufficient.
+
+The accreditation scope must cover the relevant analyte/property, material or matrix, and test method (or a demonstrated validated equivalent). Check certificate number, legal laboratory identity, validity on the test date, scope schedule, site/location, and any exclusions or subcontracted work. Accreditation of a laboratory for unrelated tests does not qualify the result as within scope.
+
+Where no suitably accredited scope is available, a competent non-accredited laboratory result may be retained as provisional supporting evidence only after recording the laboratory identity, method validation/equivalence, equipment calibration traceability, analyst authorization, quality-control results, replicate data and measurement uncertainty where applicable. Mark accreditation as `NOT_ACCREDITED_FOR_SCOPE` or `SCOPE_NOT_VERIFIED`; do not claim ISO/IEC 17025 accreditation or silently treat the result as equivalent to an accredited result. Critical conformity/release gates remain blocked until the required evidence level is met.
+
+Every accepted test report should retain, as applicable: sample and lot identifiers; sampling plan and date; receipt/condition; analyte and matrix; method identifier, edition/revision and deviations; preparation and dilution; equipment/calibration traceability; raw readings and replicate count; calculations; units and reporting basis; test conditions; specification limits separately from measured results; uncertainty or precision information; QC/reference-material or proficiency evidence; test date; report issue date; authorized reviewer/signatory; laboratory accreditation status and exact scope reference; and any subcontracting.
+
+For finished detergent formulas, define the product matrix, water hardness, concentration, temperature, wash protocol, fabric/soil or performance endpoint, controls, replicate plan and acceptance criteria before testing. Raw-material CoA results cannot substitute for finished-formula testing. AI predictions, literature values, supplier typical values and engineering estimates are never laboratory measurements.
+
+No single ISO/ASTM method is universal. Select the current method whose published scope matches the analyte, surfactant class, matrix and intended endpoint. Record exact identifier, edition/year and scope; document deviations and validated equivalence. If method applicability or laboratory scope cannot be verified, keep the result `METHOD_UNVERIFIED` / `SCOPE_NOT_VERIFIED` and fail closed for any gate that depends on it.
