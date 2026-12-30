@@ -336,7 +336,7 @@ export function runP0RemediationScientificVsLabValidationTestSuite(): {
     classification: 'USER_REGISTERED' as const,
     calibrationCertificateReference: 'CERT-USER-001',
     lastCalibrationDate: '2026-09-15',
-    nextCalibrationDate: '2027-06-15'
+    nextCalibrationDate: '2099-06-15' // Fixed far-future date keeps promotion eligibility deterministic.
   };
   const validGate = canPromoteToLabValidated({
     targetLevel: 'LAB_VALIDATED',
