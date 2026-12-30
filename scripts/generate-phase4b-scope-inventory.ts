@@ -163,6 +163,8 @@ export function buildPhase4BScopeInventory(
 
   addFile(root, 'src/domain/vault/schemaDefaults.ts', 'canonical_reconciliation_register', 'REGISTRY:SCHEMA_DEFAULTS',
     items, unresolvedReferences);
+  addRegistry('vault_state_metadata', `VAULT_STATE_VERSION:${state.version}`);
+  if (state.exportedAt) addRegistry('vault_state_metadata', `VAULT_EXPORTED_AT:${state.exportedAt}`);
 
   for (const record of state.evidence) {
     addRegistry('canonical_evidence_register', `EVIDENCE:${record.id}`);
@@ -230,8 +232,15 @@ export function buildPhase4BScopeInventory(
     addReferencedPaths(root, record.sourceNote, 'supplier_pricing_source_references',
       `PRICING_SOURCE:${record.ingredientId}`, items, unresolvedReferences);
   }
-  addRegistry('engine_count_reconciliation', 'ENGINE_COUNT_DISCREPANCY:CANONICAL_RECORD');
-  addRegistry('cross_artifact_governance_status', 'GOVERNANCE_STATUS:CANONICAL_RECORD');
+  if (state.engineCountDiscrepancy) {
+    addRegistry('engine_count_reconciliation', `ENGINE_COUNT_DISCREPANCY:${state.engineCountDiscrepancy.status}`);
+  }
+  addRegistry('cross_artifact_governance_status',
+    `GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:${state.authoritativeProvenanceStatus ?? 'UNSPECIFIED'}`);
+  addRegistry('cross_artifact_governance_status',
+    `GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:${state.accountingReconciliationStatus ?? 'UNSPECIFIED'}`);
+  addRegistry('cross_artifact_governance_status',
+    `GOVERNANCE_STATUS:LEDGER_CONSISTENCY:${state.ledgerConsistencyStatus ?? 'UNSPECIFIED'}`);
   for (const blocker of state.activeBlockers) {
     addRegistry('active_phase_blockers', `BLOCKER:${blocker.id}`);
   }
