@@ -23,6 +23,11 @@ try {
     'src/domain/engine.ts',
     'evidence_vault/forensic_reports/license.md',
     'evidence_vault/forensic_reports/audit.md',
+    'evidence_vault/forensic_reports/metric.md',
+    'evidence_vault/forensic_reports/history.md',
+    'evidence_vault/forensic_reports/davies.md',
+    'evidence_vault/forensic_reports/surfactant.md',
+    'evidence_vault/forensic_reports/pricing.md',
     'evidence_vault/datasets/sample/raw.csv',
   ];
   for (const path of files) {
@@ -41,7 +46,17 @@ try {
     daviesActivityModels: [],
     surfactantPhaseProperties: [],
     prompts: [],
-    pricingRecords: [],
+    pricingRecords: [{ ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' }],
+    inventoryMetrics: [{ id: 'METRIC-TEST', sourceReference: 'evidence_vault/forensic_reports/metric.md' }],
+    historicalReconciliations: [{ id: 'HIST-TEST', sourceReference: 'evidence_vault/forensic_reports/history.md' }],
+    daviesActivityModels: [{
+      id: 'DAVIES-TEST',
+      sourceReference: 'evidence_vault/forensic_reports/davies.md',
+      applicabilityEvidenceReference: null,
+      coefficients: [],
+      ionConditions: [],
+    }],
+    surfactantPhaseProperties: [{ id: 'SURF-TEST', sourceReference: 'evidence_vault/forensic_reports/surfactant.md' }],
     datasets: [{
       id: 'DATA-TEST',
       localFileReference: 'evidence_vault/datasets/sample/',
