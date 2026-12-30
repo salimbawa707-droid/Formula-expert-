@@ -1,0 +1,273 @@
+import { createHash } from 'node:crypto';
+import {
+  existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync,
+} from 'node:fs';
+import { dirname, relative, resolve, sep } from 'node:path';
+import { INITIAL_VAULT_STATE } from '../src/domain/vault/initialData.ts';
+import type { VaultState } from '../src/domain/vault/types.ts';
+
+export interface Phase4BScopeItem {
+  id: string;
+  domain: string;
+  sourceRef: string;
+  sourceSha256: string;
+  required: true;
+  disposition: 'PINNED_REPOSITORY_BYTES';
+}
+
+export interface Phase4BScopeInventory {
+  schemaVersion: 1;
+  status: 'PARTIAL_SCOPE_INVENTORY';
+  scope: 'NOT_YET_PHASE_4B_COMPLETE';
+  generatedAt: string;
+  sourceCommit: string | null;
+  items: Phase4BScopeItem[];
+  unresolvedReferences: Array<{ domain: string; reference: string; reason: string }>;
+  domainCounts: Record<string, number>;
+  limitations: string[];
+}
+
+const CANONICAL_REGISTRY = 'src/domain/vault/initialData.ts';
+const GATE_FILES = [
+  'src/domain/vault/types.ts',
+  'src/domain/vault/schemaDefaults.ts',
+  'src/utils/vault/phase4bAIReview.ts',
+  'src/utils/vault/vaultLogic.ts',
+  'src/utils/vault/evidenceVaultIntegrityValidator.ts',
+  'scripts/validate-phase4b-ai-review-artifacts.ts',
+  'scripts/test-phase4b-ai-review-artifacts.ts',
+  'scripts/test_validate_phase4b_ai_execution_receipts.py',
+  'scripts/validate_phase4b_ai_execution_receipts.py',
+  '.github/workflows/current-release-quality-gates.yml',
+] as const;
+
+const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+function safeRelativePath(root: string, value: string): string | null {
+  if (!value || value !== value.trim() || value.includes('\\') || value.startsWith('/')) return null;
+  if (/^[A-Za-z]:/.test(value)) return null;
+  const segments = value.split('/');
+  if (segments.some(segment => !segment || segment === '.' || segment === '..')) return null;
+  const absolute = resolve(root, value);
+  const rel = relative(root, absolute);
+  if (!rel || rel.startsWith('..') || rel.split(sep).includes('..')) return null;
+  return absolute;
+}
+
+function addFile(
+  root: string,
+  path: string,
+  domain: string,
+  id: string,
+  items: Phase4BScopeItem[],
+  unresolved: Phase4BScopeInventory['unresolvedReferences'],
+): void {
+  const absolute = safeRelativePath(root, path);
+  if (!absolute) {
+    unresolved.push({ domain, reference: path, reason: 'UNSAFE_OR_AMBIGUOUS_REPOSITORY_PATH' });
+    return;
+  }
+  try {
+    const rel = relative(root, absolute).split(sep).join('/');
+    let cursor = root;
+    for (const segment of rel.split('/')) {
+      cursor = resolve(cursor, segment);
+      if (lstatSync(cursor).isSymbolicLink()) {
+        unresolved.push({ domain, reference: path, reason: 'SYMLINK_NOT_ALLOWED' });
+        return;
+      }
+    }
+    if (!lstatSync(absolute).isFile()) {
+      unresolved.push({ domain, reference: path, reason: 'REFERENCE_IS_NOT_A_REGULAR_FILE' });
+      return;
+    }
+    items.push({
+      id,
+      domain,
+      sourceRef: rel,
+      sourceSha256: sha256(readFileSync(absolute)),
+      required: true,
+      disposition: 'PINNED_REPOSITORY_BYTES',
+    });
+  } catch {
+    unresolved.push({ domain, reference: path, reason: 'SOURCE_FILE_MISSING_OR_UNREADABLE' });
+  }
+}
+
+function walkFiles(root: string, directory: string, skipPath: string | null, onFile: (path: string) => void,
+  unresolved: Phase4BScopeInventory['unresolvedReferences'], domain: string): void {
+  const absolute = resolve(root, directory);
+  if (!existsSync(absolute)) {
+    unresolved.push({ domain, reference: directory, reason: 'SCOPE_DIRECTORY_MISSING' });
+    return;
+  }
+  for (const entry of readdirSync(absolute, { withFileTypes: true })) {
+    const child = resolve(absolute, entry.name);
+    const rel = relative(root, child).split(sep).join('/');
+    if (skipPath && rel === skipPath) continue;
+    if (entry.isSymbolicLink()) {
+      unresolved.push({ domain, reference: rel, reason: 'SYMLINK_NOT_ALLOWED' });
+    } else if (entry.isDirectory()) {
+      walkFiles(root, rel, skipPath, onFile, unresolved, domain);
+    } else if (entry.isFile()) {
+      onFile(rel);
+    }
+  }
+}
+
+function addReferencedPaths(
+  root: string,
+  raw: string | undefined,
+  domain: string,
+  idPrefix: string,
+  items: Phase4BScopeItem[],
+  unresolved: Phase4BScopeInventory['unresolvedReferences'],
+): void {
+  if (!raw) return;
+  const matches = raw.match(/(?:^|[;\s])((?:evidence_vault|src|scripts|\.github)\/[A-Za-z0-9._/-]+)/g) ?? [];
+  const refs = [...new Set(matches.map(value => value.trim().replace(/^;/, '').replace(/\/$/, '')))];
+  if (refs.length === 0) {
+    unresolved.push({ domain, reference: raw, reason: 'NO_EXACT_REPOSITORY_FILE_REFERENCE_EXTRACTED' });
+    return;
+  }
+  for (const [index, ref] of refs.entries()) {
+    const absolute = safeRelativePath(root, ref);
+    if (!absolute) {
+      unresolved.push({ domain, reference: ref, reason: 'UNSAFE_OR_AMBIGUOUS_REPOSITORY_PATH' });
+    } else {
+      try {
+        if (lstatSync(absolute).isDirectory()) {
+          walkFiles(root, ref, null, file => addFile(root, file, domain, `${idPrefix}:FILE:${file}`, items, unresolved), unresolved, domain);
+        } else {
+          addFile(root, ref, domain, `${idPrefix}:${index + 1}`, items, unresolved);
+        }
+      } catch {
+        unresolved.push({ domain, reference: ref, reason: 'SOURCE_FILE_MISSING_OR_UNREADABLE' });
+      }
+    }
+  }
+}
+
+export function buildPhase4BScopeInventory(
+  rootDirectory: string,
+  state: VaultState,
+  options: { generatedAt?: string; sourceCommit?: string | null; outputPath?: string } = {},
+): Phase4BScopeInventory {
+  const root = realpathSync(rootDirectory);
+  const items: Phase4BScopeItem[] = [];
+  const unresolvedReferences: Phase4BScopeInventory['unresolvedReferences'] = [];
+  const addRegistry = (domain: string, id: string) =>
+    addFile(root, CANONICAL_REGISTRY, domain, id, items, unresolvedReferences);
+
+  addFile(root, 'src/domain/vault/schemaDefaults.ts', 'canonical_reconciliation_register', 'REGISTRY:SCHEMA_DEFAULTS',
+    items, unresolvedReferences);
+
+  for (const record of state.evidence) {
+    addRegistry('canonical_evidence_register', `EVIDENCE:${record.id}`);
+    addReferencedPaths(root, record.licenseEvidenceReference ?? undefined, 'source_rights_provenance',
+      `EVIDENCE_LICENSE:${record.id}`, items, unresolvedReferences);
+    addReferencedPaths(root, record.sourcePublicationRef, 'evidence_source_references',
+      `EVIDENCE_SOURCE:${record.id}`, items, unresolvedReferences);
+  }
+  for (const record of state.datasets) {
+    addRegistry('canonical_dataset_register', `DATASET:${record.id}`);
+    addReferencedPaths(root, record.localFileReference, 'dataset_raw_and_derived_files',
+      `DATASET_FILES:${record.id}`, items, unresolvedReferences);
+  }
+  for (const record of state.engines) {
+    addRegistry('canonical_scientific_engine_register', `ENGINE:${record.id}`);
+    addReferencedPaths(root, record.sourceFile, 'scientific_engine_implementation',
+      `ENGINE_SOURCE:${record.id}`, items, unresolvedReferences);
+    for (const [index, dependency] of record.dependencies.entries()) {
+      addReferencedPaths(root, dependency, 'scientific_engine_dependencies',
+        `ENGINE_DEPENDENCY:${record.id}:${index + 1}`, items, unresolvedReferences);
+    }
+  }
+  for (const record of state.audits) {
+    addRegistry('canonical_audit_register', `AUDIT:${record.id}`);
+    addReferencedPaths(root, record.reportPathOrRef, 'audit_reports_and_addenda',
+      `AUDIT_REPORT:${record.id}`, items, unresolvedReferences);
+    for (const [index, path] of [...record.filesInspected, ...record.filesChanged].entries()) {
+      addReferencedPaths(root, path, 'audit_inspected_or_changed_files',
+        `AUDIT_FILE:${record.id}:${index + 1}`, items, unresolvedReferences);
+    }
+  }
+  for (const blocker of state.activeBlockers) {
+    addRegistry('active_phase_blockers', `BLOCKER:${blocker.id}`);
+  }
+  for (const phase of state.phases.filter(value => value.phaseId === 'phase-4b')) {
+    addRegistry('phase4b_closure_deliverables', `PHASE:${phase.phaseId}`);
+    for (const [index, deliverable] of phase.keyDeliverables.entries()) {
+      addRegistry('phase4b_closure_deliverables', `DELIVERABLE:${phase.phaseId}:${index + 1}`);
+      if (deliverable.notes) {
+        // Notes remain descriptive metadata; only the canonical registry bytes are pinned here.
+      }
+    }
+  }
+
+  for (const path of GATE_FILES) {
+    addFile(root, path, 'executable_gate_contracts', `GATE:${path}`, items, unresolvedReferences);
+  }
+
+  const outputPath = options.outputPath
+    ? relative(root, resolve(root, options.outputPath)).split(sep).join('/')
+    : 'evidence_vault/forensic_reports/generated/PHASE4B_SCOPE_INVENTORY_PARTIAL.json';
+  walkFiles(root, 'evidence_vault', outputPath, path => {
+    addFile(root, path, path.startsWith('evidence_vault/datasets/')
+      ? 'dataset_and_source_archives'
+      : path.startsWith('evidence_vault/forensic_reports/')
+        ? 'forensic_reports_and_addenda'
+        : path.startsWith('evidence_vault/sources/')
+          ? 'archived_primary_sources'
+          : 'evidence_vault_supporting_artifacts',
+    `VAULT_FILE:${path}`, items, unresolvedReferences);
+  }, unresolvedReferences, 'evidence_vault_file_enumeration');
+
+  const unique = new Map<string, Phase4BScopeItem>();
+  for (const item of items) {
+    if (unique.has(item.id)) {
+      unresolvedReferences.push({ domain: item.domain, reference: item.id, reason: 'DUPLICATE_SCOPE_ITEM_ID' });
+    } else {
+      unique.set(item.id, item);
+    }
+  }
+  const finalItems = [...unique.values()].sort((a, b) => a.id.localeCompare(b.id));
+  const domainCounts: Record<string, number> = {};
+  for (const item of finalItems) domainCounts[item.domain] = (domainCounts[item.domain] ?? 0) + 1;
+
+  return {
+    schemaVersion: 1,
+    status: 'PARTIAL_SCOPE_INVENTORY',
+    scope: 'NOT_YET_PHASE_4B_COMPLETE',
+    generatedAt: options.generatedAt ?? new Date().toISOString(),
+    sourceCommit: options.sourceCommit ?? null,
+    items: finalItems,
+    unresolvedReferences,
+    domainCounts,
+    limitations: [
+      'This generated inventory is a discovery and reconciliation aid, not the PHASE4B_COMPLETE review manifest.',
+      'A canonical record is pinned to the committed registry file; its external source identity, rights, grade, and scientific applicability still require source-specific disposition.',
+      'Relative dataset references that cannot be resolved unambiguously are preserved as unresolved rather than guessed.',
+      'A complete-scope independent audit is required before freezing the manifest and executing Pass A and Pass B.',
+    ],
+  };
+}
+
+function main(): void {
+  const outputArg = process.argv.find(arg => arg.startsWith('--output='));
+  const outputPath = outputArg?.slice('--output='.length) ??
+    'evidence_vault/forensic_reports/generated/PHASE4B_SCOPE_INVENTORY_PARTIAL.json';
+  const inventory = buildPhase4BScopeInventory(process.cwd(), INITIAL_VAULT_STATE, { outputPath });
+  const absoluteOutput = resolve(process.cwd(), outputPath);
+  // The generator output is intentionally excluded from its own source enumeration.
+  writeFileSync(absoluteOutput, `${JSON.stringify(inventory, null, 2)}\n`);
+  console.log(JSON.stringify({
+    status: inventory.status,
+    items: inventory.items.length,
+    unresolvedReferences: inventory.unresolvedReferences.length,
+    domains: inventory.domainCounts,
+    output: relative(process.cwd(), absoluteOutput),
+  }, null, 2));
+}
+
+if (import.meta.main) main();
