@@ -38,6 +38,7 @@ import {
   calculateRawSurfactants,
   calculateActiveSurfactants,
   calculateBoundedActiveMatter,
+  calculateBatchCostReport,
   calculateFormulationCompatibility,
   generateDynamicMixingInstructions,
   calculateCPI,
@@ -47,7 +48,6 @@ import {
   ActiveMatterEngine,
   FormulaScientificOrchestrator
 } from "../utils/calculators";
-import { calculateFormulaCost } from "../utils/costingEngine";
 import { HardnessResultOutput, CleaningResultOutput } from "../utils/orchestrator/types";
 import { jsPDF } from "jspdf";
 import { useSettingsStore } from "../stores/useSettingsStore";
@@ -661,7 +661,8 @@ function SmartFormulaAnalyzerProInner({
       if (plantPct > 70) carbonFootprint = "Low";
       else if (plantPct < 30) carbonFootprint = "High";
 
-      const costReport = calculateFormulaCost(ingredients, 1);
+      const costEvidenceReport = calculateBatchCostReport(ingredients, 1);
+      const costReport = costEvidenceReport.authoritativeCost;
       const pricingComplete = costReport.isComplete && Number.isFinite(costReport.costPerKg);
       const rawMaterialCost = pricingComplete ? costReport.costPerKg : null;
       const manufacturingCost = pricingComplete ? (rawMaterialCost as number) * (1 + overheadPct / 100) : null;
@@ -731,6 +732,7 @@ function SmartFormulaAnalyzerProInner({
       setAnalysisResult({
         ingredients: analyzedIngredients,
         totalActiveMatter,
+        activeMatterEvidence: boundedActiveMatter,
         estpH,
         phPartialFlag,
         estHlb,
@@ -774,6 +776,7 @@ function SmartFormulaAnalyzerProInner({
           pricingStatus: costReport.pricingStatus,
           missingPriceCount: costReport.missingPriceCount,
           costLabel: costReport.costLabel,
+          boundedEvidence: costEvidenceReport.boundedEvidence,
           manufacturingCost,
           finalExFactoryCost,
           suggestedDistributor,
