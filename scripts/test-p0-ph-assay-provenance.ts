@@ -3,9 +3,12 @@ import { runN2AcidBaseDataFoundationTestSuite } from '../src/utils/__tests__/p2P
 import { mapFormulationIngredientToPHEngineInput } from '../src/utils/pHEngineAdapter.ts';
 import { calculateAlkaliConsumption } from '../src/utils/calculators.ts';
 import { StoichiometricNeutralizationEngine } from '../src/domain/ph/stoichiometricNeutralizationEngine.ts';
+import { runPHEngineV2TestSuite } from '../src/utils/__tests__/pHEngineV2.regression.test.ts';
 import { PHEngineV2 } from '../src/domain/ph/pHEngineV2.ts';
 
 const result = runN2AcidBaseDataFoundationTestSuite();
+const pHEngineResult = runPHEngineV2TestSuite();
+assert.equal(pHEngineResult.failed, 0, 'pH engine provenance and scientific regression suite must pass');
 assert.equal(result.failed, 0, 'acid/base provenance regression suite must pass');
 
 const evidenceUrl = 'https://manufacturer.example/tds/labsa';
