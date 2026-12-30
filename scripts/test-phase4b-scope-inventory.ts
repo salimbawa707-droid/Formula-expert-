@@ -135,6 +135,23 @@ try {
   assert.ok(withSymlink.unresolvedReferences.some(item =>
     item.reference === 'evidence_vault/datasets/sample/linked.csv' && item.reason === 'SYMLINK_NOT_ALLOWED'));
 
+  // The top-level evidence_vault path must also be rejected before enumeration.
+  const symlinkRoot = mkdtempSync(resolve(tmpdir(), 'phase4b-scope-root-symlink-'));
+  try {
+    const repoRoot = resolve(symlinkRoot, 'repo');
+    const outsideVault = resolve(symlinkRoot, 'outside-vault');
+    mkdirSync(repoRoot, { recursive: true });
+    mkdirSync(resolve(outsideVault, 'forensic_reports'), { recursive: true });
+    writeFileSync(resolve(outsideVault, 'forensic_reports/outside.md'), 'outside');
+    symlinkSync(outsideVault, resolve(repoRoot, 'evidence_vault'), 'dir');
+    const withRootSymlink = buildPhase4BScopeInventory(repoRoot, state);
+    assert.ok(withRootSymlink.unresolvedReferences.some(item =>
+      item.reference === 'evidence_vault' && item.reason === 'SYMLINK_NOT_ALLOWED'));
+    assert.ok(!withRootSymlink.items.some(item => item.sourceRef.startsWith('evidence_vault/')));
+  } finally {
+    rmSync(symlinkRoot, { recursive: true, force: true });
+  }
+
   const missingState = {
     ...state,
     datasets: [{ id: 'DATA-MISSING', localFileReference: 'evidence_vault/datasets/missing.csv' }],
