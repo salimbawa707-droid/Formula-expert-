@@ -147,8 +147,8 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
     throw new Error(`Pass ${label} input bundle must contain only its pinned source manifest.`);
   }
   if (result.execution_id !== pass.executionId || result.session_id !== pass.sessionId ||
-      result.model !== pass.reviewerModel) {
-    throw new Error(`Pass ${label} result artifact does not match its executionId, sessionId, or model identity.`);
+      result.reviewer_tool !== pass.reviewerTool || result.model !== pass.reviewerModel) {
+    throw new Error(`Pass ${label} result artifact does not match its executionId, sessionId, reviewer tool, or model identity.`);
   }
   if (!Array.isArray(result.reviewed_item_ids) ||
       JSON.stringify([...result.reviewed_item_ids].sort()) !== JSON.stringify([...pass.reviewedItemIds].sort())) {
@@ -157,6 +157,7 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
   const receiptExpected = {
     executionId: pass.executionId,
     sessionId: pass.sessionId,
+    reviewerTool: pass.reviewerTool,
     model: pass.reviewerModel,
     startedAt: pass.startedAt,
     completedAt: pass.completedAt,
