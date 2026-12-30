@@ -127,3 +127,16 @@ Remaining work includes migrating remaining calculator wrappers and DAG projecti
 - Analyzer and Formulator KPI surfaces now render null/unknown active-matter values as `N/A` instead of zero; active-surfactant metrics are gated on complete bounded evidence.
 - Smart Analyzer commercial margin projections are withheld when formula pricing is incomplete; the costing card distinguishes partial pricing from no price input and suppresses downstream margin/MRP values.
 - These changes do not migrate every legacy scalar consumer or establish supplier/lot assay evidence. Remaining AST-discovered consumer migration and solver-based interval work remain open.
+
+
+## 10. Quality-gate bounded active-matter evidence projection — 2026-12-30
+
+The master scientific quality-gate report now carries the bounded active-matter report alongside its existing deterministic active-matter fields. The bounded report preserves evidence classes, unknown raw mass, and the explicit `releaseEligible: false` boundary.
+
+The integration is diagnostic only:
+- Existing legacy scalar calculations, category-minimum comparisons, blocking findings, and final formula status are unchanged.
+- User-entered/catalog-default point assumptions remain visibly non-release-eligible.
+- Unknown surfactant assay mass remains `INSUFFICIENT_DATA`; the legacy scalar remains unavailable and existing fatal quality-gate findings remain in force.
+- No interval-based quality-gate pass/fail decision, supplier-lot verification, or empirical validation is claimed.
+
+Remaining work: migrate remaining calculator/UI consumers, review other scalar-only quality-gate inputs, and keep supplier-grade bounds evidence-backed. Phase 4B remains OPEN; Phase 5 empirical validation/calibration remains LOCKED.
