@@ -68,6 +68,11 @@ export function mapFormulationIngredientToPHEngineInput(
     hlb: ing.hlbValue ?? ing.hlb,
     density: ing.density,
     purity: ing.activeMatterPurity,
+    activeMatterInputSource: ing.activeMatterInputSource,
+    activeMatterEvidenceId: ing.activeMatterEvidenceId,
+    activeMatterEvidenceUrl: ing.activeMatterEvidenceUrl,
+    activeMatterEvidenceSourceType: ing.activeMatterEvidenceSourceType,
+    provenance: ing.provenance,
   };
 
   if (activePercent !== undefined && activePercent !== null) {
