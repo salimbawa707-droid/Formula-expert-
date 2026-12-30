@@ -221,6 +221,13 @@ try {
   }, root);
   assert.equal(missingSession.valid, false);
 
+  const duplicatePrompt = validateAIReviewArtifacts({
+    ...canonicalBaseReview,
+    reviewPasses: [a, { ...b, promptRef: a.promptRef, promptSha256: a.promptSha256 }],
+  }, root);
+  assert.equal(duplicatePrompt.valid, false);
+  assert.match(duplicatePrompt.errors.join('; '), /distinct prompt artifact and SHA-256/);
+
   const originalPassBPrompt = readFileSync(join(root, b.promptRef), 'utf8');
   put(b.promptRef, `${originalPassBPrompt}\nTampered prompt bytes.`);
   const promptHashMismatch = validateAIReviewArtifacts(canonicalBaseReview, root);
