@@ -7,9 +7,19 @@ function formatRange(nominal: number | null, lower: number | null, upper: number
   if (lower === null || upper === null) return nominal.toFixed(2) + suffix;
   return lower === upper ? nominal.toFixed(2) + suffix + ' (point assumption)' : lower.toFixed(2) + '–' + upper.toFixed(2) + suffix + ' (nominal ' + nominal.toFixed(2) + suffix + ')';
 }
-export function BoundedFormulaEvidencePanel({ ingredients, batchSizeKg }: { ingredients: FormulationIngredient[]; batchSizeKg?: number }) {
-  const active = buildBoundedActiveMatterReport(ingredients);
-  const cost = buildBoundedCostReport(ingredients, batchSizeKg);
+export function BoundedFormulaEvidencePanel({
+  ingredients,
+  batchSizeKg,
+  activeMatterReport,
+  costReport,
+}: {
+  ingredients: FormulationIngredient[];
+  batchSizeKg?: number;
+  activeMatterReport?: ReturnType<typeof buildBoundedActiveMatterReport>;
+  costReport?: ReturnType<typeof buildBoundedCostReport>;
+}) {
+  const active = activeMatterReport ?? buildBoundedActiveMatterReport(ingredients);
+  const cost = costReport ?? buildBoundedCostReport(ingredients, batchSizeKg);
   const activeComplete = active.status === 'COMPLETE';
   const costComplete = cost.status === 'COMPLETE';
   return (
