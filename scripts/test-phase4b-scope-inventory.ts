@@ -46,6 +46,10 @@ try {
       id: 'EVD-TEST',
       licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
       sourcePublicationRef: 'https://example.invalid/paper',
+    }, {
+      id: 'EVD-TEST-DESCRIPTIVE',
+      licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
+      sourcePublicationRef: 'supplier dossier described in historical notes; canonical source mapping pending',
     }],
     prompts: [],
     pricingRecords: [{ ingredientId: 'ING-TEST', sourceNote: 'evidence_vault/forensic_reports/pricing.md' }],
