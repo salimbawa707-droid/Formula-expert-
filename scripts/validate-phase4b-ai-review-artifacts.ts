@@ -94,7 +94,7 @@ function readPinnedSource(root: string, ref: string, expectedHash: string, label
   const path = safeSourcePath(root, ref);
   const bytes = readFileSync(path);
   if (sha256(bytes) !== expectedHash.toLowerCase()) {
-    throw new Error(${label} source SHA-256 does not match repository file bytes: ${ref}`);
+    throw new Error(`${label} source SHA-256 does not match repository file bytes: ${ref}`);
   }
   return bytes;
 }
