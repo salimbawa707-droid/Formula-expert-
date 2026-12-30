@@ -24,6 +24,7 @@ try {
     'scripts/test_validate_phase4b_ai_execution_receipts.py',
     'scripts/validate_phase4b_ai_execution_receipts.py',
     '.github/workflows/current-release-quality-gates.yml',
+    '.github/copilot-instructions.md',
     'src/data/universalIngredientLibrary.ts',
     'src/domain/productTaxonomy.ts',
     'src/domain/ingredients/ingredientIdentitySSOT.ts',
@@ -164,6 +165,7 @@ try {
     'scripts/test-phase4b-scope-inventory.ts',
     'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
     'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
+    '.github/copilot-instructions.md',
   ]) {
     assert.ok(inventory.items.some(item => item.id === `GATE:${gatePath}`),
       `authoritative Phase 4B review scope must pin ${gatePath}`);
