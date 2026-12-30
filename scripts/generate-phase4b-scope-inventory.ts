@@ -155,7 +155,7 @@ function walkFiles(root: string, directory: string, skipPath: string | null, onF
     if (skipPath && rel === skipPath) continue;
     // Per-pass prompts are pinned separately; including Pass A's prompt in the
     // shared source manifest would violate Pass B's blinded input boundary.
-    if (rel.startsWith('evidence_vault/ai_review/prompts/')) continue;
+    if (rel.startsWith('evidence_vault/ai_review/')) continue;
     if (entry.isSymbolicLink()) {
       unresolved.push({ domain, reference: rel, reason: 'SYMLINK_NOT_ALLOWED' });
     } else if (entry.isDirectory()) {
@@ -452,7 +452,7 @@ export function buildPhase4BScopeInventory(
       'A canonical record is pinned to the committed registry file; its external source identity, rights, grade, and scientific applicability still require source-specific disposition.',
       'Relative dataset references that cannot be resolved unambiguously are preserved as unresolved rather than guessed.',
       'A complete-scope independent audit is required before freezing the manifest and executing Pass A and Pass B.',
-      'AI execution prompts under evidence_vault/ai_review/prompts are intentionally excluded from the source manifest and pinned separately by each pass; this preserves Pass B blinding from Pass A prompt material.',
+      'Per-pass AI review artifacts under evidence_vault/ai_review are intentionally excluded from the shared source manifest and pinned separately; this preserves Pass B blinding from Pass A prompts, results, receipts, and comparison artifacts.',
     ],
   };
 }
