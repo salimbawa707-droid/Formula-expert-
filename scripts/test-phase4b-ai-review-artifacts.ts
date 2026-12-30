@@ -210,6 +210,51 @@ try {
   }, root);
   assert.equal(missingExecution.valid, false);
 
+  const duplicateSession = validateAIReviewArtifacts({
+    ...canonicalBaseReview, reviewPasses: [a, { ...b, sessionId: a.sessionId }],
+  }, root);
+  assert.equal(duplicateSession.valid, false);
+  assert.match(duplicateSession.errors.join('; '), /distinct, non-empty session IDs/);
+
+  const missingSession = validateAIReviewArtifacts({
+    ...canonicalBaseReview, reviewPasses: [a, { ...b, sessionId: '  ' }],
+  }, root);
+  assert.equal(missingSession.valid, false);
+
+  const originalPassBPrompt = readFileSync(join(root, b.promptRef), 'utf8');
+  put(b.promptRef, `${originalPassBPrompt}\nTampered prompt bytes.`);
+  const promptHashMismatch = validateAIReviewArtifacts(canonicalBaseReview, root);
+  assert.equal(promptHashMismatch.valid, false);
+  assert.match(promptHashMismatch.errors.join('; '), /Pass B prompt SHA-256 does not match committed bytes/);
+  put(b.promptRef, originalPassBPrompt);
+
+  const originalPassBResultForModel = readFileSync(join(root, b.resultArtifactRef), 'utf8');
+  const wrongModelResultHash = put(b.resultArtifactRef, JSON.stringify({
+    execution_id: b.executionId,
+    session_id: b.sessionId,
+    model: 'unexpected-model',
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  }));
+  const resultModelMismatch = validateAIReviewArtifacts({
+    ...canonicalBaseReview,
+    reviewPasses: [a, { ...b, resultSha256: wrongModelResultHash }],
+  }, root);
+  assert.equal(resultModelMismatch.valid, false);
+  assert.match(resultModelMismatch.errors.join('; '), /does not match its executionId, sessionId, or model identity/);
+  put(b.resultArtifactRef, originalPassBResultForModel);
+
+  const originalPassBReceipt = readFileSync(join(root, b.executionReceiptRef), 'utf8');
+  const wrongReceipt = JSON.parse(originalPassBReceipt);
+  wrongReceipt.sessionId = 'unrelated-session';
+  const wrongReceiptHash = put(b.executionReceiptRef, JSON.stringify(wrongReceipt));
+  const receiptSessionMismatch = validateAIReviewArtifacts({
+    ...canonicalBaseReview,
+    reviewPasses: [a, { ...b, executionReceiptSha256: wrongReceiptHash }],
+  }, root);
+  assert.equal(receiptSessionMismatch.valid, false);
+  assert.match(receiptSessionMismatch.errors.join('; '), /execution receipt does not attest matching sessionId/);
+  put(b.executionReceiptRef, originalPassBReceipt);
+
   const passBResultPath = join(root, b.resultArtifactRef);
   const originalPassBResult = JSON.stringify({
     execution_id: b.executionId, session_id: b.sessionId, model: b.reviewerModel,
