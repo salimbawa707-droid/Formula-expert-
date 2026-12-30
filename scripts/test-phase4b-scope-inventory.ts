@@ -73,6 +73,11 @@ try {
       reportPathOrRef: 'evidence_vault/forensic_reports/audit.md',
       filesInspected: ['src/domain/engine.ts'],
       filesChanged: [],
+    }, {
+      id: 'AUDIT-LEGACY-MISSING',
+      reportPathOrRef: 'reports/audit_phase1_pricing_integrity.md',
+      filesInspected: [],
+      filesChanged: [],
     }],
     activeBlockers: [{ id: 'BLK-TEST' }],
     phases: [{ phaseId: 'phase-4b', keyDeliverables: [{ title: 'closure', notes: 'test' }] }],
@@ -104,6 +109,9 @@ try {
   assert.equal(raw.sourceSha256, createHash('sha256').update(readFileSync(resolve(root, raw.sourceRef))).digest('hex'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
+  assert.ok(inventory.unresolvedReferences.some(item =>
+    item.reference === 'reports/audit_phase1_pricing_integrity.md' &&
+    item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
 
   writeFileSync(resolve(root, 'outside.txt'), 'outside');
   symlinkSync(resolve(root, 'outside.txt'), resolve(root, 'evidence_vault/datasets/sample/linked.csv'));
