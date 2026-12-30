@@ -67,9 +67,9 @@ try {
   const sourceRegister = resolve(root, 'evidence_vault/datasets/source-register.csv');
   mkdirSync(resolve(sourceRegister, '..'), { recursive: true });
   writeFileSync(sourceRegister,
-    'source_id,source,title_or_file,source_type,license_status,sha256_or_md5,engine_family,applicability,status,next_action\\n' +
-    'SRC-OPEN,https://example.invalid/open,Open source,paper,CC-BY-4.0,NOT_MIRRORED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Archive and verify\\n' +
-    'SRC-RESTRICTED,https://example.invalid/restricted,Restricted source,paper,REVIEW_PENDING_COPYRIGHT,NOT_ARCHIVED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Resolve rights\\n');
+    'source_id,source,title_or_file,source_type,license_status,sha256_or_md5,engine_family,applicability,status,next_action\n' +
+    'SRC-OPEN,https://example.invalid/open,Open source,paper,CC-BY-4.0,NOT_MIRRORED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Archive and verify\n' +
+    'SRC-RESTRICTED,https://example.invalid/restricted,Restricted source,paper,REVIEW_PENDING_COPYRIGHT,NOT_ARCHIVED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Resolve rights\n');
 
   const state = {
     version: 'test-vault-v1',
