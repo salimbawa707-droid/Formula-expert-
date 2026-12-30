@@ -28,7 +28,7 @@ This addendum maps missing or descriptive citations to international primary sou
 | OpenAlex metadata graph | https://help.openalex.org/data/licenses/ | OpenAlex's own metadata/database is CC0. Linked publications and each hosted full-text copy retain separate rights. |
 | Kosior et al. foam dataset | https://doi.org/10.3390/min14111110 ; https://doi.org/10.18150/MKCDUM | Article and RepOD dataset identity mapped. RepOD file-level CC BY 4.0 is recorded; applicability is limited to the published PGA/LAE and PLL/rhamnolipid systems. |
 | Izawa, James & Yethiraj (2026) saline foam paper | https://doi.org/10.1098/rsos.251765 ; https://api.figshare.com/v2/articles/31314542 | Article identity verified. Figshare item license could not be independently retrieved in this check; keep item-level rights pending. |
-| Asano et al. (2025), dishwashing foam | https://doi.org/10.5650/jos.ess24197 ; https://www.jstage.jst.go.jp/article/jos/74/4/74_ess24197/_article | Publisher identity, authors, pages and open-access article page verified. Open access alone is not a reuse license; archive exact license text before commercial reproduction. |
+| Asano et al. (2025), dishwashing foam | https://doi.org/10.5650/jos.ess24197 ; https://www.jstage.jst.go.jp/article/jos/74/4/74_ess24197/_article | Publisher article page and PDF explicitly identify CC BY 4.0. Publisher PDF archived as CI artifact; MD5/SHA-256 and 8-page identity verified. Persistent Git binary pinning and unpublished raw data remain outstanding. |
 | Bozetine et al. (2008), APG dishwashing | https://doi.org/10.1007/s11743-008-1089-z | Publisher bibliographic identity verified. No commercial reuse license established. |
 | Blagojević et al. (2016), anionic/amphoteric/nonionic dishwashing | https://doi.org/10.1007/s11743-015-1784-5 | Publisher bibliographic identity verified. A ResearchGate copy is not a reuse license. |
 | REACH Annex XVII Entry 46/46a | https://echa.europa.eu/en/substances-restricted-under-reach/-/dislist/details/0b0236e180a8d772 ; https://eur-lex.europa.eu/eli/reg/2016/26/oj | Official regulatory sources mapped. Keep Entry 46 and 46a scope and thresholds distinct; do not generalize the article-weight threshold into a detergent-mixture threshold. |
@@ -57,7 +57,7 @@ This addendum maps missing or descriptive citations to international primary sou
 | OpenAlex licenses | OpenAlex metadata CC0; linked work licenses remain separate. |
 | RepOD MKCDUM | CC BY 4.0 recorded at dataset/file level; attribution required. |
 | Figshare 31314542 | Item-level license not independently retrieved; keep pending. |
-| J-STAGE Asano article | Open-access page verified; exact reuse license statement must be archived before commercial reproduction. |
+| J-STAGE Asano article | Article-level CC BY 4.0 verified on publisher page and PDF; 922,286-byte publisher PDF archived as CI artifact with MD5/SHA-256. The CI artifact expires after 90 days; persistent repository pinning and unpublished raw data remain pending. |
 | Springer Bozetine article | Publisher article identity verified; no open commercial reuse license confirmed. |
 | ResearchGate Blagojević copy | Hosting copy does not grant rights; use publisher DOI for identity. |
 | ECHA restricted-substances page | Official regulatory factual source; cite, do not assume unrestricted reuse of page assets. |
@@ -122,3 +122,14 @@ The historical CI artifact references (runs 40337560146 and 40368547323) are not
 **Not cleared:** SurfPro rights conflict; NIST SRD redistribution rights; PubChem contributor-specific rights; historical RheoData tag; Figshare 31314542 item license; J-STAGE/other publisher reuse permissions; manufacturer document reuse/current TDS; patent freedom-to-operate; PhDat raw-byte reacquisition; supplier price evidence; missing historical source-code/audit artifacts; engine equivalence; empirical numerical inspection; and the required independent blind AI Pass A and Pass B.
 
 **Gate decision:** This is a reference reconciliation addendum only. Phase 4B remains OPEN and Phase 5 remains LOCKED until the complete frozen manifest, source bytes, rights/provenance, dataset inspections, discrepancy ledger, two independent AI review passes and all release gates satisfy the closure contract.
+
+
+## 6. EVD-014 publisher source archive addendum (2026-12-30)
+
+- Publisher: J-STAGE / Japan Oil Chemists' Society.
+- Article: Asano et al., *Study of Foam in Dishwashing Detergents: Effect of Nonionic Surfactant Addition on Foam Formation*, J. Oleo Sci. 74(4), 377–384 (2025), DOI 10.5650/jos.ess24197.
+- The article page states CC BY 4.0; the PDF's first page also displays the Creative Commons Attribution notice. This is article-level license evidence, not a license to unpublished/raw data.
+- Official publisher PDF: 922,286 bytes; 8 pages; MD5 `82051fb9d437014b63e17460af2a2b49`; SHA-256 `6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16`.
+- Acquisition workflow: `Phase 4B EVD-014 Publisher Source Archive`; source PDF and manifest uploaded as CI artifact. Artifact retention is 90 days; it is not a permanent Git binary pin.
+- Applicability remains mechanistic and limited to aqueous AES/DDAO systems and the reported dynamic-surface-tension/micellar-mobility observables. No finished-formula validation or foam half-life claim.
+- Raw unpublished experimental data were not acquired. Phase 4B remains OPEN; Phase 5 remains LOCKED.
