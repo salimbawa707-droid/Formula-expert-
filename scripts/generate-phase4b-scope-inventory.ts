@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync,
 } from 'node:fs';
-import { dirname, relative, resolve, sep } from 'node:path';
+import { relative, resolve, sep } from 'node:path';
 import { INITIAL_VAULT_STATE } from '../src/domain/vault/initialData.ts';
 import type { VaultState } from '../src/domain/vault/types.ts';
 
