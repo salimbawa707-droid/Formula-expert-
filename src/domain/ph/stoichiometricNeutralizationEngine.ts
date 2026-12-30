@@ -210,6 +210,10 @@ export class StoichiometricNeutralizationEngine {
       // Secondary Bases (Soda Ash, Silicate, Bicarbonate)
       const isSecondaryBase = family === 'CARBONATE' || family === 'SILICATE' || family === 'PHOSPHATE';
 
+      if (profile.assay.sourceType === 'SOURCE_UNVERIFIED' || profile.provenance.evidenceLevel >= 5) {
+        warnings.push(`Unverified assay for "${name}" is used only as a scenario input; this neutralization result is not CoA-backed or laboratory-validated.`);
+      }
+
       if (rawMassKg > 0 && (isPrimaryAcid || isPrimaryBase)) {
         // UNKNOWN ASSAY FIREWALL: If primary reactant assay is UNKNOWN or INSUFFICIENT_DATA, block exact calculation!
         if (profile.assay.status === 'UNKNOWN' || profile.assay.status === 'INSUFFICIENT_DATA' || profile.assay.valuePct === null) {
