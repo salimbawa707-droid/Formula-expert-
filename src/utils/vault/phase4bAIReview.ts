@@ -40,6 +40,9 @@ export function validatePhase4BAIReview(
   if (review.scope !== 'PHASE_4B_COMPLETE') return fail('AI review scope is not the complete Phase 4B checklist.');
   if (!review.protocolVersion.trim()) return fail('AI review protocol version is missing.');
   if (review.humanReviewPerformed !== false) return fail('AI-only review must preserve humanReviewPerformed=false.');
+  if (review.artifactIntegrityStatus !== 'VERIFIED') {
+    return fail('Committed AI review artifact bytes have not passed exact-commit integrity validation.');
+  }
   if (review.automatedValidationStatus !== 'PASSED' || review.sourceHashesPinned !== true) {
     return fail('AI review automated validation or source pinning has not passed.');
   }
