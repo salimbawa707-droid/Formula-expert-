@@ -23,6 +23,13 @@ export interface Phase4BScopeItem {
   metadata?: Record<string, string | null>;
 }
 
+export interface Phase4BDomainSummary {
+  recordCount: number;
+  itemizedRecordCount: number;
+  statusCounts: Record<string, number>;
+  note: string;
+}
+
 export interface Phase4BScopeInventory {
   schemaVersion: 1;
   status: 'PARTIAL_SCOPE_INVENTORY';
@@ -32,6 +39,7 @@ export interface Phase4BScopeInventory {
   items: Phase4BScopeItem[];
   unresolvedReferences: Array<{ domain: string; reference: string; reason: string }>;
   domainCounts: Record<string, number>;
+  domainSummaries: Record<string, Phase4BDomainSummary>;
   limitations: string[];
 }
 
@@ -254,16 +262,54 @@ export function buildPhase4BScopeInventory(
         releaseDecision: row.releaseDecision,
       });
   }
-  for (const row of MASTER_INGREDIENT_APPLICABILITY_SCREEN) {
-    addFile(root, 'src/data/masterIngredientApplicabilityScreen.ts', 'ingredient_category_applicability_screen',
-      `APPLICABILITY:${row.ingredientId}:${row.productCategory}`, items, unresolvedReferences, {
-        ingredientId: row.ingredientId,
-        productCategory: row.productCategory,
-        disposition: row.preliminaryDisposition,
-        finalApplicability: row.finalApplicability,
-      });
-  }
-  for (const [index, row] of INGREDIENT_CATEGORY_REVIEW_MATRIX.entries()) {
+  const applicabilityScreenCounts = MASTER_INGREDIENT_APPLICABILITY_SCREEN.reduce<Record<string, number>>(
+    (counts, row) => {
+      counts[row.preliminaryDisposition] = (counts[row.preliminaryDisposition] ?? 0) + 1;
+      counts[`FINAL_APPROVAL:${row.finalApplicability}`] =
+        (counts[`FINAL_APPROVAL:${row.finalApplicability}`] ?? 0) + 1;
+      return counts;
+    },
+    {},
+  );
+  // The 430 × 13 screen is deterministically generated from the pinned ingredient,
+  // category and routing registries. Pin its implementation once and retain a
+  // status summary; do not create 5,590 duplicate checklist items for one file hash.
+  addFile(root, 'src/data/masterIngredientApplicabilityScreen.ts', 'ingredient_category_applicability_screen',
+    'REGISTRY:MASTER_INGREDIENT_APPLICABILITY_SCREEN', items, unresolvedReferences, {
+      recordCount: String(MASTER_INGREDIENT_APPLICABILITY_SCREEN.length),
+      finalApprovalCount: String(MASTER_INGREDIENT_APPLICABILITY_SCREEN.filter(row => row.finalApplicability !== 'NOT_APPROVED').length),
+      preliminaryDispositionCounts: JSON.stringify(Object.fromEntries(
+        Object.entries(applicabilityScreenCounts).filter(([key]) => !key.startsWith('FINAL_APPROVAL:')),
+      )),
+    });
+  const domainSummaries: Record<string, Phase4BDomainSummary> = {
+    ingredient_category_applicability_screen: {
+      recordCount: MASTER_INGREDIENT_APPLICABILITY_SCREEN.length,
+      itemizedRecordCount: 0,
+      statusCounts: applicabilityScreenCounts,
+      note: 'Deterministic 430 × 13 preliminary screen. Its implementation and input registries are pinned once; all generated pairs remain NOT_APPROVED, so individual derived rows are not separate AI-review files.',
+    },
+  };
+
+  const evidenceReviewCounts = INGREDIENT_CATEGORY_REVIEW_MATRIX.reduce<Record<string, number>>(
+    (counts, row) => {
+      counts[row.decision] = (counts[row.decision] ?? 0) + 1;
+      return counts;
+    },
+    {},
+  );
+  const evidenceReviewedRows = INGREDIENT_CATEGORY_REVIEW_MATRIX.filter(row => row.decision !== 'NOT_REVIEWED');
+  // Keep each explicitly evidence-reviewed ingredient/category pair as an item.
+  // The remaining NOT_REVIEWED pairs are represented in statusCounts, not duplicated
+  // as thousands of identical pins to the same generated matrix module.
+  addFile(root, 'src/data/ingredientApplicabilityReviewMatrix.ts', 'ingredient_category_evidence_review_matrix',
+    'REGISTRY:INGREDIENT_CATEGORY_REVIEW_MATRIX', items, unresolvedReferences, {
+      recordCount: String(INGREDIENT_CATEGORY_REVIEW_MATRIX.length),
+      itemizedEvidenceReviewedCount: String(evidenceReviewedRows.length),
+      notReviewedCount: String(evidenceReviewCounts.NOT_REVIEWED ?? 0),
+      decisionCounts: JSON.stringify(evidenceReviewCounts),
+    });
+  for (const [index, row] of evidenceReviewedRows.entries()) {
     addFile(root, 'src/data/ingredientApplicabilityReviewMatrix.ts', 'ingredient_category_evidence_review_matrix',
       `APPLICABILITY_REVIEW:${row.ingredientId}:${row.productCategoryId}:${index + 1}`, items, unresolvedReferences, {
         ingredientId: row.ingredientId,
@@ -271,6 +317,12 @@ export function buildPhase4BScopeInventory(
         decision: row.decision,
       });
   }
+  domainSummaries.ingredient_category_evidence_review_matrix = {
+    recordCount: INGREDIENT_CATEGORY_REVIEW_MATRIX.length,
+    itemizedRecordCount: evidenceReviewedRows.length,
+    statusCounts: evidenceReviewCounts,
+    note: 'All explicit evidence-reviewed pairs remain individually itemized. NOT_REVIEWED pairs are retained as a count and remain unapproved; they are not duplicated as separate pins to the same generated module.',
+  };
   for (const row of MASTER_INGREDIENT_DOCUMENT_EVIDENCE_QUEUE) {
     addFile(root, 'src/data/masterIngredientDocumentEvidenceBatches.ts', 'ingredient_document_evidence_queue',
       `DOCUMENT_QUEUE:${row.ingredientId}`, items, unresolvedReferences, {
@@ -443,9 +495,12 @@ export function buildPhase4BScopeInventory(
     items: finalItems,
     unresolvedReferences,
     domainCounts,
+    domainSummaries,
     limitations: [
       'This generated inventory is a discovery and reconciliation aid, not the PHASE4B_COMPLETE review manifest.',
       'A canonical record is pinned to the committed registry file; its external source identity, rights, grade, and scientific applicability still require source-specific disposition.',
+      'Generated 430 × 13 applicability screens and matrices are summarized by status; only explicit evidence-reviewed pairs are itemized. All NOT_REVIEWED and NOT_APPROVED states remain visible and are not treated as approvals.',
+      'Domain summaries retain complete generated record counts and status distributions even when deterministic rows are not itemized.',
       'Relative dataset references that cannot be resolved unambiguously are preserved as unresolved rather than guessed.',
       'A complete-scope independent audit is required before freezing the manifest and executing Pass A and Pass B.',
     ],
