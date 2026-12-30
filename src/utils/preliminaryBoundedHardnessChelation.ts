@@ -141,9 +141,9 @@ export function calculateBoundedHardnessChelation(
     upper: Math.max(0, required.upper - capacity.lower),
   };
   const ratio: Interval = {
-    lower: load.upper === 0 ? (capacity.lower > 0 ? Number.POSITIVE_INFINITY : null) : capacity.lower / load.upper,
-    nominal: load.nominal === 0 ? (capacity.nominal > 0 ? Number.POSITIVE_INFINITY : null) : capacity.nominal / load.nominal,
-    upper: load.lower === 0 ? (capacity.upper > 0 ? Number.POSITIVE_INFINITY : null) : capacity.upper / load.lower,
+    lower: load.upper === 0 ? null : capacity.lower / load.upper,
+    nominal: load.nominal === 0 ? null : capacity.nominal / load.nominal,
+    upper: load.lower === 0 ? null : capacity.upper / load.lower,
   };
   const sufficiency = capacity.lower >= required.upper
     ? 'ROBUSTLY_SUFFICIENT'
