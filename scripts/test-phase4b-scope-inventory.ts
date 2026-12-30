@@ -52,6 +52,10 @@ try {
     'evidence_vault/forensic_reports/PHASE4B_AI_EXECUTION_RECEIPT_PROTOCOL_v2.md',
     'evidence_vault/ai_review/prompts/PASS_A_SOURCE_FIRST_TRANSCRIPTION_v1.md',
     'evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md',
+    'evidence_vault/ai_review/pass-a/result.json',
+    'evidence_vault/ai_review/pass-a/receipt.json',
+    'evidence_vault/ai_review/pass-b/result.json',
+    'evidence_vault/ai_review/pass-b/receipt.json',
     'evidence_vault/forensic_reports/PHASE4B_AUTHORITATIVE_REVIEW_SCOPE_INVENTORY_BOOTSTRAP_2026-12-30.md',
     'evidence_vault/datasets/source-register.csv',
     'src/domain/engine.ts',
@@ -180,10 +184,8 @@ try {
     'supplier-grade and lot evidence status must be enumerated per ingredient');
   assert.ok(inventory.items.some(item => item.id === `APPLICABILITY:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].ingredientId}:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].productCategory}`),
     'ingredient/category applicability screen must be enumerated per pair');
-  assert.equal(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_A_SOURCE_FIRST_TRANSCRIPTION_v1.md'), false,
-    'Pass A prompt must be pinned separately, not included in the shared source manifest');
-  assert.equal(inventory.items.some(item => item.id === 'VAULT_FILE:evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md'), false,
-    'Pass B prompt must be pinned separately, not included in the shared source manifest');
+  assert.equal(inventory.items.some(item => item.id.startsWith('VAULT_FILE:evidence_vault/ai_review/')), false,
+    'Per-pass prompts, results, receipts and comparison artifacts must not enter the shared source manifest');
   assert.ok(inventory.limitations.some(item => item.includes('preserves Pass B blinding')));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-OPEN'));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-RESTRICTED'));
