@@ -13,7 +13,13 @@ const isSafeReviewRef = (value: string): boolean =>
   !value.includes('\\') &&
   /^[A-Za-z0-9._/-]+$/.test(value) &&
   value.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..');
+const ISO_TIMESTAMP_WITH_TIMEZONE =
+  /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+
 const safeTime = (value: string): number => {
+  if (typeof value !== 'string' || !ISO_TIMESTAMP_WITH_TIMEZONE.test(value)) {
+    return Number.NaN;
+  }
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 };
