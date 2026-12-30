@@ -78,6 +78,11 @@ try {
       reportPathOrRef: 'reports/audit_phase1_pricing_integrity.md',
       filesInspected: [],
       filesChanged: [],
+    }, {
+      id: 'AUDIT-DOCS-MISSING',
+      reportPathOrRef: 'docs/scientific_evidence_inventory_v1.md',
+      filesInspected: [],
+      filesChanged: [],
     }],
     activeBlockers: [{ id: 'BLK-TEST' }],
     phases: [{ phaseId: 'phase-4b', keyDeliverables: [{ title: 'closure', notes: 'test' }] }],
@@ -111,6 +116,9 @@ try {
   assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
   assert.ok(inventory.unresolvedReferences.some(item =>
     item.reference === 'reports/audit_phase1_pricing_integrity.md' &&
+    item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
+  assert.ok(inventory.unresolvedReferences.some(item =>
+    item.reference === 'docs/scientific_evidence_inventory_v1.md' &&
     item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
 
   writeFileSync(resolve(root, 'outside.txt'), 'outside');
