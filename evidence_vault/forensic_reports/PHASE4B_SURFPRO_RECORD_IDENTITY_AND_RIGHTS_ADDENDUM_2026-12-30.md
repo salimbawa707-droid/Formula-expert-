@@ -62,6 +62,14 @@ The current vault record now:
 - describes the database as literature-curated with record-specific conditions rather than as a uniform microplate experiment; and
 - narrows supported claims to pure-component CMC/pCMC and surface-tension reference values, not mixed-formula prediction validation.
 
+## 5A. Related repository record EVD-001 corrected
+
+The linked SurfPro repository README identifies the project as **“SurfPro: a curated database and predictive model of experimental properties of surfactants”** and cites Hödl et al. (2025), *Digital Discovery* 4(5), 1176–1187, DOI 10.1039/D4DD00393D. It describes a literature-curated database with 1,624 structures in the publication-era dataset, a separate SurfProV2 update with 1,504 structures, train/test splits, and a distinct imputed dataset.
+
+EVD-001 has therefore been corrected to remove unsupported claims about an automated high-throughput robotic screening paper, dynamic surface elasticity, binary anionic/nonionic synergy, and a uniform pH 7 microplate protocol. It now describes the repository as a reference database plus QSPR prediction pipeline, retains measured-versus-imputed distinctions, and records the repository's CC BY-NC-SA 4.0 notice.
+
+The repository README states that the original publication-era version is available under the `SurfPro_release` tag. The current repository main branch and its updated SurfProV2 data must not be silently substituted for that publication-era version. Exact release/commit and data files remain to be pinned and independently inspected. EVD-001 remains `NOT_DOWNLOADED` / `UNINSPECTED`; no fresh repository dataset inspection is claimed.
+
 ## 6. Scientific applicability boundary
 
 SURFPRO's pure-component records may provide reference inputs for ENG-002. They do not provide matched binary-mixture formula observations or Rubingh interaction beta. The dataset therefore does not validate a mixed-formula CMC predictor or establish finished-detergent performance accuracy.
