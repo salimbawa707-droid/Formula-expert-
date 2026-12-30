@@ -86,7 +86,8 @@ try {
   const raw = inventory.items.find(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv');
   assert.ok(raw);
   assert.equal(raw.sourceSha256, createHash('sha256').update(readFileSync(resolve(root, raw.sourceRef))).digest('hex'));
-  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'));\n  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
 
   writeFileSync(resolve(root, 'outside.txt'), 'outside');
   symlinkSync(resolve(root, 'outside.txt'), resolve(root, 'evidence_vault/datasets/sample/linked.csv'));
