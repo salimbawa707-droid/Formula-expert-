@@ -675,7 +675,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
       units: ['mol/L; dimensionless', 'mN/m', 'mol/m²', 'nm²', 'mN/m', 'dimensionless; mol/L', '°C'],
       conditions: 'Literature-curated database compiled from 223 literature sources; temperature and experimental conditions vary by record. Use row-level citation and condition fields; this is not one uniform automated microplate protocol.',
       sampleCount: 1624, // CSV source records; not formula-level matched observations.
-      sourcePublicationRef: 'Hödl et al. (2025), Digital Discovery 4, 393–406, DOI 10.1039/D4DD00393D; Zenodo record 15861809',
+      sourcePublicationRef: 'Hödl et al. (2025), Digital Discovery 4(5), 1176–1187, DOI 10.1039/D4DD00393D; Zenodo record 15861809',
       supportedEngineIds: ['ENG-002'],
       supportedClaims: ['Pure-component CMC/pCMC and air-water surface-tension reference values for indexed surfactants, subject to row-level citation and condition limitations.'],
       applicabilityMismatches: [
