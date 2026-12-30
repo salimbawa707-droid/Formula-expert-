@@ -29,9 +29,10 @@ def _time(value: str) -> datetime:
 def _path(root: Path, ref: str) -> Path:
     if not isinstance(ref, str) or not ref.startswith(ALLOWED_PREFIX):
         raise ValueError(f"reference outside {ALLOWED_PREFIX}: {ref!r}")
-    posix = PurePosixPath(ref)
-    if any(part in ("", ".", "..") for part in posix.parts) or "\\" in ref:
+    raw_parts = ref.split("/")
+    if any(part in ("", ".", "..") for part in raw_parts) or "\\" in ref:
         raise ValueError(f"unsafe artifact reference: {ref}")
+    posix = PurePosixPath(ref)
     allowed = (root / "evidence_vault" / "ai_review").resolve()
     current = root
     for part in posix.parts:
