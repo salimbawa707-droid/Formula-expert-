@@ -137,7 +137,7 @@ try {
     comparisonCompletedAt: '2026-12-01T10:11:00',
   }, root);
   assert.equal(naiveComparisonTimestamp.valid, false);
-  assert.match(naiveComparisonTimestamp.errors.join('; '), /Discrepancy comparison must occur after both pass results exist/);
+  assert.match(naiveComparisonTimestamp.errors.join('; '), /comparison timestamp must be timezone-aware ISO 8601/);
 
   const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
