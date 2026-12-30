@@ -273,7 +273,7 @@ export function buildPhase4BScopeInventory(
   const sourceRegisterPath = 'evidence_vault/datasets/source-register.csv';
   try {
     const sourceBytes = readFileSync(resolve(root, sourceRegisterPath));
-    const sourceLines = sourceBytes.toString('utf8').split(/\\r?\\n/).filter(Boolean);
+    const sourceLines = sourceBytes.toString('utf8').split(/\r?\n/).filter(Boolean);
     const headers = parseCsvRow(sourceLines[0] ?? '');
     for (const line of sourceLines.slice(1)) {
       const values = parseCsvRow(line);
