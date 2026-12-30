@@ -291,7 +291,7 @@ export class PHEngineV2 {
       stepSize: Number(solverRes.stepSize.toFixed(6)),
       ionicStrength,
       activityModel,
-      modelValidity: hasUnverifiedAssayInputs ? 'LOW' : diag.modelValidity,
+      modelValidity: hasUnverifiedAssayInputs && isConverged ? 'LOW' : diag.modelValidity,
       temperatureC,
       assumptions: hasUnverifiedAssayInputs
         ? [...diag.assumptions, 'pH is a scenario prediction because one or more active assays are not source-verified.']
