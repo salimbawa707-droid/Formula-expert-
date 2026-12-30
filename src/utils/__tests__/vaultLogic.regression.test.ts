@@ -687,8 +687,11 @@ export function runVaultLogicTestSuite() {
     if (field === 'comparisonCompletedAt') review.comparisonCompletedAt = timestamp;
     else review.reviewPasses[passIndex][field] = timestamp;
     const check = canUnlockPhase5(invalidTimestampState);
+    const expectedReason = field === 'comparisonCompletedAt'
+      ? /timezone-aware ISO 8601/.test(check.reason)
+      : /timestamps must be valid ISO timestamps/.test(check.reason);
     assert(
-      check.allowed === false && /timestamps must be valid ISO timestamps/.test(check.reason),
+      check.allowed === false && expectedReason,
       'Phase 4B Timestamp Strictness',
       name,
       check.reason
