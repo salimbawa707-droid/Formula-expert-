@@ -21,6 +21,7 @@ try {
     'scripts/validate_phase4b_ai_execution_receipts.py',
     '.github/workflows/current-release-quality-gates.yml',
     'src/domain/engine.ts',
+    'src/domain/dependencyEngine.ts',
     'evidence_vault/forensic_reports/license.md',
     'evidence_vault/forensic_reports/audit.md',
     'evidence_vault/forensic_reports/metric.md',
@@ -67,7 +68,10 @@ try {
       id: 'DATA-TEST',
       localFileReference: 'evidence_vault/datasets/sample/',
     }],
-    engines: [{ id: 'ENG-TEST', sourceFile: 'src/domain/engine.ts', dependencies: [] }],
+    engines: [
+      { id: 'ENG-TEST', sourceFile: 'src/domain/engine.ts', dependencies: ['ENG-DEPENDENCY', 'src/core/missing.ts', 'ENG-UNKNOWN'] },
+      { id: 'ENG-DEPENDENCY', sourceFile: 'src/domain/dependencyEngine.ts', dependencies: [] },
+    ],
     audits: [{
       id: 'AUDIT-TEST',
       reportPathOrRef: 'evidence_vault/forensic_reports/audit.md',
@@ -105,6 +109,10 @@ try {
   assert.ok(inventory.items.some(item => item.id === 'VAULT_STATE_VERSION:test-vault-v1'));
   assert.ok(inventory.items.some(item => item.id === 'VAULT_EXPORTED_AT:2026-12-30T00:00:00.000Z'));
   assert.ok(inventory.items.some(item => item.id === 'ENGINE_COUNT_DISCREPANCY:REPORTED_UNVERIFIED'));
+  assert.ok(inventory.items.some(item => item.id === 'ENGINE_DEPENDENCY_TARGET:ENG-TEST:1:ENG-DEPENDENCY'));
+  assert.ok(inventory.items.some(item => item.sourceRef === 'src/domain/dependencyEngine.ts'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'src/core/missing.ts' && item.reason === 'PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'ENG-UNKNOWN' && item.reason === 'DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:NOT_INDEPENDENTLY_VERIFIED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:UNRESOLVED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:LEDGER_CONSISTENCY:INCONSISTENT'));
