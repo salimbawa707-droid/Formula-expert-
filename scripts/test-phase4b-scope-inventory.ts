@@ -36,6 +36,12 @@ try {
     writeFileSync(absolute, `fixture:${path}\n`);
   }
   const state = {
+    version: 'test-vault-v1',
+    exportedAt: '2026-12-30T00:00:00.000Z',
+    engineCountDiscrepancy: { claimedA: 64, reconciledFiles: 55, claimedSubmodules: 97, status: 'REPORTED_UNVERIFIED', notes: 'fixture' },
+    authoritativeProvenanceStatus: 'NOT_INDEPENDENTLY_VERIFIED',
+    accountingReconciliationStatus: 'UNRESOLVED',
+    ledgerConsistencyStatus: 'INCONSISTENT',
     evidence: [{
       id: 'EVD-TEST',
       licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
@@ -82,6 +88,12 @@ try {
   assert.ok(inventory.items.some(item => item.id === 'DAVIES_MODEL:DAVIES-TEST'));
   assert.ok(inventory.items.some(item => item.id === 'SURFACTANT_PROPERTY:SURF-TEST'));
   assert.ok(inventory.items.some(item => item.id === 'PRICING:ING-TEST'));
+  assert.ok(inventory.items.some(item => item.id === 'VAULT_STATE_VERSION:test-vault-v1'));
+  assert.ok(inventory.items.some(item => item.id === 'VAULT_EXPORTED_AT:2026-12-30T00:00:00.000Z'));
+  assert.ok(inventory.items.some(item => item.id === 'ENGINE_COUNT_DISCREPANCY:REPORTED_UNVERIFIED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:NOT_INDEPENDENTLY_VERIFIED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:UNRESOLVED'));
+  assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:LEDGER_CONSISTENCY:INCONSISTENT'));
   assert.ok(inventory.items.some(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv'));
   const raw = inventory.items.find(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv');
   assert.ok(raw);
