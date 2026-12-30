@@ -31,7 +31,7 @@ assert.equal(evidence.find(item => item.id === 'EVD-001')?.licenseReviewStatus, 
 assert.equal(evidence.find(item => item.id === 'EVD-002')?.licenseReviewStatus, 'REVIEW_PENDING', 'SurfPro Zenodo dataset rights conflict remains under review');
 assert.equal(new Set(evidence.map(item => item.id)).size, evidence.length, 'evidence IDs must be unique');
 assert.deepEqual(evidence.reduce((acc, item) => { const key = item.licenseReviewStatus || 'UNREVIEWED'; acc[key] = (acc[key] || 0) + 1; return acc; }, {} as Record<string, number>), { RESTRICTED: 1, UNKNOWN: 2, REVIEW_PENDING: 11, PERMITTED_FOR_COMMERCIAL_REUSE: 11 }, 'rights states must reconcile to the current evidence registry');
-assert.deepEqual(evidence.reduce((acc, item) => { acc[item.downloadStatus] = (acc[item.downloadStatus] || 0) + 1; return acc; }, {} as Record<string, number>), { NOT_DOWNLOADED: 15, DOWNLOADED: 8, BLOCKED: 2 }, 'download states must reconcile to the current evidence registry');
+assert.deepEqual(evidence.reduce((acc, item) => { acc[item.downloadStatus] = (acc[item.downloadStatus] || 0) + 1; return acc; }, {} as Record<string, number>), { NOT_DOWNLOADED: 14, DOWNLOADED: 9, BLOCKED: 2 }, 'download states must reconcile to the current evidence registry');
 assert.equal(datasets.length, 8, 'dataset ledger must include the four primary and four auxiliary reference datasets');
 assert.equal(datasetIds.size, datasets.length, 'dataset IDs must be unique');
 for (const dataset of datasets) {
@@ -48,7 +48,11 @@ const expectedRows: Record<string, number> = {
 for (const [id, count] of Object.entries(expectedRows)) {
   assert.equal(datasets.find(item => item.id === id)?.actualRowCount, count, `${id} row count must reconcile to its parser/source manifest`);
 }
-assert.equal(sourceRows.length, 28, 'source register must retain all 28 source rows');
+assert.equal(sourceRows.length, 29, 'source register must retain all 29 source rows after PhDat v4 is added');
+const evd014SourceRow = sourceRows.find(row => row[0] === 'EVD-014');
+assert(evd014SourceRow, 'EVD-014 must remain in the source register');
+assert(evd014SourceRow[5].includes('sha256:6592d158e15f7c8a97209bf036c52c694bc335db765200a791e6bcaa4634bf16'), 'EVD-014 source register must pin the verified publisher PDF SHA-256');
+assert.equal(evd014SourceRow[8], 'PUBLISHER_PDF_ARCHIVED_IN_CI_ARTIFACT_HASH_VERIFIED_NOT_GIT_PINNED', 'EVD-014 must distinguish temporary artifact verification from durable Git archival');
 for (const id of ['SRC-REPOD-CMC-IMF2OE', 'SRC-PSDI-CMC', 'SRC-P2SURF-MIXED-CMC', 'SRC-IUPAC-2002-PH-STANDARDS']) {
   assert(sourceIds.has(id), `source register must contain ${id}`);
 }
