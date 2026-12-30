@@ -241,7 +241,7 @@ try {
   });
   const contaminatedBundleHash = put(b.inputBundleRef, contaminatedBundleBytes);
   const contaminatedReceipt = JSON.stringify({
-    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: contaminatedBundleHash, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -260,7 +260,7 @@ try {
   });
   const extraMetadataBundleHash = put(b.inputBundleRef, extraMetadataBundle);
   const extraMetadataReceipt = JSON.stringify({
-    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: extraMetadataBundleHash, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -277,7 +277,7 @@ try {
   const restoredBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
   put(b.inputBundleRef, restoredBInput);
   const restoredBReceipt = JSON.stringify({
-    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -286,7 +286,7 @@ try {
 
   const noExclusionReceiptRef = 'evidence_vault/ai_review/pass-b/no-exclusion-receipt.json';
   const noExclusionReceipt = JSON.stringify({
-    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -324,7 +324,7 @@ try {
   const partialResultHash = put(a.resultArtifactRef, partialResult);
   const partialA = { ...a, resultSha256: partialResultHash, reviewedItemIds: ['ITEM-1'] };
   const partialReceipt = JSON.stringify({
-    executionId: partialA.executionId, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
+    executionId: partialA.executionId, sessionId: partialA.sessionId, model: partialA.reviewerModel, promptRef: partialA.promptRef, promptSha256: partialA.promptSha256, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
     inputBundleSha256: partialA.inputBundleSha256, protocolVersionHash: partialA.protocolVersionHash,
     sourceManifestSha256: partialA.sourceManifestSha256, resultSha256: partialA.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -350,7 +350,7 @@ try {
   });
   put(a.resultArtifactRef, originalResult);
   const originalAReceipt = JSON.stringify({
-    executionId: a.executionId, startedAt: a.startedAt, completedAt: a.completedAt,
+    executionId: a.executionId, sessionId: a.sessionId, model: a.reviewerModel, promptRef: a.promptRef, promptSha256: a.promptSha256, startedAt: a.startedAt, completedAt: a.completedAt,
     inputBundleSha256: a.inputBundleSha256, protocolVersionHash: a.protocolVersionHash,
     sourceManifestSha256: a.sourceManifestSha256, resultSha256: a.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -359,7 +359,7 @@ try {
   const originalBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
   put(b.inputBundleRef, originalBInput);
   const originalBReceipt = JSON.stringify({
-    executionId: b.executionId, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
