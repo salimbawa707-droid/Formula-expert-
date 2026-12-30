@@ -631,7 +631,7 @@ export function runVaultLogicTestSuite() {
     executionId: `phase4b-test-pass-${suffix}`,
     sessionId: `phase4b-test-session-${suffix}`,
     promptRef: `evidence_vault/ai_review/pass-${suffix}-prompt.md`,
-    promptSha256: '4'.repeat(64),
+    promptSha256: suffix === 'a' ? '4'.repeat(64) : '5'.repeat(64),
     startedAt: suffix === 'a' ? '2026-12-01T10:00:00.000Z' : '2026-12-01T10:02:00.000Z',
     completedAt: suffix === 'a' ? '2026-12-01T10:01:00.000Z' : '2026-12-01T10:03:00.000Z',
     sourceManifestRef: reviewManifestRef,
