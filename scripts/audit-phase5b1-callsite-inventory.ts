@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
+import * as ts from 'typescript';
 
 const LEGACY_SYMBOLS = new Set([
   'calculateActiveMatter',
@@ -108,5 +108,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
     boundedPathFiles: entries.filter((entry) => entry.status === 'BOUNDED_PATH_REVIEW_REQUIRED').length,
     entries,
   };
-  process.stdout.write(JSON.stringify(summary, null, 2) + '\\n');
+  process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
 }
