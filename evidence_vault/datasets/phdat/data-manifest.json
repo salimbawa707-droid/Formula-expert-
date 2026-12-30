@@ -45,7 +45,10 @@
     "confirmedIngredientIdentityJoins": 0,
     "formulaValidationEligibleRecords": 0,
     "arrayLengthMismatchRecords": 0,
-    "headerOrderMismatchRecordIds": ["7", "25"],
+    "headerOrderMismatchRecordIds": [
+      "7",
+      "25"
+    ],
     "recordsWithUnknownPhaseKeyU": 42
   },
   "scientificDisposition": {
@@ -57,5 +60,9 @@
     "sourceNumericIntegrityDoesNotCertifyDigitizationAccuracy": true
   },
   "phase4b": "OPEN",
-  "phase5": "LOCKED"
+  "phase5": "LOCKED",
+  "labValidationStatus": "NOT_LAB_VALIDATED",
+  "engineEligibility": [],
+  "phase4bStatus": "OPEN",
+  "phase5Status": "LOCKED"
 }
