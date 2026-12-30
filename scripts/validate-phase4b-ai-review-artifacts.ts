@@ -109,6 +109,7 @@ function readPinned(root: string, ref: string, expectedHash: string, label: stri
 
 function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', passAResultRef?: string) {
   const manifestBytes = readPinned(root, pass.sourceManifestRef, pass.sourceManifestSha256, `Pass ${label} source manifest`);
+  readPinned(root, pass.promptRef, pass.promptSha256, `Pass ${label} prompt`);
   const protocolBytes = readPinned(root, pass.protocolVersionRef, pass.protocolVersionHash, `Pass ${label} protocol`);
   const bundleBytes = readPinned(root, pass.inputBundleRef, pass.inputBundleSha256, `Pass ${label} input bundle`);
   const resultBytes = readPinned(root, pass.resultArtifactRef, pass.resultSha256, `Pass ${label} result`);
@@ -145,8 +146,9 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
       bundle.source_manifest_sha256 !== pass.sourceManifestSha256) {
     throw new Error(`Pass ${label} input bundle must contain only its pinned source manifest.`);
   }
-  if (result.execution_id !== pass.executionId) {
-    throw new Error(`Pass ${label} result artifact does not match its executionId.`);
+  if (result.execution_id !== pass.executionId || result.session_id !== pass.sessionId ||
+      result.model !== pass.reviewerModel) {
+    throw new Error(`Pass ${label} result artifact does not match its executionId, sessionId, or model identity.`);
   }
   if (!Array.isArray(result.reviewed_item_ids) ||
       JSON.stringify([...result.reviewed_item_ids].sort()) !== JSON.stringify([...pass.reviewedItemIds].sort())) {
@@ -154,8 +156,12 @@ function validatePass(root: string, pass: AIReviewPassRecord, label: 'A' | 'B', 
   }
   const receiptExpected = {
     executionId: pass.executionId,
+    sessionId: pass.sessionId,
+    model: pass.reviewerModel,
     startedAt: pass.startedAt,
     completedAt: pass.completedAt,
+    promptRef: pass.promptRef,
+    promptSha256: pass.promptSha256,
     inputBundleSha256: pass.inputBundleSha256,
     protocolVersionHash: pass.protocolVersionHash,
     sourceManifestSha256: pass.sourceManifestSha256,
