@@ -29,6 +29,7 @@ import { FormulationIngredient } from '../../types';
 import { ProductCategoryId, normalizeProductCategory } from '../../domain/productTaxonomy';
 import { isPowderCategory } from '../formulationEngineRouter';
 import { calculateFormulaCost } from '../costingEngine';
+import { buildBoundedCostReport } from '../boundedFormulaAdapter';
 import { calculateMixedCMC, type MixedCmcCalculationResult } from '../calculators';
 import {
   MasterScientificQualityGateReport,
@@ -109,6 +110,8 @@ export interface ParetoCandidate {
   stageDiagnostics?: StageDiagnostic[];
   /** Diagnostic only: never used as an optimization objective or evidence of lab validation. */
   cmcAssessment?: MixedCmcCalculationResult;
+  /** Bounded raw-material price evidence; diagnostic only and never a substitute for the legacy complete-price gate. */
+  boundedCostEvidence?: ReturnType<typeof buildBoundedCostReport>;
 }
 
 export type CostComparisonStatus = 'COMPARABLE' | 'INCOMPLETE_COST_COMPARISON';
@@ -281,6 +284,7 @@ export function evaluateCandidateFormulation(
   isFeasible: boolean;
   orchestratorResult: CanonicalFormulaEvaluationResult;
   cmcAssessment: MixedCmcCalculationResult;
+  boundedCostEvidence: ReturnType<typeof buildBoundedCostReport>;
 } {
   const categoryId = normalizeProductCategory(categoryInput);
   const isPowder = isPowderCategory(categoryId);
@@ -335,6 +339,8 @@ export function evaluateCandidateFormulation(
 
   // 3. Authoritative Costing
   const costReport = calculateFormulaCost(ingredients, batchSizeKg);
+  // Add interval/provenance diagnostics without changing the established scalar costing contract.
+  const boundedCostEvidence = buildBoundedCostReport(ingredients, batchSizeKg);
   const isCostComplete = costReport.isComplete;
   const costPerKg = isCostComplete ? Number(costReport.costPerKg.toFixed(2)) : undefined;
   const costStatus: 'KNOWN' | 'INCOMPLETE' | 'UNKNOWN' = isCostComplete
@@ -448,6 +454,7 @@ export function evaluateCandidateFormulation(
     isFeasible,
     orchestratorResult,
     cmcAssessment,
+    boundedCostEvidence,
   };
 }
 
