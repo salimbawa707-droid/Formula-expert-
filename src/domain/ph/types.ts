@@ -45,6 +45,8 @@ export interface SpeciesDefinition {
   pKa?: number[];
   pKb?: number[];
   pKaConjugate?: number;
+  /** Initial formal charge of the undissociated acid-family species (e.g. HSO4- = -1). */
+  baseCharge?: number;
   cationsPerMole?: number;
   anionsPerMole?: number;
   cationValency?: number;
