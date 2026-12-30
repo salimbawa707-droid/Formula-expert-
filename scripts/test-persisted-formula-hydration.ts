@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { normalizePersistedFormulaIngredient } from '../src/utils/persistedFormulaHydration';
+import { normalizePersistedFormulaIngredient, toOptionalFormulaPercentage } from '../src/utils/persistedFormulaHydration';
 
 const missing = normalizePersistedFormulaIngredient({ name: 'SLES' }, 0);
 assert(Number.isNaN(missing.percentage), 'missing percentage must remain unknown');
