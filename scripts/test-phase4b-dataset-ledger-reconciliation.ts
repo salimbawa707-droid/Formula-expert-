@@ -31,7 +31,7 @@ assert.equal(evidence.find(item => item.id === 'EVD-001')?.licenseReviewStatus, 
 assert.equal(evidence.find(item => item.id === 'EVD-002')?.licenseReviewStatus, 'REVIEW_PENDING', 'SurfPro Zenodo dataset rights conflict remains under review');
 assert.equal(new Set(evidence.map(item => item.id)).size, evidence.length, 'evidence IDs must be unique');
 assert.deepEqual(evidence.reduce((acc, item) => { const key = item.licenseReviewStatus || 'UNREVIEWED'; acc[key] = (acc[key] || 0) + 1; return acc; }, {} as Record<string, number>), { RESTRICTED: 1, UNKNOWN: 2, REVIEW_PENDING: 11, PERMITTED_FOR_COMMERCIAL_REUSE: 11 }, 'rights states must reconcile to the current evidence registry');
-assert.deepEqual(evidence.reduce((acc, item) => { acc[item.downloadStatus] = (acc[item.downloadStatus] || 0) + 1; return acc; }, {} as Record<string, number>), { NOT_DOWNLOADED: 15, DOWNLOADED: 8, BLOCKED: 2 }, 'download states must reconcile to the current evidence registry');
+assert.deepEqual(evidence.reduce((acc, item) => { acc[item.downloadStatus] = (acc[item.downloadStatus] || 0) + 1; return acc; }, {} as Record<string, number>), { NOT_DOWNLOADED: 14, DOWNLOADED: 9, BLOCKED: 2 }, 'download states must reconcile to the current evidence registry');
 assert.equal(datasets.length, 8, 'dataset ledger must include the four primary and four auxiliary reference datasets');
 assert.equal(datasetIds.size, datasets.length, 'dataset IDs must be unique');
 for (const dataset of datasets) {
