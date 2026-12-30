@@ -19,6 +19,12 @@ export interface IngredientInput {
   pHEffect?: 'acid' | 'base' | 'neutral' | 'buffer';
   pKa?: number;
   purity?: number;
+  /** Origin of an active-matter value; numeric input alone is never proof of a CoA. */
+  activeMatterInputSource?: 'SOURCE_BACKED' | 'CATALOG_DEFAULT' | 'USER_ENTERED' | 'UNKNOWN';
+  activeMatterEvidenceId?: string;
+  activeMatterEvidenceUrl?: string;
+  activeMatterEvidenceSourceType?: 'MANUFACTURER_TDS' | 'MANUFACTURER_SPECIFICATION';
+  provenance?: { sourceType?: string; source?: string; sourceUrl?: string; verificationStatus?: string; verifiedAt?: string };
 }
 
 export type IngredientEvidenceLabel =
