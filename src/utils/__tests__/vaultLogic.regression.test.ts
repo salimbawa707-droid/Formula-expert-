@@ -626,6 +626,7 @@ export function runVaultLogicTestSuite() {
   const reviewProtocolRef = 'evidence_vault/ai_review/protocol-v2.json';
   const makeReviewPass = (method: 'SOURCE_FIRST_TRANSCRIPTION' | 'INDEPENDENT_SOURCE_RECHECK', suffix: 'a' | 'b') => ({
     method,
+    reviewerTool: suffix === 'a' ? 'ChatGPT' : 'GitHub Copilot Code Review',
     reviewerModel: 'independent-test-model',
     executionId: `phase4b-test-pass-${suffix}`,
     sessionId: `phase4b-test-session-${suffix}`,
