@@ -676,6 +676,50 @@ export function runVaultLogicTestSuite() {
   const satisfiedCheck = canUnlockPhase5(stateSatisfied);
   assert(satisfiedCheck.allowed === true, 'Round 10 Audit', 'Controlled fully verified state allows Phase 5');
 
+  const assertInvalidReviewTimestamp = (
+    timestamp: string,
+    field: 'startedAt' | 'completedAt' | 'comparisonCompletedAt',
+    passIndex = 0,
+    name = timestamp
+  ) => {
+    const invalidTimestampState = JSON.parse(JSON.stringify(stateSatisfied));
+    const review = invalidTimestampState.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview;
+    if (field === 'comparisonCompletedAt') review.comparisonCompletedAt = timestamp;
+    else review.reviewPasses[passIndex][field] = timestamp;
+    const check = canUnlockPhase5(invalidTimestampState);
+    const expectedReason = field === 'comparisonCompletedAt'
+      ? /timezone-aware ISO 8601/.test(check.reason)
+      : /timestamps must be valid ISO timestamps/.test(check.reason);
+    assert(
+      check.allowed === false && expectedReason,
+      'Phase 4B Timestamp Strictness',
+      name,
+      check.reason
+    );
+  };
+
+  assertInvalidReviewTimestamp('2026-02-31T10:00:00.000Z', 'startedAt', 0, 'Reject impossible calendar date');
+  assertInvalidReviewTimestamp('2025-02-29T10:00:00Z', 'startedAt', 0, 'Reject non-leap-year February 29');
+  assertInvalidReviewTimestamp('2026-12-01T25:00:00Z', 'startedAt', 0, 'Reject hour outside 00–23');
+  assertInvalidReviewTimestamp('2026-12-01T10:00:00+24:00', 'startedAt', 0, 'Reject timezone offset hour outside 00–23');
+  assertInvalidReviewTimestamp('2026-12-01T10:00:00+05:60', 'startedAt', 0, 'Reject timezone offset minute outside 00–59');
+  assertInvalidReviewTimestamp('2026-12-01T10:00:00', 'comparisonCompletedAt', 0, 'Reject timezone-less comparison timestamp');
+
+  const validLeapDayOffsetState = JSON.parse(JSON.stringify(stateSatisfied));
+  const validLeapReview = validLeapDayOffsetState.phases.find((p: any) => p.phaseId === 'phase-4b').aiReview;
+  validLeapReview.reviewPasses[0].startedAt = '2024-02-29T10:00:00+05:30';
+  validLeapReview.reviewPasses[0].completedAt = '2024-02-29T10:01:00+05:30';
+  validLeapReview.reviewPasses[1].startedAt = '2024-02-29T10:02:00+05:30';
+  validLeapReview.reviewPasses[1].completedAt = '2024-02-29T10:03:00+05:30';
+  validLeapReview.comparisonCompletedAt = '2024-02-29T10:04:00+05:30';
+  const validLeapCheck = canUnlockPhase5(validLeapDayOffsetState);
+  assert(
+    validLeapCheck.allowed === true,
+    'Phase 4B Timestamp Strictness',
+    'Accept valid leap-day timestamps with explicit UTC offset',
+    validLeapCheck.reason
+  );
+
   // 15. Issue 2: Scientific Evidence Vault Corrupted Workbook Quarantine & Recovery
   // Case 1: Quarantined 9-byte text files are rejected as invalid workbooks
   const qFlowCurves = verifyWorkbookAuthenticity(

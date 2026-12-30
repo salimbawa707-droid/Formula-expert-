@@ -14,14 +14,42 @@ const isSafeReviewRef = (value: string): boolean =>
   /^[A-Za-z0-9._/-]+$/.test(value) &&
   value.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..');
 const ISO_TIMESTAMP_WITH_TIMEZONE =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 const safeTime = (value: string): number => {
-  if (typeof value !== 'string' || !ISO_TIMESTAMP_WITH_TIMEZONE.test(value)) {
+  const match = typeof value === 'string' ? ISO_TIMESTAMP_WITH_TIMEZONE.exec(value) : null;
+  if (!match) return Number.NaN;
+
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText,
+    fractionText, zone, offsetSign, offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1] ||
+      hour > 23 || minute > 59 || second > 59) {
     return Number.NaN;
   }
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : Number.NaN;
+
+  let offsetMinutes = 0;
+  if (zone !== 'Z') {
+    const offsetHour = Number(offsetHourText);
+    const offsetMinute = Number(offsetMinuteText);
+    if (offsetHour > 23 || offsetMinute > 59) return Number.NaN;
+    offsetMinutes = (offsetHour * 60 + offsetMinute) * (offsetSign === '+' ? 1 : -1);
+  }
+
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second, 0);
+  const fractionalMilliseconds = fractionText ? Number(`0.${fractionText}`) * 1000 : 0;
+  const timestamp = date.getTime() + fractionalMilliseconds - offsetMinutes * 60_000;
+  return Number.isFinite(timestamp) ? timestamp : Number.NaN;
 };
 
 export function deriveAIReviewMetrics(review: AIReviewGateRecord): DerivedAIReviewMetrics {
