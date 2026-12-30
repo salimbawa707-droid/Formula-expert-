@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-12-17T21:42:10.270Z",
+  "timestamp": "2026-12-30T08:44:17.536Z",
   "summary": {
-    "discoveredCount": 142,
-    "registeredCount": 142,
-    "executedCount": 142,
+    "discoveredCount": 143,
+    "registeredCount": 143,
+    "executedCount": 143,
     "skippedCount": 0,
-    "failedModulesCount": 1,
-    "totalAssertionsExecuted": 5735,
-    "totalAssertionsPassed": 5734,
-    "totalAssertionsFailed": 1,
-    "isCleanPass": false,
+    "failedModulesCount": 0,
+    "totalAssertionsExecuted": 5758,
+    "totalAssertionsPassed": 5758,
+    "totalAssertionsFailed": 0,
+    "isCleanPass": true,
     "testIntegrityFailures": 0,
     "p2Phase13Failures": 0,
     "failureDetails": [],
@@ -114,9 +114,9 @@
       "file": "pHEngineV2.regression.test.ts",
       "moduleName": "runPHEngineV2TestSuite",
       "executed": true,
-      "passedAssertions": 77,
+      "passedAssertions": 79,
       "failedAssertions": 0,
-      "totalAssertions": 77,
+      "totalAssertions": 79,
       "skipped": false
     },
     {
@@ -276,9 +276,9 @@
       "file": "compatibility.regression.test.ts",
       "moduleName": "runCompatibilityTestSuite",
       "executed": true,
-      "passedAssertions": 77,
+      "passedAssertions": 79,
       "failedAssertions": 0,
-      "totalAssertions": 77,
+      "totalAssertions": 79,
       "skipped": false
     },
     {
@@ -870,8 +870,8 @@
       "file": "p0RemediationScientificVsLabValidation.regression.test.ts",
       "moduleName": "runP0RemediationScientificVsLabValidationTestSuite",
       "executed": true,
-      "passedAssertions": 36,
-      "failedAssertions": 1,
+      "passedAssertions": 37,
+      "failedAssertions": 0,
       "totalAssertions": 37,
       "skipped": false
     },
@@ -969,9 +969,9 @@
       "file": "formulaScientificOrchestrator.regression.test.ts",
       "moduleName": "runFormulaScientificOrchestratorTestSuite",
       "executed": true,
-      "passedAssertions": 37,
+      "passedAssertions": 40,
       "failedAssertions": 0,
-      "totalAssertions": 37,
+      "totalAssertions": 40,
       "skipped": false
     },
     {
@@ -1212,9 +1212,9 @@
       "file": "serverSecurityAndTruthfulHealth.test.ts",
       "moduleName": "runServerSecurityAndTruthfulHealthTestSuite",
       "executed": true,
-      "passedAssertions": 69,
+      "passedAssertions": 73,
       "failedAssertions": 0,
-      "totalAssertions": 69,
+      "totalAssertions": 73,
       "skipped": false
     },
     {
@@ -1287,6 +1287,15 @@
       "passedAssertions": 6,
       "failedAssertions": 0,
       "totalAssertions": 6,
+      "skipped": false
+    },
+    {
+      "file": "labValidationProximity.test.ts",
+      "moduleName": "runLabValidationProximityTestSuite",
+      "executed": true,
+      "passedAssertions": 12,
+      "failedAssertions": 0,
+      "totalAssertions": 12,
       "skipped": false
     },
     {

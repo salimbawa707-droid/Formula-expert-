@@ -142,7 +142,7 @@ export function runP0RemediationClosedLoopTestSuite(): {
       instrumentType: 'pH_METER',
       calibrationCertificateReference: 'CAL-CERT-999',
       lastCalibrationDate: '2026-01-01',
-      nextCalibrationDate: '2027-01-01',
+      nextCalibrationDate: '2099-06-01', // Fixed far-future date keeps this valid-instrument fixture independent of wall-clock time.
       location: 'Lab',
       custodian: 'Analyst',
       registeredBy: 'Analyst',

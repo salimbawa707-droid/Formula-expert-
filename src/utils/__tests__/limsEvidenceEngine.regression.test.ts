@@ -237,7 +237,7 @@ export function runLimsEvidenceEngineTestSuite(): TestResultSummary {
     instrumentType: 'pH_METER',
     calibrationCertificateReference: 'CAL-CERT-TEST-999',
     lastCalibrationDate: '2026-01-01',
-    nextCalibrationDate: '2027-02-01',
+    nextCalibrationDate: '2099-06-01', // Fixed far-future date keeps this calibration-window fixture independent of wall-clock time.
     location: 'Lab',
     custodian: 'Tester',
     registeredBy: 'Tester',

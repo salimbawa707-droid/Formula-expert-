@@ -1,7 +1,7 @@
 {
   "metadata": {
     "reportType": "CURRENT_FORMULAS_STATUS_AUDIT",
-    "generationTimestamp": "2026-12-17T21:40:12.803Z",
+    "generationTimestamp": "2026-12-30T08:38:02.848Z",
     "formulaSource": "src/data/formulas.ts",
     "taxonomySource": "src/domain/productTaxonomy.ts",
     "scientificEngines": [
@@ -30,8 +30,8 @@
       "CAR_SHAMPOO"
     ],
     "statusDistribution": {
-      "SCIENTIFICALLY_INVALID": 13,
-      "INSUFFICIENT_DATA": 20,
+      "SCIENTIFICALLY_INVALID": 16,
+      "INSUFFICIENT_DATA": 17,
       "INCOMPATIBLE": 6
     }
   },
@@ -111,10 +111,13 @@
       "activeTarget": "10-25",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
+        "Active Matter Conflicts With Commercial Grade (Protease Liquid (Savinase / Alcalase))",
         "Equilibrium pH Unavailable",
-        "Surfactant Active Matter Is Not Release-Grade Evidence"
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -336,10 +339,13 @@
       "activeTarget": "4-10",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
+        "Active Matter Conflicts With Commercial Grade (Protease Liquid (Savinase / Alcalase))",
         "Equilibrium pH Unavailable",
-        "Surfactant Active Matter Is Not Release-Grade Evidence"
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",
@@ -862,10 +868,13 @@
       "activeTarget": "4-15",
       "activePass": false,
       "compatible": false,
-      "qgStatus": "INSUFFICIENT_DATA",
+      "qgStatus": "SCIENTIFICALLY_INVALID",
       "blockingIssues": [
+        "Active Matter Conflicts With Commercial Grade (Styrene/Acrylates Opacifier 30%)",
         "Equilibrium pH Unavailable",
-        "Surfactant Active Matter Is Not Release-Grade Evidence"
+        "Surfactant Active Matter Is Not Release-Grade Evidence",
+        "Ingredient Active Matter Is Incomplete",
+        "Unresolved Ingredient Identity — Compatibility Blocked"
       ],
       "majorWarnings": [
         "Category Targets Are Unverified Engineering Defaults",

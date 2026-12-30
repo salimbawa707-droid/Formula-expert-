@@ -50,7 +50,7 @@ export function runLabAutomationTestSuite(): TestSuiteSummary {
     instrumentType: 'LIQUID_HANDLER',
     calibrationCertificateReference: 'CAL-CERT-ROBOT-01',
     lastCalibrationDate: '2026-09-01',
-    nextCalibrationDate: '2027-03-01',
+    nextCalibrationDate: '2099-06-01', // Fixed far-future date keeps this valid-instrument fixture independent of wall-clock time.
     location: 'Automation Lab',
     custodian: 'Operator',
     registeredBy: 'Operator',

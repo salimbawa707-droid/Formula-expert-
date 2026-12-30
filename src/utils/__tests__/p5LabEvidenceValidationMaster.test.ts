@@ -48,7 +48,7 @@ export function runPhase5LabEvidenceValidationTestSuite(): { total: number; pass
       instrumentType: 'TEST_TYPE',
       calibrationCertificateReference: `CAL-CERT-USER-${idx}`,
       lastCalibrationDate: '2026-01-01',
-      nextCalibrationDate: '2027-01-01',
+      nextCalibrationDate: '2099-06-01', // Fixed far-future date keeps valid-instrument fixtures independent of wall-clock time.
       location: 'Lab',
       custodian: 'Tester',
       registeredBy: 'Tester',
