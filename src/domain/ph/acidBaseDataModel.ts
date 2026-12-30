@@ -842,6 +842,21 @@ export function resolveScientificAcidBaseProfile(
 
   // A. Check if explicit active percentage is provided in input
   const hasExplicitAssay = explicitActivePct !== undefined && explicitActivePct !== null && !isNaN(Number(explicitActivePct));
+  const activeMatterInputSource = (inputObj as any).activeMatterInputSource || 'USER_ENTERED';
+  const activeMatterEvidenceId = (inputObj as any).activeMatterEvidenceId;
+  const activeMatterEvidenceUrl = String((inputObj as any).activeMatterEvidenceUrl || '');
+  const activeMatterEvidenceSourceType = (inputObj as any).activeMatterEvidenceSourceType;
+  const activeMatterProvenance = (inputObj as any).provenance || {};
+  // A numeric assay is not a CoA. Only a linked, reviewed primary manufacturer
+  // source may receive source-backed status in this pH profile.
+  const verifiedSourceBackedAssay =
+    activeMatterInputSource === 'SOURCE_BACKED' &&
+    typeof activeMatterEvidenceId === 'string' && activeMatterEvidenceId.trim().length > 0 &&
+    /^https:\/\/[^\s]+$/i.test(activeMatterEvidenceUrl) &&
+    ['MANUFACTURER_TDS', 'MANUFACTURER_SPECIFICATION'].includes(activeMatterEvidenceSourceType) &&
+    activeMatterProvenance.verificationStatus === 'VERIFIED' &&
+    activeMatterProvenance.sourceUrl === activeMatterEvidenceUrl &&
+    (activeMatterProvenance.sourceType === activeMatterEvidenceSourceType || activeMatterProvenance.sourceType === 'OFFICIAL_MANUFACTURER');
 
   // B. Match against authoritative registry
   let matchedKey: string | null = null;
@@ -938,22 +953,48 @@ export function resolveScientificAcidBaseProfile(
   // Override / Apply Assay Precision Rules
   if (hasExplicitAssay) {
     const numericAssay = Math.max(0, Math.min(100, Number(explicitActivePct)));
+    const sourceBacked = verifiedSourceBackedAssay;
+    const sourceType = sourceBacked ? activeMatterEvidenceSourceType : 'SOURCE_UNVERIFIED';
+    const evidenceLevel = sourceBacked ? 2 : 6;
     baseProfile.assay = {
-      status: 'SPECIFIED_EXPLICIT',
+      status: sourceBacked ? 'SOURCE_VERIFIED' : 'SPECIFIED_EXPLICIT',
       valuePct: numericAssay,
       lowerBoundPct: numericAssay,
       upperBoundPct: numericAssay,
-      sourceType: 'COA',
-      evidenceLevel: 1,
-      notes: 'Explicit active percentage provided in formulation ingredient record'
+      sourceType,
+      evidenceLevel,
+      notes: sourceBacked
+        ? 'Active assay linked to a verified manufacturer TDS/specification record. This does not establish a matching supplier lot CoA.'
+        : 'Explicit numeric assay is retained for scenario calculations only. It is not a verified CoA, supplier-lot assay, or independently reviewed source value.'
     };
     baseProfile.provenance = {
-      evidenceLevel: 1,
-      source: 'User/System Explicit Input Record',
-      sourceType: 'COA'
+      evidenceLevel,
+      source: sourceBacked
+        ? (activeMatterProvenance.source || 'Verified manufacturer source metadata')
+        : activeMatterInputSource === 'CATALOG_DEFAULT'
+          ? 'Catalog default; not verified for the supplied commercial lot'
+          : 'User/system explicit input; source not independently verified',
+      sourceType,
+      verifiedDate: sourceBacked ? activeMatterProvenance.verifiedAt : undefined,
+      evidenceId: sourceBacked ? activeMatterEvidenceId : undefined
     };
 
-    // Calculate exact reactive equivalents from explicit assay if molecular weight is valid
+    // Explicit numeric values remain usable as transparent scenarios, but their
+    // uncertainty must not inherit a stronger classification from the name registry.
+    baseProfile.equivalentBasis.uncertainty = sourceBacked
+      ? {
+          class: 'SOURCE_BACKED',
+          lowerBound: numericAssay,
+          upperBound: numericAssay,
+          description: 'Source-backed assay value; supplied value is used as the calculation basis.'
+        }
+      : {
+          class: 'UNKNOWN',
+          description: 'No verified primary-source or matching-lot evidence is linked. Any equivalent calculation is scenario-only and must not be treated as validated.'
+        };
+
+    // Calculate scenario/source-backed reactive equivalents from the supplied assay
+    // only when molecular weight is defensible for the resolved chemical identity.
     if (baseProfile.equivalentBasis.molecularWeight && baseProfile.equivalentBasis.molecularWeight > 0) {
       const activeKgPerKg = numericAssay / 100;
       const mw = baseProfile.equivalentBasis.molecularWeight;
@@ -1083,6 +1124,9 @@ export function calculateReactiveEquivalents(
 
   if (profile.assay.status === 'NAME_PARSED_ESTIMATE' || profile.assay.status === 'CONVENIENCE_DEFAULT') {
     warnings.push(`Assay derived from ${profile.assay.status}. Equivalent calculation relies on unverified estimate.`);
+  }
+  if (profile.assay.sourceType === 'SOURCE_UNVERIFIED' || profile.provenance.evidenceLevel === 6) {
+    warnings.push('Explicit assay is unverified. Reactive equivalents are scenario-only and must not be presented as CoA-backed or laboratory-validated.');
   }
 
   return {

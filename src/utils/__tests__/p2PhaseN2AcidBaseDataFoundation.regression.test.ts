@@ -56,7 +56,74 @@ export function runN2AcidBaseDataFoundationTestSuite(): { passed: number; total:
   const res1 = resolveScientificAcidBaseProfile({ name: 'LABSA Custom Batch', activeMatterPct: 94.5 });
   assert(
     'A1. Known explicit assay (94.5%) is preserved',
-    res1.assay.status === 'SPECIFIED_EXPLICIT' && res1.assay.valuePct === 94.5 && res1.provenance.sourceType === 'COA'
+    res1.assay.status === 'SPECIFIED_EXPLICIT' && res1.assay.valuePct === 94.5 && res1.provenance.sourceType === 'SOURCE_UNVERIFIED' && res1.provenance.evidenceLevel === 6
+  );
+
+  const unverifiedEquivalent = calculateReactiveEquivalents(res1, 1);
+  assert(
+    'A2. Explicit numeric assay is scenario-only and never upgrades itself to CoA evidence',
+    res1.assay.sourceType === 'SOURCE_UNVERIFIED' &&
+    res1.assay.evidenceLevel === 6 &&
+    res1.equivalentBasis.uncertainty.class === 'UNKNOWN' &&
+    unverifiedEquivalent.status === 'SUCCESS' &&
+    unverifiedEquivalent.evidenceLevel === 6 &&
+    unverifiedEquivalent.warnings.some(w => /scenario-only/i.test(w))
+  );
+
+  const forgedSourceBacked = resolveScientificAcidBaseProfile({
+    name: 'LABSA Custom Batch',
+    activeMatterPct: 94.5,
+    activeMatterInputSource: 'SOURCE_BACKED'
+  } as any);
+  assert(
+    'A3. A bare SOURCE_BACKED flag without evidence ID, HTTPS source and verified provenance is rejected',
+    forgedSourceBacked.assay.sourceType === 'SOURCE_UNVERIFIED' &&
+    forgedSourceBacked.provenance.evidenceLevel === 6
+  );
+
+  const verifiedManufacturerAssay = resolveScientificAcidBaseProfile({
+    name: 'LABSA Custom Batch',
+    activeMatterPct: 94.5,
+    activeMatterInputSource: 'SOURCE_BACKED',
+    activeMatterEvidenceId: 'evidence-labsa-tds-2026',
+    activeMatterEvidenceUrl: 'https://manufacturer.example/tds/labsa',
+    activeMatterEvidenceSourceType: 'MANUFACTURER_TDS',
+    provenance: {
+      sourceType: 'MANUFACTURER_TDS',
+      source: 'Manufacturer TDS',
+      sourceUrl: 'https://manufacturer.example/tds/labsa',
+      verificationStatus: 'VERIFIED',
+      verifiedAt: '2026-12-30'
+    }
+  } as any);
+  assert(
+    'A4. A complete verified manufacturer TDS link is preserved as source-backed, not CoA',
+    verifiedManufacturerAssay.assay.status === 'SOURCE_VERIFIED' &&
+    verifiedManufacturerAssay.assay.sourceType === 'MANUFACTURER_TDS' &&
+    verifiedManufacturerAssay.provenance.evidenceLevel === 2 &&
+    verifiedManufacturerAssay.provenance.evidenceId === 'evidence-labsa-tds-2026'
+  );
+
+  const verifiedBridgeShape = resolveScientificAcidBaseProfile({
+    name: 'LABSA Custom Batch',
+    activeMatterPct: 94.5,
+    activeMatterInputSource: 'SOURCE_BACKED',
+    activeMatterEvidenceId: 'evidence-labsa-bridge-2026',
+    activeMatterEvidenceUrl: 'https://manufacturer.example/tds/labsa-bridge',
+    activeMatterEvidenceSourceType: 'MANUFACTURER_TDS',
+    provenance: {
+      sourceType: 'OFFICIAL_MANUFACTURER',
+      source: 'Manufacturer',
+      sourceUrl: 'https://manufacturer.example/tds/labsa-bridge',
+      verificationStatus: 'VERIFIED',
+      verifiedAt: '2026-12-30'
+    }
+  } as any);
+  assert(
+    'A5. Existing IngredientResearchBridge OFFICIAL_MANUFACTURER provenance remains source-backed',
+    verifiedBridgeShape.assay.status === 'SOURCE_VERIFIED' &&
+    verifiedBridgeShape.assay.sourceType === 'MANUFACTURER_TDS' &&
+    verifiedBridgeShape.provenance.evidenceId === 'evidence-labsa-bridge-2026'
   );
 
   // TEST 2 (B): Unknown assay remains strictly UNKNOWN in the scientific path
@@ -122,7 +189,7 @@ export function runN2AcidBaseDataFoundationTestSuite(): { passed: number; total:
   const res9 = resolveScientificAcidBaseProfile({ name: 'Caustic Soda Lye 50%', activeMatterPct: 45.0 });
   assert(
     'I1. Explicit structured metadata (45.0%) overrides commercial name string (50%)',
-    res9.assay.valuePct === 45.0 && res9.assay.status === 'SPECIFIED_EXPLICIT' && res9.provenance.sourceType === 'COA'
+    res9.assay.valuePct === 45.0 && res9.assay.status === 'SPECIFIED_EXPLICIT' && res9.provenance.sourceType === 'SOURCE_UNVERIFIED' && res9.provenance.evidenceLevel === 6
   );
 
   // TEST 10 (J): Conflicting evidence / invalid scientific data is caught by validation rules

@@ -976,6 +976,29 @@ export function runPHEngineV2TestSuite(): { passed: number; failed: number; tota
     [0.99, 0.48, 0.33, 0.45, 0.98]
   );
 
+  // P0 assay provenance: numeric explicit assays may calculate a scenario,
+  // but must never receive a confident/source-verified pH result.
+  const unverifiedScenarioPH = PHEngineV2.calculatePH([
+    { name: 'LABSA', rawPercent: 3.2649, activePercent: 96 },
+    { name: 'Sodium Hydroxide', rawPercent: 0.4, activePercent: 100 },
+    { name: 'Water', rawPercent: 96.3351 }
+  ] as any, 100);
+  assert(
+    'Phase 3 Assay Provenance',
+    'Explicit numeric assays remain scenario-only and cannot receive confident pH status',
+    unverifiedScenarioPH.pH !== null &&
+      unverifiedScenarioPH.confidence === 0 &&
+      unverifiedScenarioPH.modelValidity === 'LOW' &&
+      unverifiedScenarioPH.warnings.some(w => /PH_ASSAY_UNVERIFIED/.test(w)),
+    {
+      pH: unverifiedScenarioPH.pH,
+      confidence: unverifiedScenarioPH.confidence,
+      modelValidity: unverifiedScenarioPH.modelValidity,
+      warnings: unverifiedScenarioPH.warnings
+    },
+    'scenario pH + confidence 0 + LOW validity + PH_ASSAY_UNVERIFIED warning'
+  );
+
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;
 

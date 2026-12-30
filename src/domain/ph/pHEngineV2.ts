@@ -148,6 +148,16 @@ export class PHEngineV2 {
     const hasUnrecognizedIngredients = composition.unrecognizedCount > 0;
     const unknownAssayNames = composition.unknownAssayIngredients ?? [];
     const hasUnknownAssayIngredients = unknownAssayNames.length > 0;
+    const unverifiedAssayNames = composition.ingredients
+      .filter(item =>
+        item.acidBaseProfile?.assay?.sourceType === 'SOURCE_UNVERIFIED' ||
+        item.acidBaseProfile?.provenance?.evidenceLevel >= 5
+      )
+      .map(item => item.inputName);
+    const hasUnverifiedAssayInputs = unverifiedAssayNames.length > 0;
+    const unverifiedAssayWarnings = unverifiedAssayNames.map(name =>
+      `PH_ASSAY_UNVERIFIED: ${name} uses an unverified explicit/name-derived assay. The pH remains a scenario prediction, not a CoA-backed or laboratory-validated result.`
+    );
     // Pure water is a supported special case through water autoionization (Kw).
     // Other neutral/inert mixtures are not assigned pH 7 merely because the
     // acid/base model has no recognized contributor. Commercial reagents with
@@ -281,11 +291,13 @@ export class PHEngineV2 {
       stepSize: Number(solverRes.stepSize.toFixed(6)),
       ionicStrength,
       activityModel,
-      modelValidity: diag.modelValidity,
+      modelValidity: hasUnverifiedAssayInputs && isConverged ? 'LOW' : diag.modelValidity,
       temperatureC,
-      assumptions: diag.assumptions,
-      warnings: diag.warnings,
-      confidence: diag.confidence,
+      assumptions: hasUnverifiedAssayInputs
+        ? [...diag.assumptions, 'pH is a scenario prediction because one or more active assays are not source-verified.']
+        : diag.assumptions,
+      warnings: [...diag.warnings, ...unverifiedAssayWarnings],
+      confidence: hasUnverifiedAssayInputs ? 0 : diag.confidence,
       measuredPH: null, // Predicted pH is not laboratory measurement
       predictionError: null,
       excessAcidEquivalents,

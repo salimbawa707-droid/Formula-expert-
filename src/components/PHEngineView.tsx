@@ -135,7 +135,16 @@ export default function PHEngineView({ activeFormula }: PHEngineViewProps) {
       activePercent,
       category: ing.category || resolvedActive.category,
       function: ing.role || ing.function,
-      costPerKg: ing.costPerKg
+      costPerKg: ing.costPerKg,
+      activeMatterInputSource: ing.activeMatterInputSource ?? (
+        resolvedActive.dataSource === 'authoritative' ? 'SOURCE_BACKED' :
+        resolvedActive.dataSource === 'canonical_library_default' || resolvedActive.dataSource === 'reference_default' ? 'CATALOG_DEFAULT' :
+        resolvedActive.dataSource === 'explicit_override' ? 'USER_ENTERED' : 'UNKNOWN'
+      ),
+      activeMatterEvidenceId: ing.activeMatterEvidenceId,
+      activeMatterEvidenceUrl: ing.activeMatterEvidenceUrl,
+      activeMatterEvidenceSourceType: ing.activeMatterEvidenceSourceType,
+      provenance: ing.provenance
     };
   }, [findMatchingPHEngineIngredient]);
 
