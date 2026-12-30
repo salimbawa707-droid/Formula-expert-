@@ -1,4 +1,6 @@
-# Phase 4B — Final Disposition of Remaining Items 1–3
+# Historical Phase 4B — Final Disposition of Remaining Items 1–3
+
+> **Historical snapshot — superseded for Item 1 on 2026-12-31.** Item 1's human-transcription requirement is no longer an active Phase 4B gate under the owner-approved AI-only dual-pass route. The source-only AI transcription record and current acceptance boundary are documented in `evidence_vault/review_workbooks/PUSIC_2006_INDEPENDENT_REVIEW_PROTOCOL.md`. Item 2's historical 27,982 reconciliation issue remains a separate evidence blocker; this report is retained to preserve the original audit decision.
 
 **Audit date:** 2026-10-25  
 **Audited branch base:** `main` at `ac2de199e824d084ac7b23399e5cb94722100a15`  
