@@ -2,6 +2,7 @@ import { FormulationIngredient } from '../types';
 import { mapFormulationIngredientsToPHEngineInput, getSolverReadyIngredients } from './pHEngineAdapter';
 import { calculatePHAdvanced } from './pHEngine';
 import { calculateActiveSurfactants } from './activeMatterEngine';
+import { buildBoundedActiveMatterReport } from './boundedFormulaAdapter';
 import { getAuditedIngredientCategory } from './calculators';
 import { getCategoryPHLimits } from './scientificRouter';
 import { normalizeProductCategory, ProductCategoryId } from '../domain/productTaxonomy';
@@ -68,6 +69,8 @@ export interface PhysicalAndChemicalStabilitySummary {
 }
 
 export interface FormulationCompatibilityResult {
+  /** Diagnostic bounded active-matter evidence; does not alter compatibility decisions or imply lab validation. */
+  boundedActiveMatterEvidence?: ReturnType<typeof buildBoundedActiveMatterReport>;
   compatible: boolean;
   compatibilityScore: number;
   alerts: Array<{
@@ -104,6 +107,7 @@ export function calculateFormulationCompatibility(
   subProfileOrFormulaName?: string
 ): FormulationCompatibilityResult {
   const safeIngs = Array.isArray(ingredients) ? ingredients : [];
+  const boundedActiveMatterEvidence = buildBoundedActiveMatterReport(safeIngs);
   const canonicalCategory: ProductCategoryId | 'UNKNOWN_PRODUCT_CATEGORY' = categoryOrId
     ? normalizeProductCategory(categoryOrId)
     : 'UNKNOWN_PRODUCT_CATEGORY';
@@ -952,6 +956,7 @@ export function calculateFormulationCompatibility(
   }
 
   return {
+    boundedActiveMatterEvidence,
     compatible,
     compatibilityScore,
     alerts,
