@@ -152,3 +152,15 @@ Regression coverage confirms:
 - Bounded evidence remains explicitly non-release-eligible.
 
 This is an API bridge, not a supplier quotation or price verification. Existing consumers are not silently switched to preliminary estimates.
+
+
+## 12. Smart Formula Analyzer evidence projection — 2026-12-30
+
+The Smart Formula Analyzer now carries both preliminary evidence reports into its analysis result:
+- `activeMatterEvidence` retains the bounded active-matter report beside the existing scalar/heuristic outputs.
+- `costing.boundedEvidence` retains the bounded cost report beside the existing authoritative cost and pricing status.
+- Cost calculations are obtained through `calculateBatchCostReport()`, which returns the same authoritative costing report plus the diagnostic bounded view.
+
+The existing scalar-derived cost, overhead, ex-factory estimate and suggested price calculations continue to use only the authoritative report. The bounded cost view is not substituted into pricing. Both bounded reports remain non-release-eligible. This is an evidence-display integration, not a lab validation, supplier-lot match, or price verification.
+
+A focused source-contract regression ensures the Analyzer exposes both reports and does not bypass the combined public cost wrapper.
