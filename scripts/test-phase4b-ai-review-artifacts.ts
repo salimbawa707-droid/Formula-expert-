@@ -211,7 +211,10 @@ try {
   assert.equal(missingExecution.valid, false);
 
   const passBResultPath = join(root, b.resultArtifactRef);
-  const originalPassBResult = JSON.stringify({ execution_id: b.executionId, reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  const originalPassBResult = JSON.stringify({
+    execution_id: b.executionId, session_id: b.sessionId, model: b.reviewerModel,
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  });
   rmSync(passBResultPath);
   const comparisonWithoutPassBResult = validateAIReviewArtifacts(baseReview, root);
   assert.equal(comparisonWithoutPassBResult.valid, false);
@@ -314,7 +317,10 @@ try {
 
   // Rebuild Pass A's result and receipt with one required manifest item omitted,
   // while leaving the submitted coverage claim at 100%.
-  const partialResult = JSON.stringify({ execution_id: a.executionId, reviewed_item_ids: ['ITEM-1'] });
+  const partialResult = JSON.stringify({
+    execution_id: a.executionId, session_id: a.sessionId, model: a.reviewerModel,
+    reviewed_item_ids: ['ITEM-1'],
+  });
   const partialResultHash = put(a.resultArtifactRef, partialResult);
   const partialA = { ...a, resultSha256: partialResultHash, reviewedItemIds: ['ITEM-1'] };
   const partialReceipt = JSON.stringify({
@@ -338,7 +344,10 @@ try {
   assert.match(falseCoverage.errors.join('; '), /Stored coveragePct does not match the manifest-derived checklist coverage/);
 
   // Restore the original valid fixture bytes after the partial-coverage mutation.
-  const originalResult = JSON.stringify({ execution_id: a.executionId, reviewed_item_ids: ['ITEM-1', 'ITEM-2'] });
+  const originalResult = JSON.stringify({
+    execution_id: a.executionId, session_id: a.sessionId, model: a.reviewerModel,
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  });
   put(a.resultArtifactRef, originalResult);
   const originalAReceipt = JSON.stringify({
     executionId: a.executionId, startedAt: a.startedAt, completedAt: a.completedAt,
@@ -359,7 +368,10 @@ try {
 
   // A lexically in-vault symlink must never resolve to an external artifact.
   const outside = join(root, 'outside-result.json');
-  writeFileSync(outside, JSON.stringify({ execution_id: b.executionId, reviewed_item_ids: ['ITEM-1', 'ITEM-2'] }));
+  writeFileSync(outside, JSON.stringify({
+    execution_id: b.executionId, session_id: b.sessionId, model: b.reviewerModel,
+    reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
+  }));
   const linkRef = 'evidence_vault/ai_review/pass-b/linked-result.json';
   symlinkSync(outside, join(root, linkRef));
   const symlinkEscape = validateAIReviewArtifacts({
