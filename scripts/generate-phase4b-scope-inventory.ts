@@ -101,6 +101,21 @@ function walkFiles(root: string, directory: string, skipPath: string | null, onF
     unresolved.push({ domain, reference: directory, reason: 'SCOPE_DIRECTORY_MISSING' });
     return;
   }
+  let directoryStat;
+  try {
+    directoryStat = lstatSync(absolute);
+  } catch {
+    unresolved.push({ domain, reference: directory, reason: 'SCOPE_DIRECTORY_UNREADABLE' });
+    return;
+  }
+  if (directoryStat.isSymbolicLink()) {
+    unresolved.push({ domain, reference: directory, reason: 'SYMLINK_NOT_ALLOWED' });
+    return;
+  }
+  if (!directoryStat.isDirectory()) {
+    unresolved.push({ domain, reference: directory, reason: 'SCOPE_PATH_NOT_A_DIRECTORY' });
+    return;
+  }
   for (const entry of readdirSync(absolute, { withFileTypes: true })) {
     const child = resolve(absolute, entry.name);
     const rel = relative(root, child).split(sep).join('/');
