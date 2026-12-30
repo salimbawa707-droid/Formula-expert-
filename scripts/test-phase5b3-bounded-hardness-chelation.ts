@@ -37,7 +37,7 @@ const nonStoich = calculateBoundedHardnessChelation({ ...input, chelators: [
 ]});
 assert.equal(nonStoich.status, 'COMPLETE');
 assert.equal(nonStoich.availableCapacityMgCaCO3?.nominal, 0);
-assert(nonStoich.excludedNonStoichiometricIngredients.includes('GLDA-47') === false);
+assert.deepEqual(nonStoich.excludedNonStoichiometricIngredients, ['GLDA-47']);
 
 const excludedHedp = calculateBoundedHardnessChelation({ ...input, chelators: [
   { ...input.chelators[0], id: 'HEDP', model: 'NON_STOICHIOMETRIC' as const },
