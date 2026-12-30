@@ -9,6 +9,7 @@ import { UNIVERSAL_INGREDIENTS } from '../src/data/universalIngredientLibrary.ts
 import { CANONICAL_PRODUCT_CATEGORY_IDS } from '../src/domain/productTaxonomy.ts';
 import { MASTER_INGREDIENT_APPLICABILITY_SCREEN } from '../src/data/masterIngredientApplicabilityScreen.ts';
 import { MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE } from '../src/data/masterIngredientSupplierEvidenceGate.ts';
+import { INGREDIENT_CATEGORY_REVIEW_MATRIX } from '../src/data/ingredientApplicabilityReviewMatrix.ts';
 
 const root = mkdtempSync(resolve(tmpdir(), 'phase4b-scope-inventory-'));
 try {
@@ -32,7 +33,9 @@ try {
     'src/data/masterIngredientSupplierEvidenceGate.ts',
     'src/data/masterIngredientDocumentEvidenceBatches.ts',
     'src/data/masterIngredientApplicabilityScreen.ts',
+    'src/data/ingredientFunctionalRouting.ts',
     'src/data/ingredientApplicabilityReviewMatrix.ts',
+    'src/data/ingredientApplicabilityEvidenceReviews.ts',
     'src/data/ingredientApplicabilityEvidenceReviews.ts',
     'src/services/phase4bAutonomyEngine.ts',
     'src/services/phase4bAutonomyEngine.test.ts',
@@ -164,6 +167,10 @@ try {
     'scripts/test-phase4b-scope-inventory.ts',
     'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
     'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
+    'src/data/masterIngredientApplicabilityScreen.ts',
+    'src/data/ingredientFunctionalRouting.ts',
+    'src/data/ingredientApplicabilityReviewMatrix.ts',
+    'src/data/ingredientApplicabilityEvidenceReviews.ts',
   ]) {
     assert.ok(inventory.items.some(item => item.id === `GATE:${gatePath}`),
       `authoritative Phase 4B review scope must pin ${gatePath}`);
@@ -174,8 +181,51 @@ try {
     'every canonical finished-product category must be enumerated');
   assert.ok(inventory.items.some(item => item.id === `SUPPLIER_EVIDENCE:${MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE[0].ingredientId}`),
     'supplier-grade and lot evidence status must be enumerated per ingredient');
-  assert.ok(inventory.items.some(item => item.id === `APPLICABILITY:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].ingredientId}:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].productCategory}`),
-    'ingredient/category applicability screen must be enumerated per pair');
+  assert.ok(inventory.items.some(item => item.id === 'REGISTRY:MASTER_INGREDIENT_APPLICABILITY_SCREEN'),
+    'deterministic ingredient/category screen implementation must be pinned once');
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_applicability_screen.recordCount,
+    MASTER_INGREDIENT_APPLICABILITY_SCREEN.length,
+    'screen summary preserves all generated ingredient/category pairs',
+  );
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_applicability_screen.itemizedRecordCount,
+    0,
+    'deterministic screen pairs are not repeated as duplicate file pins',
+  );
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_applicability_screen.statusCounts['FINAL_APPROVAL:NOT_APPROVED'],
+    MASTER_INGREDIENT_APPLICABILITY_SCREEN.length,
+    'all generated screen pairs remain explicitly NOT_APPROVED',
+  );
+  assert.ok(!inventory.items.some(item => item.id.startsWith('APPLICABILITY:')),
+    'screen rows are represented by the summary rather than duplicated per-pair file pins');
+
+  const evidenceReviewedRows = INGREDIENT_CATEGORY_REVIEW_MATRIX.filter(row => row.decision !== 'NOT_REVIEWED');
+  assert.ok(inventory.items.some(item => item.id === 'REGISTRY:INGREDIENT_CATEGORY_REVIEW_MATRIX'),
+    'evidence review matrix implementation must be pinned once');
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_evidence_review_matrix.recordCount,
+    INGREDIENT_CATEGORY_REVIEW_MATRIX.length,
+    'matrix summary preserves all ingredient/category pair records',
+  );
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_evidence_review_matrix.itemizedRecordCount,
+    evidenceReviewedRows.length,
+    'only explicit evidence-reviewed pairs are itemized',
+  );
+  assert.equal(
+    inventory.domainSummaries.ingredient_category_evidence_review_matrix.statusCounts.NOT_REVIEWED,
+    INGREDIENT_CATEGORY_REVIEW_MATRIX.length - evidenceReviewedRows.length,
+    'unreviewed applicability pairs remain visibly counted',
+  );
+  assert.ok(inventory.items.some(item => item.id.startsWith('APPLICABILITY_REVIEW:')),
+    'explicitly reviewed ingredient/category pairs remain individual checklist items');
+  assert.equal(
+    inventory.domainCounts.ingredient_category_applicability_screen,
+    1,
+    'screen domain contains one pinned implementation item, not 5,590 duplicate pins',
+  );
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-OPEN'));
   assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-RESTRICTED'));
   assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'SRC-RESTRICTED' && item.reason.startsWith('RIGHTS_DISPOSITION_REQUIRES_REVIEW:')));
