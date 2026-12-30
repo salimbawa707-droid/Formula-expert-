@@ -486,10 +486,12 @@ export function validateAndParseVaultJSON(jsonStr: string): {
             ['OPEN', 'RESOLVED'].includes(item.status)
           )) errors.push(`Phase ${phase.phaseId || index} aiReview discrepancyLedger is invalid.`);
           if (!Array.isArray(review.reviewPasses) || !review.reviewPasses.every((pass: unknown) =>
-            isRecord(pass) && isNonEmptyString(pass.executionId) && isNonEmptyString(pass.reviewerModel) &&
-            isNonEmptyString(pass.startedAt) && isNonEmptyString(pass.completedAt) &&
-            isNonEmptyString(pass.sourceManifestRef) && isNonEmptyString(pass.sourceManifestSha256) &&
-            isNonEmptyString(pass.inputBundleRef) && isNonEmptyString(pass.inputBundleSha256) &&
+            isRecord(pass) && isNonEmptyString(pass.executionId) && isNonEmptyString(pass.sessionId) &&
+            isNonEmptyString(pass.reviewerModel) && isNonEmptyString(pass.promptRef) &&
+            isNonEmptyString(pass.promptSha256) && isNonEmptyString(pass.startedAt) &&
+            isNonEmptyString(pass.completedAt) && isNonEmptyString(pass.sourceManifestRef) &&
+            isNonEmptyString(pass.sourceManifestSha256) && isNonEmptyString(pass.inputBundleRef) &&
+            isNonEmptyString(pass.inputBundleSha256) &&
             isNonEmptyString(pass.protocolVersionRef) && isNonEmptyString(pass.protocolVersionHash) &&
             isNonEmptyString(pass.resultArtifactRef) && isNonEmptyString(pass.resultSha256) &&
             isNonEmptyString(pass.executionReceiptRef) && isNonEmptyString(pass.executionReceiptSha256) &&
