@@ -36,6 +36,12 @@ try {
       licenseEvidenceReference: 'evidence_vault/forensic_reports/license.md',
       sourcePublicationRef: 'https://example.invalid/paper',
     }],
+    inventoryMetrics: [],
+    historicalReconciliations: [],
+    daviesActivityModels: [],
+    surfactantPhaseProperties: [],
+    prompts: [],
+    pricingRecords: [],
     datasets: [{
       id: 'DATA-TEST',
       localFileReference: 'evidence_vault/datasets/sample/',
