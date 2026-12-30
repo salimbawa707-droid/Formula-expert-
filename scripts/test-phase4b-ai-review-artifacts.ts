@@ -125,6 +125,20 @@ try {
   assert.equal(canonicalPhase4B?.aiReview?.humanReviewPerformed, false);
   assert.equal(canonicalPhase5?.status, 'LOCKED');
 
+  const naivePassTimestamp = validateAIReviewArtifacts({
+    ...baseReview,
+    reviewPasses: [{ ...a, startedAt: '2026-12-01T10:00:00' }, b],
+  }, root);
+  assert.equal(naivePassTimestamp.valid, false);
+  assert.match(naivePassTimestamp.errors.join('; '), /Pass A timestamps must be valid ISO timestamps/);
+
+  const naiveComparisonTimestamp = validateAIReviewArtifacts({
+    ...baseReview,
+    comparisonCompletedAt: '2026-12-01T10:11:00',
+  }, root);
+  assert.equal(naiveComparisonTimestamp.valid, false);
+  assert.match(naiveComparisonTimestamp.errors.join('; '), /comparison timestamp must be timezone-aware ISO 8601/);
+
   const valid = validateAIReviewArtifacts(baseReview, root);
   assert.equal(valid.valid, true, valid.errors.join('; '));
 

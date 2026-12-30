@@ -13,7 +13,13 @@ const isSafeReviewRef = (value: string): boolean =>
   !value.includes('\\') &&
   /^[A-Za-z0-9._/-]+$/.test(value) &&
   value.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..');
+const ISO_TIMESTAMP_WITH_TIMEZONE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
 const safeTime = (value: string): number => {
+  if (typeof value !== 'string' || !ISO_TIMESTAMP_WITH_TIMEZONE.test(value)) {
+    return Number.NaN;
+  }
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 };
@@ -115,7 +121,11 @@ export function validatePhase4BAIReview(
     if (!review.comparisonArtifactRef || !review.comparisonArtifactSha256 || !review.comparisonCompletedAt) {
       return fail('Discrepancy comparison requires a complete hash-pinned comparison artifact.');
     }
-    if (safeTime(review.comparisonCompletedAt) <= safeTime(passB.completedAt)) {
+    const comparisonTime = safeTime(review.comparisonCompletedAt);
+    if (!Number.isFinite(comparisonTime)) {
+      return fail('Discrepancy comparison timestamp must be timezone-aware ISO 8601.');
+    }
+    if (comparisonTime <= safeTime(passB.completedAt)) {
       return fail('Discrepancy comparison must occur after both pass results exist.');
     }
     if (!SHA256.test(review.comparisonArtifactSha256) ||
