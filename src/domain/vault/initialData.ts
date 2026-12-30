@@ -829,7 +829,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
       units: ['phase-label categories', 'source-specific temperature units', 'source-specific composition units', 'SMILES and source metadata'],
       conditions: 'Literature-curated/digitized aqueous surfactant phase behavior over temperature and composition; 143 chemical records. Dataset audit recorded in PHASE4B_PHDAT_INITIAL_INGESTION_AUDIT.md and PHASE4B_PHDAT_PER_RECORD_FINDINGS_REVIEW_2026-10-27.md. Source SHA-256 748a29d08341bd8e868247d609401301495e24b3c1d88ed3b0ec065e2cdb12f3.',
       sampleCount: 143,
-      sourcePublicationRef: 'Rummel et al., Scientific Data 12, Article 2042 (2025), DOI 10.1038/s41597-025-06306-9; Figshare item 29071202 v4',
+      sourcePublicationRef: 'evidence_vault/datasets/phdat/data-manifest.json; Rummel et al., Scientific Data 12, Article 2042 (2025), DOI 10.1038/s41597-025-06306-9; Figshare item 29071202 v4',
       supportedEngineIds: ['ENG-002'],
       supportedClaims: ['Auxiliary descriptive aqueous surfactant phase-behavior evidence; no detergent-formula prediction validation established.'],
       applicabilityMismatches: [
