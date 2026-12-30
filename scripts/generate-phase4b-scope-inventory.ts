@@ -56,6 +56,7 @@ const GATE_FILES = [
   'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
   'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
   '.github/workflows/current-release-quality-gates.yml',
+  '.github/copilot-instructions.md',
 ] as const;
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
