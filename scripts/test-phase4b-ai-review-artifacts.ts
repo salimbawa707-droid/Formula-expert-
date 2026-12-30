@@ -15,6 +15,7 @@ const manifestRef = 'evidence_vault/ai_review/manifest.json';
 const protocolRef = 'evidence_vault/ai_review/protocol.md';
 const passA = {
   method: 'SOURCE_FIRST_TRANSCRIPTION' as const,
+  reviewerTool: 'ChatGPT',
   reviewerModel: 'test-model-A',
   executionId: 'execution-A',
   sessionId: 'session-A',
@@ -30,6 +31,7 @@ const passA = {
 };
 const passB = {
   method: 'INDEPENDENT_SOURCE_RECHECK' as const,
+  reviewerTool: 'GitHub Copilot Code Review',
   reviewerModel: 'test-model-B',
   executionId: 'execution-B',
   sessionId: 'session-B',
@@ -60,6 +62,7 @@ function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
   const result = JSON.stringify({
     execution_id: seed.executionId,
     session_id: seed.sessionId,
+    reviewer_tool: seed.reviewerTool,
     model: seed.reviewerModel,
     reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
   });
@@ -77,6 +80,7 @@ function makePass(seed: typeof passA | typeof passB): AIReviewPassRecord {
   const receipt = JSON.stringify({
     executionId: record.executionId,
     sessionId: record.sessionId,
+    reviewerTool: record.reviewerTool,
     model: record.reviewerModel,
     startedAt: record.startedAt,
     completedAt: record.completedAt,
@@ -216,6 +220,12 @@ try {
   assert.equal(duplicateSession.valid, false);
   assert.match(duplicateSession.errors.join('; '), /distinct, non-empty session IDs/);
 
+  const duplicateReviewerTool = validateAIReviewArtifacts({
+    ...canonicalBaseReview, reviewPasses: [a, { ...b, reviewerTool: a.reviewerTool }],
+  }, root);
+  assert.equal(duplicateReviewerTool.valid, false);
+  assert.match(duplicateReviewerTool.errors.join('; '), /distinct AI reviewer tools/);
+
   const missingSession = validateAIReviewArtifacts({
     ...canonicalBaseReview, reviewPasses: [a, { ...b, sessionId: '  ' }],
   }, root);
@@ -239,6 +249,7 @@ try {
   const wrongModelResultHash = put(b.resultArtifactRef, JSON.stringify({
     execution_id: b.executionId,
     session_id: b.sessionId,
+    reviewer_tool: b.reviewerTool,
     model: 'unexpected-model',
     reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
   }));
@@ -247,7 +258,7 @@ try {
     reviewPasses: [a, { ...b, resultSha256: wrongModelResultHash }],
   }, root);
   assert.equal(resultModelMismatch.valid, false);
-  assert.match(resultModelMismatch.errors.join('; '), /does not match its executionId, sessionId, or model identity/);
+  assert.match(resultModelMismatch.errors.join('; '), /does not match its executionId, sessionId, reviewer tool, or model identity/);
   put(b.resultArtifactRef, originalPassBResultForModel);
 
   const originalPassBReceipt = readFileSync(join(root, b.executionReceiptRef), 'utf8');
@@ -264,7 +275,7 @@ try {
 
   const passBResultPath = join(root, b.resultArtifactRef);
   const originalPassBResult = JSON.stringify({
-    execution_id: b.executionId, session_id: b.sessionId, model: b.reviewerModel,
+    execution_id: b.executionId, session_id: b.sessionId, reviewer_tool: b.reviewerTool, model: b.reviewerModel,
     reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
   });
   rmSync(passBResultPath);
@@ -293,7 +304,7 @@ try {
   });
   const contaminatedBundleHash = put(b.inputBundleRef, contaminatedBundleBytes);
   const contaminatedReceipt = JSON.stringify({
-    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, reviewerTool: b.reviewerTool, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: contaminatedBundleHash, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -312,7 +323,7 @@ try {
   });
   const extraMetadataBundleHash = put(b.inputBundleRef, extraMetadataBundle);
   const extraMetadataReceipt = JSON.stringify({
-    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, reviewerTool: b.reviewerTool, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: extraMetadataBundleHash, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -329,7 +340,7 @@ try {
   const restoredBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
   put(b.inputBundleRef, restoredBInput);
   const restoredBReceipt = JSON.stringify({
-    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, reviewerTool: b.reviewerTool, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -338,7 +349,7 @@ try {
 
   const noExclusionReceiptRef = 'evidence_vault/ai_review/pass-b/no-exclusion-receipt.json';
   const noExclusionReceipt = JSON.stringify({
-    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, reviewerTool: b.reviewerTool, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -370,13 +381,13 @@ try {
   // Rebuild Pass A's result and receipt with one required manifest item omitted,
   // while leaving the submitted coverage claim at 100%.
   const partialResult = JSON.stringify({
-    execution_id: a.executionId, session_id: a.sessionId, model: a.reviewerModel,
+    execution_id: a.executionId, session_id: a.sessionId, reviewer_tool: a.reviewerTool, model: a.reviewerModel,
     reviewed_item_ids: ['ITEM-1'],
   });
   const partialResultHash = put(a.resultArtifactRef, partialResult);
   const partialA = { ...a, resultSha256: partialResultHash, reviewedItemIds: ['ITEM-1'] };
   const partialReceipt = JSON.stringify({
-    executionId: partialA.executionId, sessionId: partialA.sessionId, model: partialA.reviewerModel, promptRef: partialA.promptRef, promptSha256: partialA.promptSha256, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
+    executionId: partialA.executionId, sessionId: partialA.sessionId, reviewerTool: partialA.reviewerTool, model: partialA.reviewerModel, promptRef: partialA.promptRef, promptSha256: partialA.promptSha256, startedAt: partialA.startedAt, completedAt: partialA.completedAt,
     inputBundleSha256: partialA.inputBundleSha256, protocolVersionHash: partialA.protocolVersionHash,
     sourceManifestSha256: partialA.sourceManifestSha256, resultSha256: partialA.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -397,12 +408,12 @@ try {
 
   // Restore the original valid fixture bytes after the partial-coverage mutation.
   const originalResult = JSON.stringify({
-    execution_id: a.executionId, session_id: a.sessionId, model: a.reviewerModel,
+    execution_id: a.executionId, session_id: a.sessionId, reviewer_tool: a.reviewerTool, model: a.reviewerModel,
     reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
   });
   put(a.resultArtifactRef, originalResult);
   const originalAReceipt = JSON.stringify({
-    executionId: a.executionId, sessionId: a.sessionId, model: a.reviewerModel, promptRef: a.promptRef, promptSha256: a.promptSha256, startedAt: a.startedAt, completedAt: a.completedAt,
+    executionId: a.executionId, sessionId: a.sessionId, reviewerTool: a.reviewerTool, model: a.reviewerModel, promptRef: a.promptRef, promptSha256: a.promptSha256, startedAt: a.startedAt, completedAt: a.completedAt,
     inputBundleSha256: a.inputBundleSha256, protocolVersionHash: a.protocolVersionHash,
     sourceManifestSha256: a.sourceManifestSha256, resultSha256: a.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [],
@@ -411,7 +422,7 @@ try {
   const originalBInput = JSON.stringify({ included_artifacts: [manifestRef], source_manifest_sha256: manifestHash });
   put(b.inputBundleRef, originalBInput);
   const originalBReceipt = JSON.stringify({
-    executionId: b.executionId, sessionId: b.sessionId, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
+    executionId: b.executionId, sessionId: b.sessionId, reviewerTool: b.reviewerTool, model: b.reviewerModel, promptRef: b.promptRef, promptSha256: b.promptSha256, startedAt: b.startedAt, completedAt: b.completedAt,
     inputBundleSha256: b.inputBundleSha256, protocolVersionHash: b.protocolVersionHash,
     sourceManifestSha256: b.sourceManifestSha256, resultSha256: b.resultSha256,
     allowedInputRefs: [manifestRef], excludedArtifactRefs: [a.resultArtifactRef],
@@ -421,7 +432,7 @@ try {
   // A lexically in-vault symlink must never resolve to an external artifact.
   const outside = join(root, 'outside-result.json');
   writeFileSync(outside, JSON.stringify({
-    execution_id: b.executionId, session_id: b.sessionId, model: b.reviewerModel,
+    execution_id: b.executionId, session_id: b.sessionId, reviewer_tool: b.reviewerTool, model: b.reviewerModel,
     reviewed_item_ids: ['ITEM-1', 'ITEM-2'],
   }));
   const linkRef = 'evidence_vault/ai_review/pass-b/linked-result.json';
