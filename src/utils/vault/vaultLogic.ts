@@ -239,6 +239,14 @@ export function canUnlockPhase5(state: VaultState): { allowed: boolean; reason: 
     };
   }
 
+  // An empty inventory cannot satisfy an evidence-inspection requirement by vacuous truth.
+  if (state.datasets.length === 0) {
+    return {
+      allowed: false,
+      reason: 'Gate blocked: no datasets are registered; an empty inventory cannot satisfy Phase 4B numerical inspection.',
+    };
+  }
+
   const registeredReferenceIds = new Set([
     ...state.evidence.map(record => record.id),
     ...state.datasets.map(record => record.id),
@@ -274,14 +282,6 @@ export function canUnlockPhase5(state: VaultState): { allowed: boolean; reason: 
     return {
       allowed: false,
       reason: 'Gate blocked: Cross-artifact ledger consistency status is INCONSISTENT or missing.',
-    };
-  }
-
-  // An empty inventory cannot satisfy an evidence-inspection requirement by vacuous truth.
-  if (state.datasets.length === 0) {
-    return {
-      allowed: false,
-      reason: 'Gate blocked: no datasets are registered; an empty inventory cannot satisfy Phase 4B numerical inspection.',
     };
   }
 
