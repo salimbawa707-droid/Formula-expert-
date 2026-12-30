@@ -8,6 +8,7 @@ import {
 } from '../domain/productTaxonomy';
 import { mapFormulationIngredientsToPHEngineInput } from './pHEngineAdapter';
 import { calculatePHAdvanced } from './pHEngine';
+import { buildBoundedActiveMatterReport } from './boundedFormulaAdapter';
 import {
   ActiveMatterEngine,
   calculateActiveSurfactants,
@@ -156,6 +157,7 @@ export interface MasterScientificQualityGateReport {
   activeMatterResult: {
     totalSurfactantActivePct: number;
     totalActiveMatterPct: number;
+    boundedEvidence: ReturnType<typeof buildBoundedActiveMatterReport>;
     meetsCategoryMin: boolean | null;
     categoryMinPct: number;
   };
@@ -455,6 +457,8 @@ export function evaluateScientificQualityGate(
 
   // B. Active Matter Output
   const activeMatterAudit = ActiveMatterEngine.calculateActiveMatterReport(rawIngs);
+  // Additive preliminary evidence projection; legacy quality-gate decisions remain authoritative.
+  const boundedActiveMatterEvidence = buildBoundedActiveMatterReport(rawIngs);
   const missingSurfactantAssays = activeMatterAudit.contributions.filter(
     contribution => contribution.isSurfactant && contribution.activeMatterPct === null
   );
@@ -1121,6 +1125,7 @@ export function evaluateScientificQualityGate(
     activeMatterResult: {
       totalSurfactantActivePct,
       totalActiveMatterPct,
+      boundedEvidence: boundedActiveMatterEvidence,
       meetsCategoryMin: Number.isFinite(totalSurfactantActivePct) ? meetsCategoryMinActive : null,
       categoryMinPct: categoryMinActivePct
     },
