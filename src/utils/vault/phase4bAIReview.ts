@@ -107,6 +107,10 @@ export function validatePhase4BAIReview(
   if (!passA.sessionId.trim() || !passB.sessionId.trim() || passA.sessionId === passB.sessionId) {
     return fail('Pass A and Pass B must have distinct, non-empty session IDs.');
   }
+  if (!passA.reviewerTool.trim() || !passB.reviewerTool.trim()) return fail('Both AI reviewer tool identities are required.');
+  if (passA.reviewerTool.trim().toLowerCase() === passB.reviewerTool.trim().toLowerCase()) {
+    return fail('Pass A and Pass B must use distinct AI reviewer tools.');
+  }
   if (!passA.reviewerModel.trim() || !passB.reviewerModel.trim()) return fail('Both AI model identities are required.');
   if (!passA.blindToOtherPasses || !passB.blindToOtherPasses) return fail('Both declared passes must be blind; execution receipts are separately required.');
   for (const [label, pass] of [['A', passA], ['B', passB]] as const) {
