@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { buildPhase4BScopeInventory } from './generate-phase4b-scope-inventory.ts';
 import type { VaultState } from '../src/domain/vault/types.ts';
+import { UNIVERSAL_INGREDIENTS } from '../src/data/universalIngredientLibrary.ts';
+import { CANONICAL_PRODUCT_CATEGORY_IDS } from '../src/domain/productTaxonomy.ts';
+import { MASTER_INGREDIENT_APPLICABILITY_SCREEN } from '../src/data/masterIngredientApplicabilityScreen.ts';
+import { MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE } from '../src/data/masterIngredientSupplierEvidenceGate.ts';
 
 const root = mkdtempSync(resolve(tmpdir(), 'phase4b-scope-inventory-'));
 try {
@@ -20,6 +24,30 @@ try {
     'scripts/test_validate_phase4b_ai_execution_receipts.py',
     'scripts/validate_phase4b_ai_execution_receipts.py',
     '.github/workflows/current-release-quality-gates.yml',
+    'src/data/universalIngredientLibrary.ts',
+    'src/domain/productTaxonomy.ts',
+    'src/domain/ingredients/ingredientIdentitySSOT.ts',
+    'src/data/ingredientFunctionalRouting.ts',
+    'src/data/masterIngredientIdentityCoverage.ts',
+    'src/data/masterIngredientSupplierEvidenceGate.ts',
+    'src/data/masterIngredientDocumentEvidenceBatches.ts',
+    'src/data/masterIngredientApplicabilityScreen.ts',
+    'src/data/ingredientApplicabilityReviewMatrix.ts',
+    'src/data/ingredientApplicabilityEvidenceReviews.ts',
+    'src/services/phase4bAutonomyEngine.ts',
+    'src/services/phase4bEvidenceSnapshot.ts',
+    'scripts/generate-phase4b-scope-inventory.ts',
+    'scripts/test-phase4b-scope-inventory.ts',
+    'scripts/test-master-ingredient-identity-coverage.ts',
+    'scripts/test-master-ingredient-supplier-evidence-gate.ts',
+    'scripts/test-master-ingredient-applicability-screen.ts',
+    'scripts/test-ingredient-applicability-review-matrix.ts',
+    'scripts/test-phase4b-dataset-ledger-reconciliation.ts',
+    'docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md',
+    'docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md',
+    'evidence_vault/forensic_reports/PHASE4B_AI_EXECUTION_RECEIPT_PROTOCOL_v2.md',
+    'evidence_vault/forensic_reports/PHASE4B_AUTHORITATIVE_REVIEW_SCOPE_INVENTORY_BOOTSTRAP_2026-12-30.md',
+    'evidence_vault/datasets/source-register.csv',
     'src/domain/engine.ts',
     'src/domain/dependencyEngine.ts',
     'evidence_vault/forensic_reports/license.md',
@@ -36,6 +64,13 @@ try {
     mkdirSync(resolve(absolute, '..'), { recursive: true });
     writeFileSync(absolute, `fixture:${path}\n`);
   }
+  const sourceRegister = resolve(root, 'evidence_vault/datasets/source-register.csv');
+  mkdirSync(resolve(sourceRegister, '..'), { recursive: true });
+  writeFileSync(sourceRegister,
+    'source_id,source,title_or_file,source_type,license_status,sha256_or_md5,engine_family,applicability,status,next_action\\n' +
+    'SRC-OPEN,https://example.invalid/open,Open source,paper,CC-BY-4.0,NOT_MIRRORED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Archive and verify\\n' +
+    'SRC-RESTRICTED,https://example.invalid/restricted,Restricted source,paper,REVIEW_PENDING_COPYRIGHT,NOT_ARCHIVED,CMC,REFERENCE_ONLY,NOT_ARCHIVED,Resolve rights\\n');
+
   const state = {
     version: 'test-vault-v1',
     exportedAt: '2026-12-30T00:00:00.000Z',
@@ -116,6 +151,18 @@ try {
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:AUTHORITATIVE_PROVENANCE:NOT_INDEPENDENTLY_VERIFIED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:ACCOUNTING_RECONCILIATION:UNRESOLVED'));
   assert.ok(inventory.items.some(item => item.id === 'GOVERNANCE_STATUS:LEDGER_CONSISTENCY:INCONSISTENT'));
+  assert.ok(inventory.items.some(item => item.id === `INGREDIENT:${UNIVERSAL_INGREDIENTS[0].id}`),
+    'every canonical ingredient identity must be enumerated by stable ID');
+  assert.ok(inventory.items.some(item => item.id === `PRODUCT_CATEGORY:${CANONICAL_PRODUCT_CATEGORY_IDS[0]}`),
+    'every canonical finished-product category must be enumerated');
+  assert.ok(inventory.items.some(item => item.id === `SUPPLIER_EVIDENCE:${MASTER_INGREDIENT_SUPPLIER_EVIDENCE_GATE[0].ingredientId}`),
+    'supplier-grade and lot evidence status must be enumerated per ingredient');
+  assert.ok(inventory.items.some(item => item.id === `APPLICABILITY:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].ingredientId}:${MASTER_INGREDIENT_APPLICABILITY_SCREEN[0].productCategory}`),
+    'ingredient/category applicability screen must be enumerated per pair');
+  assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-OPEN'));
+  assert.ok(inventory.items.some(item => item.id === 'SOURCE_REGISTER:SRC-RESTRICTED'));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'SRC-RESTRICTED' && item.reason.startsWith('RIGHTS_DISPOSITION_REQUIRES_REVIEW:')));
+  assert.ok(inventory.unresolvedReferences.some(item => item.reference === 'SRC-OPEN' && item.reason.startsWith('SOURCE_ARCHIVE_OR_ACCESS_GAP:')));
   assert.ok(inventory.items.some(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv'));
   const raw = inventory.items.find(item => item.sourceRef === 'evidence_vault/datasets/sample/raw.csv');
   assert.ok(raw);
