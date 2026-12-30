@@ -122,6 +122,19 @@ class ExecutionReceiptTests(unittest.TestCase):
         self.pair["pass_b"]["result_ref"] = "evidence_vault/ai_review/../../outside"
         self.assertTrue(any("unsafe artifact reference" in e or "outside" in e for e in validate_pair(self.pair, self.root)))
 
+    def test_dot_and_empty_path_segments_fail(self):
+        record = self.pair["pass_b"]
+        original = record["result_ref"]
+        for unsafe in (
+            "evidence_vault/ai_review/./b/result.json",
+            "evidence_vault/ai_review//b/result.json",
+        ):
+            with self.subTest(reference=unsafe):
+                record["result_ref"] = unsafe
+                errors = validate_pair(self.pair, self.root)
+                self.assertTrue(any("unsafe artifact reference" in error for error in errors))
+        record["result_ref"] = original
+
     def test_missing_receipt_hash_fails(self):
         self.pair["pass_b"]["receipt_sha256"] = ""
         self.assertTrue(any("pass_b.receipt_sha256 is required" in e for e in validate_pair(self.pair, self.root)))
