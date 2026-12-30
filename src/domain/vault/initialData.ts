@@ -641,7 +641,7 @@ export const INITIAL_VAULT_STATE: VaultState = {
       ],
       followUpActions: [
         'Pin a specific SurfPro release/commit and download the raw literature CSV, training/test splits, and imputed file separately with byte hashes.',
-        'Inspect the repository's data and model artifacts, preserving the measured-versus-imputed distinction and property-level citations.',
+        "Inspect the repository's data and model artifacts, preserving the measured-versus-imputed distinction and property-level citations.",
         'Obtain written rights-holder clarification for the repository and Zenodo dataset-file license scopes before commercial reuse.',
       ],
       isLeadSeed: true,
