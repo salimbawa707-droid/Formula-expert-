@@ -31,7 +31,7 @@ The artifact validator continues to read and hash actual files from the checked-
 
 ## Current-main integration note
 
-The SurfPro metadata and license correction merged as main commit `0f59d9062d02fdb518a507dbb5e4cb16a166711a`. This change touches separate Phase 4B evidence records; the artifact-integrity gate changes are in the AI-review schema, validator, and regression tests. The Android WebView instrumentation timeout adjustment is now also present on main. Re-run all seven gates against the updated main base before merge.
+The SurfPro metadata and license correction merged as main commit `0f59d9062d02fdb518a507dbb5e4cb16a166711a`; the subsequent CurveClaw/RheoData software-license corrections merged as main commit `bec8c8e5af2012643f2a362b5f528630d62997c7`. This change touches separate Phase 4B evidence records; the artifact-integrity gate changes are in the AI-review schema, validator, and regression tests. The Android WebView instrumentation timeout adjustment is now also present on main. Re-run all seven gates against the updated main base before merge.
 
 ## Validation still required
 
