@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { db } from '../db/database';
 import {
   deleteSupplierIngredientEvidence,
-  getSupplierIngredientEvidence,
   persistSupplierIngredientEvidence
 } from '../services/supplierIngredientEvidencePersistence';
 import type {
@@ -100,7 +99,7 @@ export default function SupplierIngredientEvidencePanel() {
     anchor.href = url;
     anchor.download = record.fileName;
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const remove = async (recordId: string) => {
