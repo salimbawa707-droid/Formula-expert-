@@ -288,6 +288,25 @@ jobs:
             echo "No /dev/kvm device; the emulator will use the TCG fallback."
           fi
 
+      - name: Preinstall Android API 35 emulator image with bounded retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_dir="$ANDROID_HOME/system-images/android-35/google_apis/x86_64"
+          for attempt in 1 2 3; do
+            if sdkmanager --install "platforms;android-35" "system-images;android-35;google_apis;x86_64" --channel=0 \
+              && [ -f "$image_dir/source.properties" ]; then
+              echo "PASS: Android API 35 Google APIs x86_64 system image is installed."
+              exit 0
+            fi
+            echo "Android API 35 image install attempt $attempt failed or was incomplete."
+            sdkmanager --uninstall "system-images;android-35;google_apis;x86_64" || true
+            rm -rf "$image_dir"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
+          done
+          echo "ERROR: Android API 35 emulator image could not be installed after 3 attempts."
+          exit 1
+
       - name: Run Android WebView document persistence and download instrumentation test
         uses: reactivecircus/android-emulator-runner@v2
         with:
