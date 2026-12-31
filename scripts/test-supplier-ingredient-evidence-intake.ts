@@ -55,6 +55,18 @@ const specLimitInCoa = validateIngredientEvidenceSubmission({
 assert.equal(specLimitInCoa.acceptedForReview, false);
 assert(specLimitInCoa.errors.includes('COA_PARAMETER_0_MUST_BE_MEASURED_RESULT'));
 
+const impossibleDate = validateIngredientEvidenceSubmission({
+  ...submission, issuedAt: '2026-02-30'
+}, { recordId: 'EVID-004', receivedAt: '2026-12-31T10:00:00Z' });
+assert.equal(impossibleDate.acceptedForReview, false);
+assert(impossibleDate.errors.includes('DOCUMENT_ISSUED_DATE_INVALID'));
+
+const malformedReceiptDate = validateIngredientEvidenceSubmission(submission, {
+  recordId: 'EVID-005', receivedAt: 'not-a-date'
+});
+assert.equal(malformedReceiptDate.acceptedForReview, false);
+assert(malformedReceiptDate.errors.includes('RECEIVED_AT_INVALID'));
+
 const candidates: IngredientEvidenceCandidate[] = [
   {
     ingredientId: 'sles-70', commercialGradeId: 'SLES-70-PASTE',
