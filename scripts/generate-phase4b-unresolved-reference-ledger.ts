@@ -137,7 +137,7 @@ function main(): void {
   const ledger = buildPhase4BUnresolvedReferenceLedger(inventory, inputBytes);
   const absoluteOutput = resolve(process.cwd(), outputPath);
   mkdirSync(dirname(absoluteOutput), { recursive: true });
-  writeFileSync(absoluteOutput, `${JSON.stringify(ledger, null, 2)}\\n`);
+  writeFileSync(absoluteOutput, `${JSON.stringify(ledger, null, 2)}\n`);
   console.log(JSON.stringify({
     ledgerStatus: ledger.ledgerStatus,
     sourceCommit: ledger.sourceCommit,
