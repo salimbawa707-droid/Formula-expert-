@@ -72,7 +72,13 @@ function clean(value: unknown): string {
 }
 
 function isValidDate(value: string): boolean {
-  return Boolean(value) && !Number.isNaN(Date.parse(value));
+  if (!clean(value)) return false;
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return parsed.toISOString().slice(0, 10) === value;
+  }
+  return /^\d{4}-\d{2}-\d{2}T/.test(value);
 }
 
 /**
