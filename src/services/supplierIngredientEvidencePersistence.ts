@@ -29,6 +29,30 @@ export interface PersistSupplierIngredientEvidenceInput {
   file: SupplierIngredientEvidenceFile;
 }
 
+const MAX_SUPPLIER_EVIDENCE_BYTES = 20 * 1024 * 1024;
+
+async function validateSupplierEvidenceFile(file: SupplierIngredientEvidenceFile): Promise<string> {
+  if (!(file.blob instanceof Blob) || file.blob.size !== file.size || file.size <= 0) throw new Error('Selected file metadata does not match its readable Blob.');
+  if (file.size > MAX_SUPPLIER_EVIDENCE_BYTES) throw new Error('Supplier evidence attachment exceeds the 20 MB local storage limit.');
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  const expectedMime: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', txt: 'text/plain', csv: 'text/csv', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  const expected = expectedMime[extension];
+  if (!expected) throw new Error('Unsupported supplier evidence file. Use PDF, PNG, JPEG, TXT, CSV or DOCX.');
+  const declared = file.type.trim().toLowerCase();
+  const compatibleTextMime = extension === 'csv' && declared === 'text/plain';
+  if (declared && declared !== expected && declared !== 'application/octet-stream' && !compatibleTextMime) throw new Error('Supplier evidence file extension and declared MIME type do not match.');
+  const header = new Uint8Array(await file.blob.slice(0, 16).arrayBuffer());
+  const starts = (...signature: number[]) => signature.every((byte, index) => header[index] === byte);
+  if (extension === 'pdf' && new TextDecoder().decode(header.slice(0, 5)) !== '%PDF-') throw new Error('Supplier evidence file does not contain a valid PDF signature.');
+  if (extension === 'png' && !starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) throw new Error('Supplier evidence file does not contain a valid PNG signature.');
+  if ((extension === 'jpg' || extension === 'jpeg') && !starts(0xff, 0xd8, 0xff)) throw new Error('Supplier evidence file does not contain a valid JPEG signature.');
+  if (extension === 'docx' && (!starts(0x50, 0x4b, 0x03, 0x04) || declared !== expected)) throw new Error('DOCX evidence must have the official MIME type and a valid ZIP container signature.');
+  if (extension === 'txt' || extension === 'csv') {
+    try { const decoded = new TextDecoder('utf-8', { fatal: true }).decode(await file.blob.arrayBuffer()); if (decoded.includes(String.fromCharCode(0))) throw new Error('NUL byte detected'); }
+    catch { throw new Error('Supplier evidence text file is not valid UTF-8 text.'); }
+  }
+  return declared && declared !== 'application/octet-stream' ? declared : expected;
+}
 function createRecordId(): string {
   if (typeof globalThis.crypto?.randomUUID !== 'function') {
     throw new Error('Secure random ID generation is unavailable; evidence was not stored.');
@@ -56,12 +80,8 @@ export async function persistSupplierIngredientEvidence(
   const receivedAt = new Date().toISOString();
   const file = input.file;
 
-  if (!(file.blob instanceof Blob) || file.blob.size !== file.size || file.size <= 0) {
-    throw new Error('Selected file metadata does not match its readable Blob.');
-  }
-  if (!file.name.trim() || !file.type.trim()) {
-    throw new Error('File name and MIME type are required.');
-  }
+  if (!file.name.trim()) throw new Error('File name is required.');
+  const mediaType = await validateSupplierEvidenceFile(file);
 
   const sha256 = await sha256Hex(file.blob);
   const storageReference = `indexeddb://ingredientEvidence/${recordId}`;
@@ -78,7 +98,7 @@ export async function persistSupplierIngredientEvidence(
     issuedAt: input.issuedAt,
     lotNumber: input.lotNumber,
     fileName: file.name,
-    mediaType: file.type,
+    mediaType,
     sizeBytes: file.size,
     sha256,
     storageReference,
