@@ -233,16 +233,6 @@ export function selectIngredientParameterEvidence(
     reason: 'Verified exact-grade reference; it is not a received-lot assay.'
   };
 
-  const reference = matching.find(item =>
-    item.reviewState === 'REFERENCE_ONLY' &&
-    item.origin !== 'USER_SUPPLIER_UPLOAD'
-  );
-  if (reference) return {
-    candidate: reference, status: 'REFERENCE_ONLY',
-    calculationUse: 'REFERENCE_SCREENING_ONLY',
-    reason: 'Applicable published reference only; not supplier- or lot-verified.'
-  };
-
   const submitted = matching.find(item =>
     item.reviewState === 'USER_SUBMITTED_UNVERIFIED' &&
     item.origin === 'USER_SUPPLIER_UPLOAD'
@@ -251,6 +241,16 @@ export function selectIngredientParameterEvidence(
     candidate: submitted, status: 'USER_SUBMITTED_UNVERIFIED',
     calculationUse: 'PROVISIONAL_USER_INPUT',
     reason: 'Explicitly enabled provisional user input; verification is still pending.'
+  };
+
+  const reference = matching.find(item =>
+    item.reviewState === 'REFERENCE_ONLY' &&
+    item.origin !== 'USER_SUPPLIER_UPLOAD'
+  );
+  if (reference) return {
+    candidate: reference, status: 'REFERENCE_ONLY',
+    calculationUse: 'REFERENCE_SCREENING_ONLY',
+    reason: 'Applicable published reference only; not supplier- or lot-verified.'
   };
 
   return {
