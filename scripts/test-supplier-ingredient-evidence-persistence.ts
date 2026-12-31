@@ -18,7 +18,7 @@ async function main() {
   await db.open();
   await db.ingredientEvidence.clear();
 
-  const blob = new Blob(['supplier TDS bytes'], { type: 'application/pdf' });
+  const blob = new Blob(['%PDF-1.4\nSupplier TDS bytes'], { type: 'application/pdf' });
   const expectedHash = await sha256Hex(blob);
   const record = await persistSupplierIngredientEvidence({
     ingredientId: 'sles-70',
@@ -49,11 +49,33 @@ async function main() {
 
   const stored = await db.ingredientEvidence.get(record.recordId);
   assert(stored?.attachment instanceof Blob, 'attachment Blob must be persisted');
-  assert(await stored!.attachment!.text() === 'supplier TDS bytes', 'attachment bytes must survive persistence');
+  assert(await stored!.attachment!.text() === '%PDF-1.4\nSupplier TDS bytes', 'attachment bytes must survive persistence');
 
   const gradeRows = await getSupplierIngredientEvidence('sles-70', 'sles-70-tech');
   assert(gradeRows.length === 1 && gradeRows[0].recordId === record.recordId, 'exact-grade query must return the record');
   assert((await getSupplierIngredientEvidence('sles-70', 'sles-28')).length === 0, 'different grade must not inherit evidence');
+
+  let invalidSignatureRejected = false;
+  try {
+    await persistSupplierIngredientEvidence({
+      ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',
+      supplierName: 'Example Supplier', manufacturerName: 'Example Manufacturer', productCode: 'SLES70-X',
+      documentType: 'TDS', documentNumber: 'TDS-BAD', revision: 'Rev 1', issuedAt: '2026-10-01', parameters: [],
+      file: { name: 'not-a-real-pdf.pdf', type: 'application/pdf', size: 12, blob: new Blob(['not a PDF'], { type: 'application/pdf' }) }
+    });
+  } catch (error) { invalidSignatureRejected = error instanceof Error && error.message.includes('valid PDF signature'); }
+  assert(invalidSignatureRejected, 'PDF extension and MIME must not bypass file signature validation');
+
+  let unsupportedRejected = false;
+  try {
+    await persistSupplierIngredientEvidence({
+      ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',
+      supplierName: 'Example Supplier', manufacturerName: 'Example Manufacturer', productCode: 'SLES70-X',
+      documentType: 'TDS', documentNumber: 'TDS-UNSUPPORTED', revision: 'Rev 1', issuedAt: '2026-10-01', parameters: [],
+      file: { name: 'payload.exe', type: 'application/octet-stream', size: 4, blob: new Blob(['test']) }
+    });
+  } catch (error) { unsupportedRejected = error instanceof Error && error.message.includes('Unsupported supplier evidence file'); }
+  assert(unsupportedRejected, 'unsupported file extensions must be rejected');
 
   let rejected = false;
   try {
