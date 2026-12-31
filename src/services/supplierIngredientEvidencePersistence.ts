@@ -46,7 +46,7 @@ async function validateSupplierEvidenceFile(file: SupplierIngredientEvidenceFile
   if (extension === 'pdf' && new TextDecoder().decode(header.slice(0, 5)) !== '%PDF-') throw new Error('Supplier evidence file does not contain a valid PDF signature.');
   if (extension === 'png' && !starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) throw new Error('Supplier evidence file does not contain a valid PNG signature.');
   if ((extension === 'jpg' || extension === 'jpeg') && !starts(0xff, 0xd8, 0xff)) throw new Error('Supplier evidence file does not contain a valid JPEG signature.');
-  if (extension === 'docx' && (!starts(0x50, 0x4b, 0x03, 0x04) || declared !== expected)) throw new Error('DOCX evidence must have the official MIME type and a valid ZIP container signature.');
+  if (extension === 'docx' && (!starts(0x50, 0x4b, 0x03, 0x04) || (declared && declared !== expected && declared !== 'application/octet-stream'))) throw new Error('DOCX evidence must have the official MIME type and a valid ZIP container signature.');
   if (extension === 'txt' || extension === 'csv') {
     try { const decoded = new TextDecoder('utf-8', { fatal: true }).decode(await file.blob.arrayBuffer()); if (decoded.includes(String.fromCharCode(0))) throw new Error('NUL byte detected'); }
     catch { throw new Error('Supplier evidence text file is not valid UTF-8 text.'); }
