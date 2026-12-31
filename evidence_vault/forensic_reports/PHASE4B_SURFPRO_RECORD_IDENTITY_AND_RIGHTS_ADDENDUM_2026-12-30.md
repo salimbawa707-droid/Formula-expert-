@@ -83,4 +83,8 @@ The existing ENG-002 limitations and Phase 4B blockers remain in force.
 3. Preserve record-level citation, temperature, and measurement-condition fields when using individual data rows.
 4. Keep commercial reuse and mixed-formula validation blocked until their respective evidence requirements are met.
 
+## 8. Source-register reconciliation (2027-01-01)
+
+The canonical `evidence_vault/datasets/source-register.csv` row `SRC-SURFPRO-15861809` must preserve the two distinct rights signals: the Zenodo record page declares CC BY 4.0 for the deposited CSV, while the linked GitHub repository `LICENSE.md` declares CC BY-NC-SA 4.0 for repository contents. The earlier source-register wording that the Zenodo rights field was blank is superseded by the inspected record page and must not be reused. The row now records the CSV byte identity (MD5 and SHA-256) while keeping commercial ingestion blocked pending written rights-holder clarification of the exact dataset-file scope and separate repository contents. A matching hash proves byte identity only; it does not resolve rights authority or grant permission.
+
 **Gate statement:** This addendum corrects record metadata and prevents an unsupported license conclusion. It does not close Phase 4B, create a commercial-use permission, or unlock Phase 5.
