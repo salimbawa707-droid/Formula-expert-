@@ -8,7 +8,7 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`FAIL: ${message}`);
 }
 
-function legacySchema(version: 1 | 2) {
+function legacySchema(version: 1 | 2 | 3) {
   const stores: Record<string, string> = {
     formulas: 'id, name, category, productType, isFavorite, updatedAt',
     inventory: 'id, name, category, stockKg, updatedAt',
@@ -21,10 +21,13 @@ function legacySchema(version: 1 | 2) {
   if (version >= 2) {
     stores.researchedIngredients = 'id, queryName, canonicalName, grade, status, updatedAt';
   }
+  if (version >= 3) {
+    stores.documents = 'id, title, documentType, reviewStatus, jurisdiction, expiryDate, updatedAt';
+  }
   return stores;
 }
 
-async function seedLegacyDatabase(version: 1 | 2) {
+async function seedLegacyDatabase(version: 1 | 2 | 3) {
   await Dexie.delete(DATABASE_NAME);
   const legacy = new Dexie(DATABASE_NAME);
   legacy.version(version).stores(legacySchema(version));
@@ -61,10 +64,17 @@ async function seedLegacyDatabase(version: 1 | 2) {
       requiresUserApproval: true, researchedAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z'
     });
   }
+  if (version >= 3) {
+    await legacy.table('documents').add({
+      id: 'legacy-v3-document', title: 'Legacy supplier document', documentType: 'TDS',
+      reviewStatus: 'UNREVIEWED', createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z'
+    });
+  }
   legacy.close();
 }
 
-async function verifyUpgrade(version: 1 | 2) {
+async function verifyUpgrade(version: 1 | 2 | 3) {
   await seedLegacyDatabase(version);
   const upgraded = new DetergentDatabase();
   await upgraded.open();
@@ -76,7 +86,9 @@ async function verifyUpgrade(version: 1 | 2) {
   assert((await upgraded.formulaVersions.get(`legacy-v${version}-revision`))?.versionNumber === 1, `v${version}: formula revision preserved`);
   assert((await upgraded.specRecords.get('POWDER'))?.category === 'POWDER', `v${version}: spec record preserved`);
   assert((await upgraded.userSettings.get('language'))?.value === 'hi', `v${version}: user setting preserved`);
-  assert(await upgraded.documents.count() === 0, `v${version}: new documents store created empty`);
+  if (version < 3) assert(await upgraded.documents.count() === 0, `v${version}: documents store created empty`);
+  if (version === 3) assert((await upgraded.documents.get('legacy-v3-document'))?.title === 'Legacy supplier document', 'v3: existing document preserved');
+  assert(await upgraded.ingredientEvidence.count() === 0, `v${version}: ingredient evidence store created empty`);
 
   if (version === 2) {
     assert((await upgraded.researchedIngredients.get('legacy-v2-research'))?.requiresUserApproval === true, 'v2: researched ingredient preserved');
@@ -99,7 +111,7 @@ async function verifyUpgrade(version: 1 | 2) {
   assert((await reopened.formulas.get(`legacy-v${version}-formula`))?.name === 'Legacy formula', `v${version}: legacy formula survives reopen`);
   reopened.close();
   await Dexie.delete(DATABASE_NAME);
-  console.log(`PASS: IndexedDB v${version} -> v3 upgrade, legacy records, document Blob CRUD and reopen persistence`);
+  console.log(`PASS: IndexedDB v${version} -> v4 upgrade, legacy records, document Blob CRUD and reopen persistence`);
 }
 
 async function main() {
@@ -107,6 +119,7 @@ async function main() {
   assert(typeof globalThis.IDBKeyRange !== 'undefined', 'Node runtime must provide IDBKeyRange');
   await verifyUpgrade(1);
   await verifyUpgrade(2);
+  await verifyUpgrade(3);
   console.log('PASS: all Dexie migration regression checks');
 }
 
