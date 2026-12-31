@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { db } from '../db/database';
+import { UNIVERSAL_INGREDIENTS } from '../data/universalIngredientLibrary';
 import {
   deleteSupplierIngredientEvidence,
   persistSupplierIngredientEvidence
@@ -121,7 +122,7 @@ export default function SupplierIngredientEvidencePanel() {
       {success && <div role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-200">{success}</div>}
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <label className={labelClass}>Canonical ingredient ID *<input className={inputClass} value={ingredientId} onChange={e => setIngredientId(e.target.value)} required maxLength={120} placeholder="Exact ID from master ingredient library" /></label>
+          <label className={labelClass}>Canonical ingredient ID *<input className={inputClass} list="supplier-evidence-ingredient-options" value={ingredientId} onChange={e => { const nextId = e.target.value; setIngredientId(nextId); const match = UNIVERSAL_INGREDIENTS.find(item => item.id === nextId); if (match) { setExactIdentity(match.name); setCommercialGradeId(match.id); } }} required maxLength={120} placeholder="Search or enter exact master ingredient ID" /><datalist id="supplier-evidence-ingredient-options">{UNIVERSAL_INGREDIENTS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</datalist></label>
           <label className={labelClass}>Exact ingredient identity *<input className={inputClass} value={exactIdentity} onChange={e => setExactIdentity(e.target.value)} required maxLength={180} /></label>
           <label className={labelClass}>Commercial grade ID *<input className={inputClass} value={commercialGradeId} onChange={e => setCommercialGradeId(e.target.value)} required maxLength={120} placeholder="Exact grade / concentration / form" /></label>
           <label className={labelClass}>Supplier name *<input className={inputClass} value={supplierName} onChange={e => setSupplierName(e.target.value)} required maxLength={160} /></label>
