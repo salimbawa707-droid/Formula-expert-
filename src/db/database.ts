@@ -167,6 +167,8 @@ export class DetergentDatabase extends Dexie {
   userSettings!: Table<UserSettingRecord, string>;
   researchedIngredients!: Table<ResearchedIngredientRecord, string>;
   documents!: Table<RndDocumentRecord, string>;
+  /** Supplier ingredient evidence metadata and attachments; user submissions remain unverified. */
+  ingredientEvidence!: Table<import('../services/supplierIngredientEvidenceIntake').IngredientEvidenceRecord & { attachment?: Blob }, string>;
 
   constructor() {
     super('DetergentFormulaExpertDB');
@@ -206,6 +208,22 @@ export class DetergentDatabase extends Dexie {
       userSettings: 'key, updatedAt',
       researchedIngredients: 'id, queryName, canonicalName, grade, status, updatedAt',
       documents: 'id, title, documentType, reviewStatus, jurisdiction, expiryDate, updatedAt'
+    });
+
+    // v4 adds a separate supplier-ingredient evidence store. It is deliberately
+    // distinct from the generic document register so evidence can be queried by
+    // ingredient, exact grade, lot and review state without promoting uploads.
+    this.version(4).stores({
+      formulas: 'id, name, category, productType, isFavorite, updatedAt',
+      inventory: 'id, name, category, stockKg, updatedAt',
+      productionRuns: 'id, batchNumber, formulaId, date, status, createdAt',
+      labNotes: 'id, title, date, formulaId, createdAt',
+      formulaVersions: 'id, formulaId, versionNumber, timestamp',
+      specRecords: 'category, updatedAt',
+      userSettings: 'key, updatedAt',
+      researchedIngredients: 'id, queryName, canonicalName, grade, status, updatedAt',
+      documents: 'id, title, documentType, reviewStatus, jurisdiction, expiryDate, updatedAt',
+      ingredientEvidence: 'recordId, ingredientId, commercialGradeId, lotNumber, documentType, reviewState, receivedAt'
     });
   }
 }
