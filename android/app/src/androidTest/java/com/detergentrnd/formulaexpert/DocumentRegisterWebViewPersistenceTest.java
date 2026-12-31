@@ -129,12 +129,19 @@ public class DocumentRegisterWebViewPersistenceTest {
 
         String saved = evaluateAsync(second,
             "(async()=>{for(let i=0;i<75;i++){const status=document.querySelector('[role=status]');if(status&&(status.innerText||'').includes('Saved to Downloads/Formula Expert'))return status.innerText;await new Promise(r=>setTimeout(r,200));}throw new Error('native download confirmation timeout')})()");
-        assertTrue("Native Android download should confirm the saved path: " + saved,
-            saved != null && saved.contains("formula-expert-webview-persistence-test.pdf"));
+        String savedMessage = saved == null ? "" : saved;
+        if (savedMessage.length() >= 2 && savedMessage.startsWith("\"") && savedMessage.endsWith("\"")) {
+            savedMessage = savedMessage.substring(1, savedMessage.length() - 1);
+        }
+        assertTrue("Native Android download should confirm the saved path: " + savedMessage,
+            savedMessage.startsWith("Saved to Downloads/Formula Expert/"));
+        String savedFileName = savedMessage.substring(savedMessage.lastIndexOf('/') + 1);
+        assertTrue("Native Android download should preserve the requested filename: " + savedFileName,
+            savedFileName.startsWith("formula-expert-webview-persistence-test"));
 
         Uri downloads = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         String[] projection = { MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.RELATIVE_PATH };
-        String[] selectionArgs = { "formula-expert-webview-persistence-test.pdf" };
+        String[] selectionArgs = { savedFileName };
         try (Cursor cursor = InstrumentationRegistry.getInstrumentation().getTargetContext()
                 .getContentResolver().query(downloads, projection,
                     MediaStore.Downloads.DISPLAY_NAME + "=?", selectionArgs,

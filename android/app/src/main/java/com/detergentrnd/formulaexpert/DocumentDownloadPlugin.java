@@ -1,6 +1,8 @@
 package com.detergentrnd.formulaexpert;
 
+import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -20,6 +22,33 @@ import java.io.OutputStream;
 @CapacitorPlugin(name = "DocumentDownload")
 public class DocumentDownloadPlugin extends Plugin {
     private static final long MAX_BYTES = 20L * 1024L * 1024L;
+
+    private String findAvailableDownloadName(String requestedName) {
+        String relativePath = Environment.DIRECTORY_DOWNLOADS + "/Formula Expert/";
+        int extensionIndex = requestedName.lastIndexOf('.');
+        String baseName = extensionIndex > 0 ? requestedName.substring(0, extensionIndex) : requestedName;
+        String extension = extensionIndex > 0 ? requestedName.substring(extensionIndex) : "";
+        ContentResolver resolver = getContext().getContentResolver();
+        Uri downloads = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+
+        for (int suffix = 0; suffix < 1000; suffix++) {
+            String candidate = suffix == 0 ? requestedName : baseName + " (" + suffix + ")" + extension;
+            String[] projection = { MediaStore.Downloads.DISPLAY_NAME };
+            String[] selectionArgs = { candidate, relativePath };
+            try (Cursor cursor = resolver.query(
+                    downloads,
+                    projection,
+                    MediaStore.Downloads.DISPLAY_NAME + "=? AND " + MediaStore.Downloads.RELATIVE_PATH + "=?",
+                    selectionArgs,
+                    null)) {
+                if (cursor == null) {
+                    throw new IllegalStateException("Android could not check for an existing Downloads filename.");
+                }
+                if (!cursor.moveToFirst()) return candidate;
+            }
+        }
+        throw new IllegalStateException("Could not allocate a unique Downloads filename.");
+    }
 
     @PluginMethod
     public void saveAttachment(PluginCall call) {
@@ -49,10 +78,11 @@ public class DocumentDownloadPlugin extends Plugin {
         Uri savedUri = null;
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                safeName = findAvailableDownloadName(safeName);
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
                 values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
-                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Formula Expert");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Formula Expert/");
                 values.put(MediaStore.Downloads.IS_PENDING, 1);
                 savedUri = getContext().getContentResolver().insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
                 if (savedUri == null) throw new IllegalStateException("Android could not create the Downloads entry.");

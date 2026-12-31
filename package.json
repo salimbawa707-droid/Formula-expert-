@@ -43,6 +43,7 @@
     "test:phase5b1-aiformulator-evidence-snapshot": "bun run scripts/test-phase5b1-aiformulator-evidence-snapshot.ts",
     "test:sulfate-bisulfate-speciation": "bun run scripts/test-sulfate-bisulfate-speciation.ts",
     "test:phase4b-scope-inventory": "bun run scripts/test-phase4b-scope-inventory.ts",
+    "test:phase4b-unresolved-reference-ledger": "bun run scripts/test-phase4b-unresolved-reference-ledger.ts",
     "test:supplier-ingredient-evidence-persistence": "node --import tsx scripts/test-supplier-ingredient-evidence-persistence.ts"
   },
   "dependencies": {
