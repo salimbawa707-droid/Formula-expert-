@@ -66,7 +66,18 @@ async function main() {
   } catch (error) { invalidSignatureRejected = error instanceof Error && error.message.includes('valid PDF signature'); }
   assert(invalidSignatureRejected, 'PDF extension and MIME must not bypass file signature validation');
 
-  let mimeMismatchRejected = false;\n  try {\n    await persistSupplierIngredientEvidence({\n      ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',\n      supplierName: 'Example Supplier', manufacturerName: 'Example Manufacturer', productCode: 'SLES70-X',\n      documentType: 'TDS', documentNumber: 'TDS-MIME', revision: 'Rev 1', issuedAt: '2026-10-01', parameters: [],\n      file: { name: 'mismatch.pdf', type: 'image/png', size: blob.size, blob }\n    });\n  } catch (error) { mimeMismatchRejected = error instanceof Error && error.message.includes('MIME type do not match'); }\n  assert(mimeMismatchRejected, 'declared MIME mismatch must be rejected');\n\n  let unsupportedRejected = false;
+  let mimeMismatchRejected = false;
+  try {
+    await persistSupplierIngredientEvidence({
+      ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',
+      supplierName: 'Example Supplier', manufacturerName: 'Example Manufacturer', productCode: 'SLES70-X',
+      documentType: 'TDS', documentNumber: 'TDS-MIME', revision: 'Rev 1', issuedAt: '2026-10-01', parameters: [],
+      file: { name: 'mismatch.pdf', type: 'image/png', size: blob.size, blob }
+    });
+  } catch (error) { mimeMismatchRejected = error instanceof Error && error.message.includes('MIME type do not match'); }
+  assert(mimeMismatchRejected, 'declared MIME mismatch must be rejected');
+
+  let unsupportedRejected = false;
   try {
     await persistSupplierIngredientEvidence({
       ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',
