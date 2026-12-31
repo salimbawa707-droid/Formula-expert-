@@ -3,6 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { buildPhase4BUnresolvedReferenceLedger } from './generate-phase4b-unresolved-reference-ledger.ts';
 
+const inventoryPath = 'evidence_vault/forensic_reports/generated/PHASE4B_SCOPE_INVENTORY_PARTIAL.json';
+const inventoryBytes = readFileSync(inventoryPath);
+const inventory = JSON.parse(inventoryBytes.toString('utf8'));
 const ledgerPath = 'evidence_vault/forensic_reports/generated/PHASE4B_UNRESOLVED_REFERENCE_LEDGER.json';
 const ledgerBytes = readFileSync(ledgerPath);
 const ledger = JSON.parse(ledgerBytes.toString('utf8'));
@@ -13,7 +16,10 @@ assert.equal(ledger.sourceInventoryStatus, 'PARTIAL_SCOPE_INVENTORY');
 assert.equal(ledger.sourceScope, 'NOT_YET_PHASE_4B_COMPLETE');
 assert.ok(typeof ledger.sourceCommit === 'string' && ledger.sourceCommit.length >= 7);
 assert.match(ledger.sourceInventorySha256, /^[a-f0-9]{64}$/);
-assert.equal(ledger.sourceInventoryItems, 13436);
+assert.equal(ledger.sourceCommit, inventory.sourceCommit);
+assert.equal(ledger.sourceInventorySha256, createHash('sha256').update(inventoryBytes).digest('hex'));
+assert.equal(ledger.sourceInventoryItems, inventory.items.length);
+assert.equal(ledger.unresolvedReferenceCount, inventory.unresolvedReferences.length);
 assert.equal(ledger.unresolvedReferenceCount, 99);
 assert.deepEqual(ledger.reasonCounts, {
   DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING: 30,
