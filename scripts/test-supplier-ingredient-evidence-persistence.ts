@@ -61,7 +61,7 @@ async function main() {
       ingredientId: 'sles-70', exactIdentity: 'Sodium Laureth Sulfate', commercialGradeId: 'sles-70-tech',
       supplierName: 'Example Supplier', manufacturerName: 'Example Manufacturer', productCode: 'SLES70-X',
       documentType: 'TDS', documentNumber: 'TDS-BAD', revision: 'Rev 1', issuedAt: '2026-10-01', parameters: [],
-      file: { name: 'not-a-real-pdf.pdf', type: 'application/pdf', size: 12, blob: new Blob(['not a PDF'], { type: 'application/pdf' }) }
+      file: { name: 'not-a-real-pdf.pdf', type: 'application/pdf', size: 9, blob: new Blob(['not a PDF'], { type: 'application/pdf' }) }
     });
   } catch (error) { invalidSignatureRejected = error instanceof Error && error.message.includes('valid PDF signature'); }
   assert(invalidSignatureRejected, 'PDF extension and MIME must not bypass file signature validation');
