@@ -11,7 +11,7 @@ assert.equal(ledger.schemaVersion, 1);
 assert.equal(ledger.ledgerStatus, 'OPEN_RECONCILIATION_REGISTER');
 assert.equal(ledger.sourceInventoryStatus, 'PARTIAL_SCOPE_INVENTORY');
 assert.equal(ledger.sourceScope, 'NOT_YET_PHASE_4B_COMPLETE');
-assert.equal(ledger.sourceCommit, '26185de34b85ba4f44111b13ce49ef550faa67fa');
+assert.equal(ledger.sourceCommit, '3ec964d1442805d2210846fa7b5d6608a0d88d26');
 assert.equal(ledger.sourceInventorySha256, 'ca90db788ba64f7bfe8b23a4398d3fb51885541b56f1344483ef98dcab1aab50');
 assert.equal(ledger.sourceInventoryItems, 13436);
 assert.equal(ledger.unresolvedReferenceCount, 99);
