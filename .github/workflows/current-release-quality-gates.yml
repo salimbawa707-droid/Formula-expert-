@@ -177,6 +177,20 @@ jobs:
       - name: Generate Phase 4B partial scope inventory
         run: bun run scripts/generate-phase4b-scope-inventory.ts
 
+      - name: Generate deterministic Phase 4B unresolved-reference ledger
+        run: bun run scripts/generate-phase4b-unresolved-reference-ledger.ts
+
+      - name: Test Phase 4B unresolved-reference ledger
+        run: bun run test:phase4b-unresolved-reference-ledger
+
+      - name: Upload Phase 4B unresolved-reference ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4b-unresolved-reference-ledger-${{ github.sha }}
+          path: evidence_vault/forensic_reports/generated/PHASE4B_UNRESOLVED_REFERENCE_LEDGER.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Phase 4B partial scope inventory
         uses: actions/upload-artifact@v4
         with:
