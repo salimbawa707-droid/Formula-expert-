@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { AlertTriangle, Archive, CheckCircle2, Download, FileText, Plus, Search, ShieldAlert, Trash2, Upload, X } from 'lucide-react';
 import { db, RndDocumentRecord, RndDocumentReviewStatus, RndDocumentType } from '../db/database';
+import SupplierIngredientEvidencePanel from './SupplierIngredientEvidencePanel';
 
 const DOCUMENT_TYPES: { value: RndDocumentType; label: string }[] = [
   { value: 'SDS', label: 'Safety Data Sheet (SDS)' },
@@ -329,6 +330,8 @@ export default function DocsLibrary() {
           </button>
         </div>
       </div>
+
+      <SupplierIngredientEvidencePanel />
 
       <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-sm text-amber-100">
         <div className="flex items-start gap-2"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><div><strong>Local-only register:</strong> files and metadata are stored on this device in browser IndexedDB. They are not cloud-synced or backed up automatically. “Reviewed by user” records a human review action; it does not certify authenticity, legal compliance, product safety or a marketing claim.</div></div>
