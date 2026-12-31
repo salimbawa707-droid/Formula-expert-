@@ -49,3 +49,23 @@ Remaining mandatory gates still open:
 4. **99 unresolved scope-inventory references:** external license/rights conflicts (`SurfPro`, `RheoData v0.8.1`, copyrighted papers), absent historical `src/core/` & `reports/` files, unarchived primary sources, and unverified supplier pricing.
 
 No synthetic CoA, assay, SDS, human approval, or laboratory measurement has been created by this addendum.
+
+
+---
+
+## 4. Remaining Phase 4B Work & Second AI Review Status (2026-12-31)
+
+- **Owner acknowledgment on supplier documents:** Real exact-grade supplier SDS and received-lot CoA PDFs are not currently available. Per `docs/PHASE4B_AI_SCIENTIFIC_VALIDATION_POLICY.md`, all 430 catalog records therefore remain under **Route #2 (`INTERNATIONAL_REFERENCE_SPECIFICATION` / `REFERENCE_ONLY`)**, with `supplier_grade_status = NOT_VERIFIED`, `supplier_sds_status = NOT_PROVIDED`, `matching_lot_coa_status = NOT_PROVIDED`, and `lot_assay = NULL`. No generic/synthetic CoA is substituted.
+- **Why a blind Pass B has NOT been recorded:** Under `docs/PHASE4B_AI_ONLY_REVIEW_PROTOCOL_v2.md` and PR #239 (merged to `main` as `623271a097392e87c767b9cde07dd622eb305ada`), a valid second AI review (`Pass B: INDEPENDENT_SOURCE_RECHECK`) requires:
+  1. a frozen, non-empty `PHASE_4B_COMPLETE` manifest with exact source-byte SHA-256 hashes under `evidence_vault/ai_review/`;
+  2. a completed `Pass A: SOURCE_FIRST_TRANSCRIPTION` execution with its own distinct execution ID, session ID, prompt hash, result, and receipt; and
+  3. a separate `Pass B` execution run **after** Pass A from a **different AI reviewer tool/provider**, blinded to Pass A's prompt/result/receipt.
+  The current evidence vault has prompts but no frozen complete manifest or valid Pass A receipt. Running a check in the same authoring session is **NOT** a blind Pass B. No fake review receipt or `humanReviewPerformed: true` claim is recorded.
+- **Concrete remaining Phase 4B checklist:**
+  1. Reconcile / explicitly disposition the unresolved scope-inventory references (latest reproducible audit: 81; later scope additions may change the count): 30 descriptive references, 27 absent historical `src/core/` and `reports/` paths, and 24 external URLs requiring source-rights and archive disposition.
+  2. Freeze the `PHASE_4B_COMPLETE` source manifest under `evidence_vault/ai_review/` only after every required item has an exact source reference and verifiable source-byte SHA-256.
+  3. Execute Pass A and then Pass B in two separate AI reviewer tools/providers with distinct hash-pinned receipts; compare results and resolve every discrepancy.
+  4. Resolve **BLK-002** using eligible matched finished-formula prediction/measurement wet-lab pairs for ENG-003/ENG-005; current eligible pair count is zero.
+  5. Attach real supplier SDS and matching received-lot CoA documents before claiming exact-grade supplier verification; current verified count remains 0/430.
+
+No synthetic CoA, assay, SDS, human approval, or laboratory measurement has been created by this addendum. CI success is software evidence only and does not close the scientific, supplier, rights, or laboratory gates.
