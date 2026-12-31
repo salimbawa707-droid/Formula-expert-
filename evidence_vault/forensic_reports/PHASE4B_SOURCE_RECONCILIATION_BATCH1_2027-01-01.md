@@ -17,22 +17,22 @@
 
 ### Identity and version separation
 
-- Candidate Zenodo record: [10.5281/zenodo.15861809](https://doi.org/10.5281/zenodo.15861809), titled **S129 | SURFPRO | Surfactant Property (SURFPRO) Database**. The retrieved record metadata identifies it as a dataset, links the related publication DOI [10.1039/D4DD00393D](https://doi.org/10.1039/D4DD00393D), and points to the BigChemistry-RobotLab/SurfPro repository. Record metadata reports creation on 2025-07-11 and modification on 2025-12-04.
-- The SurfPro repository README describes the database and its later SurfProV2 update. It states that the updated database contains 1,504 structures, 1,360 pCMC measurements, 932 air-water surface-tension-at-CMC measurements and 700 Gamma-max measurements. The README also distinguishes the literature-curated source CSV from train/test splits and the imputed database.
+- Zenodo record: [10.5281/zenodo.15861809](https://doi.org/10.5281/zenodo.15861809), titled **S129 | SURFPRO | Surfactant Property (SURFPRO) Database**, version NORMAN-SLE-S129 0.1.1, published 2025-07-11 and modified 2025-12-04. Its live record page identifies it as a dataset, links publication DOI [10.1039/D4DD00393D](https://doi.org/10.1039/D4DD00393D), and points to the BigChemistry-RobotLab/SurfPro repository. The page's description separately names dataset DOI [10.5281/zenodo.15750784](https://doi.org/10.5281/zenodo.15750784), which is a distinct identifier from the record's own DOI 15861809; preserve this cross-reference as a metadata identity discrepancy until its relationship is verified.
+- The current SurfPro repository README distinguishes the original database description (1,624 structures; 1,395 pCMC; 972 air-water surface-tension-at-CMC) from a later SurfProV2 update notice (1,504 structures; 1,360 pCMC; 932 air-water surface-tension-at-CMC; 700 Gamma-max). However, the same README's detailed property-count table lists 672 Gamma-max, not 700, and 657 pC20. Treat the 700-versus-672 Gamma-max discrepancy as unresolved; do not choose one count without pinning the exact CSV/release and independently counting valid non-missing measurements. The README also distinguishes the literature-curated source CSV from train/test splits and the imputed database.
 - The repository README says 977 structures with incomplete measured properties have values imputed by model predictions and uncertainties in `surfpro_imputed.csv`. These are predictions, not experimental measurements.
 - The current repository `LICENSE.md` content begins **Attribution-NonCommercial-ShareAlike 4.0 International**. The fetched GitHub blob identifier for that file was `7cdbe0b482f604a06a0988dad8877ae8d9257f7d`. This is a Git blob SHA, not a SHA-256 digest of archived source bytes.
 - A separate Zenodo record, [10.5281/zenodo.15750785](https://doi.org/10.5281/zenodo.15750785), is also titled S129/SURFPRO and displays CC BY 4.0. It is a different record/version identifier. Its CC BY 4.0 declaration must **not** be copied onto record 15861809.
-- The record-level Rights field for 15861809 could not be independently re-verified from the available record rendering during this pass. An earlier reconciliation note reported a CC BY 4.0 record declaration alongside the repository's CC BY-NC-SA 4.0 license. Treat that as a rights discrepancy requiring direct record metadata and rights-holder clarification, not as commercial permission.
+- The live Zenodo record page for 15861809 explicitly displays **Creative Commons Attribution 4.0 International (CC BY 4.0)** in its Rights section. This is a positive record-level declaration for the deposited record files and is distinct from the SurfPro GitHub repository's CC BY-NC-SA 4.0 code/repository license signal. Do not transfer the repository license to the Zenodo files or vice versa. CC BY 4.0 generally permits commercial reuse with attribution and other license conditions, but embedded third-party source material may carry separate rights; inspect file-level/source-paper provenance before asserting blanket commercial clearance. A separate record [10.5281/zenodo.15750785](https://doi.org/10.5281/zenodo.15750785) also displays CC BY 4.0 but is not the same DOI as 15861809 or the 15750784 cross-reference above.
 
 ### Scientific applicability
 
 - Appropriate limited use: source-attributed pure-component surfactant properties such as CMC/pCMC and surface-tension-derived properties, with the original compound identity, measurement conditions, source DOI and measured-versus-imputed status preserved.
 - Not appropriate: using an imputed SurfPro value as a measured property; transferring a pure-component property directly to a commercial blend; or treating SurfPro as evidence of finished-formula cleaning, soil removal, hard-water tolerance, fabric safety, foam persistence or product stability.
-- Commercial reuse is **not cleared** while the applicable dataset-level rights for the exact record/version and any embedded third-party source material remain unresolved.
+- The Zenodo record itself declares CC BY 4.0 for its deposited files; any use must preserve attribution and license conditions. Rights in embedded third-party source material and the separate repository code remain independently scoped and may still require review.
 
 ### Disposition
 
-**IDENTITY_MAPPED / RIGHTS_UNRESOLVED / SOURCE_BYTES_NOT_ARCHIVED.** Keep the corresponding inventory rows OPEN. Required next evidence: exact record-level rights metadata for 15861809; pinned record/version and file list; downloaded original file bytes; locally computed SHA-256 for each retained file; source attribution and third-party rights review; and a field-level mapping that preserves experimental versus imputed values.
+**IDENTITY_MAPPED / RECORD_LICENSE_DECLARED_CC_BY_4_0 / DOI_CROSS_REFERENCE_AND_PROPERTY_COUNT_DISCREPANCIES_OPEN / SOURCE_BYTES_NOT_ARCHIVED.** Keep the corresponding inventory rows OPEN. Required next evidence: resolve the 15861809-to-15750784 DOI cross-reference; pin exact record/version and file list; download permitted original file bytes; calculate local SHA-256 for each retained file; review embedded third-party source rights; and count properties directly from the pinned source CSV while preserving experimental versus imputed values.
 
 ## 2. RheoData repository
 
@@ -83,13 +83,13 @@
 
 | Source family | Identity | Rights status | Exact bytes + SHA-256 | Scientific use |
 |---|---|---|---|---|
-| SurfPro / S129 15861809 | Mapped | Record-level rights unresolved; repository NC-SA signal | Not archived | Pure-component reference only; predictions separate |
+| SurfPro / S129 15861809 | Mapped | Zenodo record declares CC BY 4.0; repository NC-SA signal is separate; third-party rights scoped separately | Not archived | Pure-component reference only; predictions separate; count/DOI discrepancies open |
 | RheoData | Current repository mapped | MIT repository signal; underlying dataset rights unresolved | Not archived | Dataset-specific rheology reference only |
 | Allgood–Jones 18961871 | Mapped, v1 | Zenodo record declares CC BY 4.0 | Not archived; only record MD5 values available | Specific foam/rheology method and sample data only |
 
-1. Obtain the exact Zenodo metadata and file manifests for each pinned record/version.
+1. Obtain exact Zenodo metadata and file manifests for each pinned record/version; resolve the 15861809 page's 15750784 dataset-DOI cross-reference.
 2. Retrieve the exact source bytes selected for SCI-LAB, calculate SHA-256 locally, and store immutable source copies with record DOI, version, filename, size, retrieval date and rights metadata.
-3. For SurfPro, resolve the 15861809 record-level license discrepancy with the rights holder; do not substitute the license from record 15750785.
+3. For SurfPro, preserve the 15861809 CC BY 4.0 record declaration separately from the repository's NC-SA signal and any third-party source rights; resolve the 15750784 DOI cross-reference and the README's 700-versus-672 Gamma-max count discrepancy using pinned source bytes.
 4. For RheoData, pin a commit/tag and review rights for each underlying dataset and its original paper/figure.
 5. Add evidence-register crosswalks only after the source bytes and rights/applicability decisions are pinned. Until then, preserve OPEN status.
 
