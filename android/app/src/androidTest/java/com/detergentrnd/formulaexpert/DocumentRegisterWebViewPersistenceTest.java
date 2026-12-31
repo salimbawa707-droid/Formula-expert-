@@ -129,7 +129,10 @@ public class DocumentRegisterWebViewPersistenceTest {
 
         String saved = evaluateAsync(second,
             "(async()=>{for(let i=0;i<75;i++){const status=document.querySelector('[role=status]');if(status&&(status.innerText||'').includes('Saved to Downloads/Formula Expert'))return status.innerText;await new Promise(r=>setTimeout(r,200));}throw new Error('native download confirmation timeout')})()");
-        String savedMessage = saved == null ? "" : saved.replaceAll("^\\"|\\"$", "");
+        String savedMessage = saved == null ? "" : saved;
+        if (savedMessage.length() >= 2 && savedMessage.startsWith("\"") && savedMessage.endsWith("\"")) {
+            savedMessage = savedMessage.substring(1, savedMessage.length() - 1);
+        }
         assertTrue("Native Android download should confirm the saved path: " + savedMessage,
             savedMessage.startsWith("Saved to Downloads/Formula Expert/"));
         String savedFileName = savedMessage.substring(savedMessage.lastIndexOf('/') + 1);
