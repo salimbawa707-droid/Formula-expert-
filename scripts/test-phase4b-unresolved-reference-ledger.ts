@@ -20,16 +20,16 @@ assert.equal(ledger.sourceCommit, inventory.sourceCommit);
 assert.equal(ledger.sourceInventorySha256, createHash('sha256').update(inventoryBytes).digest('hex'));
 assert.equal(ledger.sourceInventoryItems, inventory.items.length);
 assert.equal(ledger.unresolvedReferenceCount, inventory.unresolvedReferences.length);
-assert.equal(ledger.unresolvedReferenceCount, 99);
+assert.equal(ledger.unresolvedReferenceCount, 98);
 assert.deepEqual(ledger.reasonCounts, {
   DESCRIPTIVE_REFERENCE_REQUIRES_CANONICAL_SOURCE_MAPPING: 30,
   EXTERNAL_URL_REQUIRES_SOURCE_AND_LICENSE_DISPOSITION: 24,
   PATH_NOT_PRESENT_IN_CHECKED_OUT_TREE: 27,
-  RIGHTS_DISPOSITION_REQUIRES_REVIEW: 10,
+  RIGHTS_DISPOSITION_REQUIRES_REVIEW: 9,
   SOURCE_ARCHIVE_OR_ACCESS_GAP: 8,
 });
-assert.equal(ledger.records.length, 99);
-assert.equal(new Set(ledger.records.map((row: { id: string }) => row.id)).size, 99);
+assert.equal(ledger.records.length, 98);
+assert.equal(new Set(ledger.records.map((row: { id: string }) => row.id)).size, 98);
 assert.ok(ledger.records.every((row: { status: string }) => row.status === 'OPEN'));
 assert.ok(ledger.records.every((row: { id: string; occurrence: number; domain: string; reference: string; reason: string }) => {
   const key = [row.domain, row.reference, row.reason].join('|');
@@ -61,4 +61,4 @@ assert.equal(new Set(first.records.map(row => row.id)).size, 3);
 assert.equal(first.records.filter(row => row.occurrence === 2).length, 1);
 assert.equal(first.sourceInventorySha256, createHash('sha256').update(fixtureBytes).digest('hex'));
 
-console.log('Phase 4B unresolved-reference ledger: 99-row snapshot, exact reason counts, stable IDs, duplicate preservation and fail-open status verified.');
+console.log('Phase 4B unresolved-reference ledger: 98-row snapshot, exact reason counts, stable IDs, duplicate preservation and fail-open status verified.');

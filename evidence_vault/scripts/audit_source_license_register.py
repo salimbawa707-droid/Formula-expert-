@@ -33,10 +33,14 @@ def audit(rows):
     if surfpro is None:
         errors.append(f"missing source record: {EXPECTED_SURFPRO}")
     else:
-        if "CC-BY-NC-SA-4.0" not in surfpro["license_status"]:
-            errors.append("SURFPRO repository non-commercial license must remain visible")
-        if "DO_NOT_INGEST_IN_COMMERCIAL_PRODUCT" not in surfpro["status"]:
-            errors.append("SURFPRO must remain blocked from commercial product ingestion")
+        if "ZENODO_RECORD_DECLARES_CC_BY_4.0" not in surfpro["license_status"]:
+            errors.append("SURFPRO Zenodo record-level CC BY 4.0 declaration must remain visible")
+        if "CC_BY_NC_SA_4.0" not in surfpro["license_status"]:
+            errors.append("SURFPRO repository CC BY-NC-SA 4.0 license must remain separately visible")
+        if "RIGHTS_HOLDER_SCOPE_CLARIFICATION_PENDING" not in surfpro["license_status"]:
+            errors.append("SURFPRO rights-holder scope clarification must remain pending")
+        if "COMMERCIAL_REUSE_NOT_CLEARED" not in surfpro["status"]:
+            errors.append("SURFPRO commercial reuse must remain blocked pending written clarification")
     return errors
 
 
