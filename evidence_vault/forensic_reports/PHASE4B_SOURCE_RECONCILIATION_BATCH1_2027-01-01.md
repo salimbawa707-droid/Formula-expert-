@@ -70,7 +70,7 @@
   - `Supplementary_RheometerData_v2.xlsx`, 163.0 kB; displayed MD5 `c9b5a9cde073eb7c58933eec37a559a6`.
   - `Supplementary_SolutionFlowCurves.xlsx`, 22.3 kB; displayed MD5 `cd5bfd6e95fc65e412807d53935c2d96`.
 - The record description identifies microscope film-width images, bubble outlines, bubble-size measurements, film-thickness measurements, amplitude/frequency sweeps, constant-shear-rate tests, and flow curves for washing-up-liquid solutions and pure water.
-- The exact deposited file bytes were not downloaded and archived in this pass. The displayed MD5 values are record metadata only; no SHA-256 is claimed here.
+- This review did not download the Zenodo files directly. However, four selected tabular workbooks are already present in the repository archive with recorded byte counts and SHA-256 values; those digests were not independently recomputed in this review. The displayed MD5 values remain record metadata, not a substitute for a fresh local re-hash.
 
 ### Scientific applicability
 
