@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES = ROOT / "ai_review" / "templates"
+TEMPLATES = ROOT / "evidence_vault" / "ai_review" / "templates"
 REQUIRED = {
     "executionId", "sessionId", "reviewerTool", "model",
     "startedAt", "completedAt", "promptRef", "promptSha256",
