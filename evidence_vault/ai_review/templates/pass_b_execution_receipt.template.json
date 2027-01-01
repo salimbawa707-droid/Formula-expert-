@@ -1,0 +1,20 @@
+{
+  "executionId": "",
+  "sessionId": "",
+  "reviewerTool": "",
+  "model": "",
+  "startedAt": "",
+  "completedAt": "",
+  "promptRef": "evidence_vault/ai_review/prompts/PASS_B_INDEPENDENT_SOURCE_RECHECK_v1.md",
+  "promptSha256": "",
+  "inputBundleSha256": "",
+  "protocolVersionHash": "",
+  "sourceManifestSha256": "",
+  "resultSha256": "",
+  "allowedInputRefs": [
+    "evidence_vault/ai_review/PHASE4B_COMPLETE_MANIFEST.json"
+  ],
+  "excludedArtifactRefs": [
+    "evidence_vault/ai_review/pass-a-result.json"
+  ]
+}

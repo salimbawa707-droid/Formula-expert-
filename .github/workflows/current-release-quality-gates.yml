@@ -460,6 +460,8 @@ jobs:
         run: python evidence_vault/scripts/test_validate_pusic_ai_visual_reaudit.py
       - name: Validate Phase 4B AI execution receipt guardrails
         run: python scripts/test_validate_phase4b_ai_execution_receipts.py
+      - name: Test Phase 4B dual-pass receipt templates
+        run: python evidence_vault/scripts/test_phase4b_ai_review_receipt_templates.py
       # Figshare shampoo dataset gate intentionally excluded: this is a laundry formulation app.
 
       - name: Upload 93-candidate export and call-site graph
