@@ -4,6 +4,9 @@
 
 **Phase state:** Phase 4B remains OPEN; Phase 5 remains LOCKED. This report is a source-reconciliation work product, not a complete manifest, independent AI review receipt, supplier evidence, or laboratory validation.
 
+
+**Archive-status correction (2027-01-01):** This report is superseded only on the specific SurfPro and Allgood–Jones archive-status points by `PHASE4B_BATCH1_ARCHIVE_STATUS_ERRATA_2027-01-01.md`. The corrected statements above reflect repository presence and recorded checksums, not a fresh local re-hash. RheoData remains unarchived in this review. No 99-ledger entry is closed by this correction.
+
 ## Audit rules
 
 1. A DOI or public URL establishes a locator, not possession of the source bytes.
@@ -32,7 +35,7 @@
 
 ### Disposition
 
-**IDENTITY_MAPPED / RECORD_LICENSE_DECLARED_CC_BY_4_0 / DOI_CROSS_REFERENCE_AND_PROPERTY_COUNT_DISCREPANCIES_OPEN / SOURCE_BYTES_NOT_ARCHIVED.** Keep the corresponding inventory rows OPEN. Required next evidence: resolve the 15861809-to-15750784 DOI cross-reference; pin exact record/version and file list; download permitted original file bytes; calculate local SHA-256 for each retained file; review embedded third-party source rights; and count properties directly from the pinned source CSV while preserving experimental versus imputed values.
+**IDENTITY_MAPPED / MASTER_CSV_PRESENT_IN_REPOSITORY_WITH_RECORDED_SHA256 / DOI_CROSS_REFERENCE_AND_PROPERTY_COUNT_DISCREPANCIES_OPEN / RIGHTS_SCOPE_RECONCILIATION_OPEN.** The repository contains `evidence_vault/datasets/surfpro/S129_SURFPRO.csv` (799,214 bytes); its recorded SHA-256 is `316a136630ab08097454518231b952c78d65773a125627ae38d874b889b8d841`. This report did not independently recompute that digest. Keep the corresponding inventory rows OPEN. Required next evidence: resolve the 15861809-to-15750784 DOI cross-reference; pin exact record/version and file list; independently re-hash the checked-in bytes; review embedded third-party source rights; and preserve measured versus imputed values.
 
 ## 2. RheoData repository
 
@@ -77,15 +80,15 @@
 
 ### Disposition
 
-**RECORD_IDENTITY_MAPPED / RECORD_LICENSE_DECLARED_CC_BY_4_0 / SOURCE_BYTES_NOT_ARCHIVED / LIMITED_METHOD_APPLICABILITY.** Keep the corresponding inventory rows OPEN until the selected original files are retrieved, SHA-256 hashed, archived with version and attribution metadata, and mapped to a narrowly defined method-use case. If only selected spreadsheets are retained rather than the 895.5 MB image archive, document that subset decision explicitly; do not imply that the full dataset was archived.
+**RECORD_IDENTITY_MAPPED / RECORD_LICENSE_DECLARED_CC_BY_4_0 / FOUR_TABULAR_WORKBOOKS_PRESENT_WITH_RECORDED_SHA256 / IMAGE_ARCHIVE_NOT_ESTABLISHED / LIMITED_METHOD_APPLICABILITY.** Four selected workbooks are already present under `evidence_vault/datasets/zenodo_18961871/`, with byte counts and SHA-256 values recorded in `round4_checksum_manifest.csv`; this report did not independently recompute those digests. The 895.5 MB `Microscope_Images.zip` is not established as archived by that manifest. Keep corresponding inventory rows OPEN until workbook bytes are independently re-hashed, the image-archive scope is explicitly resolved, and selected files are mapped to a narrowly defined method-use case.
 
 ## Batch 1 decision and next actions
 
 | Source family | Identity | Rights status | Exact bytes + SHA-256 | Scientific use |
 |---|---|---|---|---|
-| SurfPro / S129 15861809 | Mapped | Zenodo record declares CC BY 4.0; repository NC-SA signal is separate; third-party rights scoped separately | Not archived | Pure-component reference only; predictions separate; count/DOI discrepancies open |
+| SurfPro / S129 15861809 | Mapped | Zenodo record declares CC BY 4.0; repository NC-SA signal is separate; third-party rights scoped separately | Master CSV present; recorded SHA-256 not re-computed in this report | Pure-component reference only; predictions separate; count/DOI discrepancies and rights scope open |
 | RheoData | Current repository mapped | MIT repository signal; underlying dataset rights unresolved | Not archived | Dataset-specific rheology reference only |
-| Allgood–Jones 18961871 | Mapped, v1 | Zenodo record declares CC BY 4.0 | Not archived; only record MD5 values available | Specific foam/rheology method and sample data only |
+| Allgood–Jones 18961871 | Mapped, v1 | Zenodo record declares CC BY 4.0 | Four tabular workbooks present with recorded SHA-256; image archive not established | Specific foam/rheology method and sample data only |
 
 1. Obtain exact Zenodo metadata and file manifests for each pinned record/version; resolve the 15861809 page's 15750784 dataset-DOI cross-reference.
 2. Retrieve the exact source bytes selected for SCI-LAB, calculate SHA-256 locally, and store immutable source copies with record DOI, version, filename, size, retrieval date and rights metadata.
